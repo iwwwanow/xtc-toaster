@@ -5,7 +5,9 @@ import type { StorybookConfig } from "@storybook/svelte-vite";
 const config: StorybookConfig = {
   stories: ["../src/**/*.stories.ts"],
   framework: { name: "@storybook/svelte-vite", options: {} },
-  core: { disableTelemetry: true },
+  core: { disableTelemetry: true, disableWhatsNewNotifications: true },
+  // storybook's own onboarding (the «Level up» checklist, the Guide page) — not ours
+  features: { sidebarOnboardingChecklist: false, menuOnboardingChecklist: false },
 };
 
 export default config;
