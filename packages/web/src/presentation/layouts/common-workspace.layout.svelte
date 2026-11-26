@@ -50,5 +50,8 @@
 
 <!-- the provider lets Editor use useSvelteFlow (drop position, delete) outside SvelteFlow's children -->
 <SvelteFlowProvider>
+		<!-- TODO: pass it from parent; make it component simple layout -->
+		<!-- TODO: formatting not worked in nvim -->
+		<!-- TODO: remove `in` hotkey for info; make hotkey for todo (or similar) -->
   <Editor />
 </SvelteFlowProvider>

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { History } from "./history";
+import { History } from "./application/use-cases/historytory";
 
 describe("History", () => {
   test("the start is no step: nothing to undo or redo", () => {
@@ -51,6 +51,11 @@ describe("History", () => {
   test("keeps the last `limit` steps back", () => {
     const history = new History("0", 3);
     for (const state of ["1", "2", "3", "4", "5"]) history.record(state);
-    expect([history.undo(), history.undo(), history.undo(), history.undo()]).toEqual(["4", "3", "2", null]);
+    expect([
+      history.undo(),
+      history.undo(),
+      history.undo(),
+      history.undo(),
+    ]).toEqual(["4", "3", "2", null]);
   });
 });

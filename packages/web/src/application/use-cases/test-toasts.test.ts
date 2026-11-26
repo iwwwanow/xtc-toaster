@@ -1,7 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { fromToastFile, ToastFileError } from "./graph";
+import {
+  fromToastFile,
+  ToastFileError,
+} from "../../graphcation/use-cases/graph";
 
 // test toasts (tests/toasts/, opened in dev with ?toast=<name>) stay importable as the contract moves;
 // broken-* ones are there to be refused
@@ -13,7 +16,8 @@ describe("test toasts", () => {
 
   test.each(files)("%s", (file) => {
     const text = readFileSync(resolve(TOASTS_DIR, file), "utf8");
-    if (file.startsWith("broken-")) expect(() => fromToastFile(text, null)).toThrow(ToastFileError);
+    if (file.startsWith("broken-"))
+      expect(() => fromToastFile(text, null)).toThrow(ToastFileError);
     else expect(() => fromToastFile(text, null)).not.toThrow();
   });
 });

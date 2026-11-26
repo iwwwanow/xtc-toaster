@@ -1,6 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { PARAMS } from "@xtc-toaster/contract";
-import { dragDelta, fillPercent, formatValue, parseTyped, snap } from "./slider";
+import {
+  dragDelta,
+  fillPercent,
+  formatValue,
+  parseTyped,
+  snap,
+} from "./application/use-cases/sliderider";
 
 const scale = PARAMS.scale.x; // 0.1–3
 const angle = PARAMS.rotate.angle; // -180–180

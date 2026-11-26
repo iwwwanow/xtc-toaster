@@ -12,9 +12,28 @@ import {
   type ServerMessage,
 } from "@xtc-toaster/contract";
 import { toast2signac } from "@xtc-toaster/toasts";
-import { addTrack, clampPlayhead, hasAnimatedParams, linkedTrackIndex, nextFrame, paramOf, paramValue, removeTrack, seedTrack, trackParam, withoutAnimation } from "./animation";
-import { removeLayer, removeRowEdges } from "./layers";
-import { base64ToBlob, outputFileName, saveBlob } from "./files";
+import {
+  addTrack,
+  clampPlayhead,
+  hasAnimatedParams,
+  linkedTrackIndex,
+  nextFrame,
+  paramOf,
+  paramValue,
+  removeTrack,
+  seedTrack,
+  trackParam,
+  withoutAnimation,
+} from "./application/use-cases/animationtion";
+import {
+  removeLayer,
+  removeRowEdges,
+} from "./application/use-cases/layersyers";
+import {
+  base64ToBlob,
+  outputFileName,
+  saveBlob,
+} from "../../filescation/use-cases/files";
 import {
   canConnect,
   createNode,
@@ -36,7 +55,7 @@ import {
   type FlowNodeOf,
   type Link,
   type MenuNodeType,
-} from "./graph";
+} from "../../graphcation/use-cases/graph";
 import {
   createInstance,
   exposedParams,
@@ -49,11 +68,15 @@ import {
   ungroup,
   withoutUnexposed,
   type MenuItem,
-} from "./groups";
-import { History } from "./history";
-import { fromSaved, loadSaved, toSaved } from "./persist";
-import { connectSocket, wsUrl } from "./socket";
-import { uploadImage } from "./upload";
+} from "../../groupsation/use-cases/groups";
+import { History } from "./application/use-cases/historytory";
+import {
+  fromSaved,
+  loadSaved,
+  toSaved,
+} from "../../persisttion/use-cases/persist";
+import { connectSocket, wsUrl } from "./application/use-cases/socketcket";
+import { uploadImage } from "./application/use-cases/uploadload";
 
 // the editor as it was before the reload, else the default toast
 const initial = fromSaved(loadSaved()) ?? toFlow(toast2signac);
@@ -73,7 +96,9 @@ const keepUi = (next: FlowNode[], was: readonly FlowNode[]): FlowNode[] => {
   const current = new Map(was.map((node) => [node.id, node]));
   return next.map((node) => {
     const old = current.get(node.id);
-    return old ? { ...node, measured: old.measured, selected: old.selected } : node;
+    return old
+      ? { ...node, measured: old.measured, selected: old.selected }
+      : node;
   });
 };
 
@@ -118,14 +143,25 @@ class Session {
   // longer exposed — their own values for it and their links out of it (withoutUnexposed); the same edit, the same
   // history step
   private setOpenGroup(edited: FlowGroup) {
-    const groups = this.groups.map((group) => (group.id === edited.id ? edited : group));
-    const pruned = withoutUnexposed({ nodes: this.rootNodes, edges: this.rootEdges, groups });
+    const groups = this.groups.map((group) =>
+      group.id === edited.id ? edited : group,
+    );
+    const pruned = withoutUnexposed({
+      nodes: this.rootNodes,
+      edges: this.rootEdges,
+      groups,
+    });
     this.groups = pruned.groups;
     if (pruned.nodes !== this.rootNodes) this.rootNodes = pruned.nodes;
     if (pruned.edges !== this.rootEdges) this.rootEdges = pruned.edges;
   }
   // the level on screen inside the whole toast — every check of an edit (a link, a drop, a delete) sees what it touches
-  scope = $derived(scopeOf({ nodes: this.rootNodes, edges: this.rootEdges, groups: this.groups }, this.openGroup?.id ?? null));
+  scope = $derived(
+    scopeOf(
+      { nodes: this.rootNodes, edges: this.rootEdges, groups: this.groups },
+      this.openGroup?.id ?? null,
+    ),
+  );
 
   connected = $state(false);
   // the socket closed (a deploy restarts the container, the network dropped) and is reconnecting —
@@ -136,14 +172,19 @@ class Session {
   // png of the last sent requestId — output shows it, download saves the same bytes
   rendered = $state.raw<{ blob: Blob; url: string } | null>(null);
   // render-error of the last sent requestId — the only error shown in the ui, the rest is console.error
-  renderError = $state.raw<Pick<RenderErrorMessage, "message" | "nodeId"> | null>(null);
+  renderError = $state.raw<Pick<
+    RenderErrorMessage,
+    "message" | "nodeId"
+  > | null>(null);
   // shown in the input node — a rejected upload otherwise looks like the picture just did not change
   uploadError = $state<string | null>(null);
   // shown in the right panel under the import button
   importError = $state<string | null>(null);
 
   // undo / redo: snapshots of the editor, a step once an edit settles (App → recordHistory)
-  private history = new History(toSaved(initial.nodes, initial.edges, initial.export, initial.groups));
+  private history = new History(
+    toSaved(initial.nodes, initial.edges, initial.export, initial.groups),
+  );
   canUndo = $state(false);
   canRedo = $state(false);
 
@@ -169,32 +210,56 @@ class Session {
   // shown under the export button
   exportError = $state<string | null>(null);
 
-  locked = $derived(!this.connected || this.uploading || this.rendering || this.exporting !== null);
+  locked = $derived(
+    !this.connected ||
+      this.uploading ||
+      this.rendering ||
+      this.exporting !== null,
+  );
   // the animation node stays live during a render: scrubbing and setting keys would otherwise wait for every frame's
   // render, and latest-wins already drops what they make stale. Not during an export: the server takes one message
   // at a time, and a render sent now would replace the waiting export
-  animationLocked = $derived(!this.connected || this.uploading || this.exporting !== null);
-  imageId = $derived(
-    this.rootNodes.find((node): node is FlowNodeOf<"input"> => node.type === "input")?.data.imageId ?? null,
+  animationLocked = $derived(
+    !this.connected || this.uploading || this.exporting !== null,
   );
-  animationNode = $derived(this.rootNodes.find((node): node is FlowNodeOf<"animation"> => node.type === "animation"));
+  imageId = $derived(
+    this.rootNodes.find(
+      (node): node is FlowNodeOf<"input"> => node.type === "input",
+    )?.data.imageId ?? null,
+  );
+  animationNode = $derived(
+    this.rootNodes.find(
+      (node): node is FlowNodeOf<"animation"> => node.type === "animation",
+    ),
+  );
 
   // ui state, not in the toast; the wanted frame stays while `frames` shrinks and grows back
   private playhead = $state(0);
-  frame = $derived(this.animationNode ? clampPlayhead(this.playhead, this.animationNode.data) : 0);
+  frame = $derived(
+    this.animationNode
+      ? clampPlayhead(this.playhead, this.animationNode.data)
+      : 0,
+  );
 
-  private graph = $derived(toGraph(this.rootNodes, this.rootEdges, this.exportSettings, this.groups));
+  private graph = $derived(
+    toGraph(this.rootNodes, this.rootEdges, this.exportSettings, this.groups),
+  );
   // the groups' instances turned into their insides — what is rendered, what the tracks reach
   private expanded = $derived(expandGroups(this.graph));
   // what the tracks and the value nodes put into the params at the playhead; inside a group — what its own value and
   // factor nodes put there (its instances may each be animated apart)
   private driven = $derived(
     this.openGroup
-      ? drivenValues(toGraph(this.openGroup.nodes, this.openGroup.edges), this.frame)
+      ? drivenValues(
+          toGraph(this.openGroup.nodes, this.openGroup.edges),
+          this.frame,
+        )
       : drivenValues(this.expanded, this.frame),
   );
   // what one render needs: the frame under the playhead, without the animation node, the groups expanded
-  private frameGraph = $derived(withoutAnimation(graphAtFrame(this.expanded, this.frame)));
+  private frameGraph = $derived(
+    withoutAnimation(graphAtFrame(this.expanded, this.frame)),
+  );
   // only what goes to the server — ui fields (position, measured, …) don't count as a graph change
   graphKey = $derived(JSON.stringify(this.frameGraph));
 
@@ -206,7 +271,12 @@ class Session {
 
   // the whole editor as persist saves it and the history steps through it — every level, not just the one on screen
   snapshot() {
-    return toSaved(this.rootNodes, this.rootEdges, this.exportSettings, this.groups);
+    return toSaved(
+      this.rootNodes,
+      this.rootEdges,
+      this.exportSettings,
+      this.groups,
+    );
   }
 
   private syncHistory() {
@@ -263,7 +333,12 @@ class Session {
     const was = new Map(this.groups.map((group) => [group.id, group.nodes]));
     this.rootNodes = keep ? keepUi(flow.nodes, this.rootNodes) : flow.nodes;
     this.rootEdges = flow.edges;
-    this.groups = keep ? groups.map((group) => ({ ...group, nodes: keepUi(group.nodes, was.get(group.id) ?? []) })) : groups;
+    this.groups = keep
+      ? groups.map((group) => ({
+          ...group,
+          nodes: keepUi(group.nodes, was.get(group.id) ?? []),
+        }))
+      : groups;
     this.exportSettings = flow.export ?? {};
     this.view = keep ? this.openPath.map(({ id }) => id) : [];
   }
@@ -274,8 +349,10 @@ class Session {
     if (this.dragging) return;
     const path = this.openPath.map(({ id }) => id);
     if (group === null) this.view = [];
-    else if (path.includes(group)) this.view = path.slice(0, path.indexOf(group) + 1);
-    else if (this.groups.some(({ id }) => id === group)) this.view = [...path, group];
+    else if (path.includes(group))
+      this.view = path.slice(0, path.indexOf(group) + 1);
+    else if (this.groups.some(({ id }) => id === group))
+      this.view = [...path, group];
   }
 
   // why the last `group` was refused — shown in the selection's toolbar until the selection changes
@@ -284,7 +361,11 @@ class Session {
   // the selected nodes of the level on screen into a new group, an instance in their place (groupSelection) — inside
   // a group it nests there; one step
   groupSelected(selected: readonly string[]) {
-    const root = { nodes: this.rootNodes, edges: this.rootEdges, groups: this.groups };
+    const root = {
+      nodes: this.rootNodes,
+      edges: this.rootEdges,
+      groups: this.groups,
+    };
     const result = groupSelection(root, selected, this.openGroup?.id ?? null);
     if ("error" in result) {
       this.groupError = result.error;
@@ -298,7 +379,11 @@ class Session {
 
   // an instance back into its nodes, selected; the group stays in the left menu; one step
   ungroup(instance: string) {
-    const root = { nodes: this.rootNodes, edges: this.rootEdges, groups: this.groups };
+    const root = {
+      nodes: this.rootNodes,
+      edges: this.rootEdges,
+      groups: this.groups,
+    };
     const result = ungroup(root, instance, this.openGroup?.id ?? null);
     if (!result) return;
     this.groups = result.groups;
@@ -308,8 +393,12 @@ class Session {
 
   // how many instances of a group stand at the root and inside other groups
   instancesOf(group: string): number {
-    const isOf = (node: FlowNode) => node.type === "group" && node.data.group === group;
-    return [this.rootNodes, ...this.groups.map(({ nodes }) => nodes)].reduce((sum, nodes) => sum + nodes.filter(isOf).length, 0);
+    const isOf = (node: FlowNode) =>
+      node.type === "group" && node.data.group === group;
+    return [this.rootNodes, ...this.groups.map(({ nodes }) => nodes)].reduce(
+      (sum, nodes) => sum + nodes.filter(isOf).length,
+      0,
+    );
   }
 
   // whether an instance of the group may go onto the level on screen — not into itself or a group it holds (19.11)
@@ -322,7 +411,9 @@ class Session {
   renameGroup(id: string, name: string) {
     const trimmed = name.trim();
     if (!trimmed) return;
-    this.groups = this.groups.map((group) => (group.id === id ? { ...group, name: trimmed } : group));
+    this.groups = this.groups.map((group) =>
+      group.id === id ? { ...group, name: trimmed } : group,
+    );
   }
 
   connect() {
@@ -338,7 +429,8 @@ class Session {
         // an in-flight response is lost — the graph is re-sent after reconnect
         this.rendering = false;
         this.stop();
-        if (this.exporting) this.endExport("connection lost — render the animation again");
+        if (this.exporting)
+          this.endExport("connection lost — render the animation again");
       },
       onMessage: (message) => this.receive(message),
     });
@@ -349,12 +441,16 @@ class Session {
     this.uploading = true;
     try {
       const { imageId } = await uploadImage(file);
-      this.rootNodes = this.rootNodes.map((node) => (node.type === "input" ? { ...node, data: { imageId } } : node));
+      this.rootNodes = this.rootNodes.map((node) =>
+        node.type === "input" ? { ...node, data: { imageId } } : node,
+      );
       this.uploadError = null;
       return true;
     } catch (error) {
       console.error("upload failed", error);
-      this.uploadError = (error instanceof Error && UPLOAD_ERRORS[error.message]) || "upload failed";
+      this.uploadError =
+        (error instanceof Error && UPLOAD_ERRORS[error.message]) ||
+        "upload failed";
       return false;
     } finally {
       this.uploading = false;
@@ -374,8 +470,12 @@ class Session {
   // graph, at the root), an animation inside a group, a group into itself or one it holds (canNest), a group that's gone
   private menuNode(item: MenuItem, position: XYPosition): FlowNode | null {
     const group = itemGroup(item);
-    if (group !== null) return this.canNest(group) && this.groups.some(({ id }) => id === group) ? createInstance(group, position) : null;
-    if (item === "animation" && (this.animationNode || this.openGroup)) return null;
+    if (group !== null)
+      return this.canNest(group) && this.groups.some(({ id }) => id === group)
+        ? createInstance(group, position)
+        : null;
+    if (item === "animation" && (this.animationNode || this.openGroup))
+      return null;
     return createNode(item as MenuNodeType, position);
   }
 
@@ -389,17 +489,35 @@ class Session {
   // number, as one wired in by hand (seedValue) — the field shows it, an unkeyed track changes nothing
   insertOnLink(nodeId: string, edgeId: string) {
     const link = this.edges.find(({ id }) => id === edgeId);
-    const edges = insertOnLink(this.nodes, this.edges, nodeId, edgeId, this.scope);
+    const edges = insertOnLink(
+      this.nodes,
+      this.edges,
+      nodeId,
+      edgeId,
+      this.scope,
+    );
     if (!edges) return;
-    if (link?.sourceHandle) this.seedValue({ source: link.source, sourceHandle: link.sourceHandle, target: nodeId });
+    if (link?.sourceHandle)
+      this.seedValue({
+        source: link.source,
+        sourceHandle: link.sourceHandle,
+        target: nodeId,
+      });
     this.edges = edges;
   }
 
   // after a delete: the deleted nodes' sources linked to what they fed (keepChain)
   keepChain(nodes: string[], edges: Edge[]) {
     const gone = new Set(nodes);
-    const left = this.edges.filter(({ source, target }) => !gone.has(source) && !gone.has(target));
-    this.edges = keepChain(this.nodes.filter(({ id }) => !gone.has(id)), left, { nodes, edges }, this.scope);
+    const left = this.edges.filter(
+      ({ source, target }) => !gone.has(source) && !gone.has(target),
+    );
+    this.edges = keepChain(
+      this.nodes.filter(({ id }) => !gone.has(id)),
+      left,
+      { nodes, edges },
+      this.scope,
+    );
   }
 
   // Alt + drag: copies left where the dragged nodes stood, with their links; the dragged ones go on as the copies
@@ -414,36 +532,66 @@ class Session {
   canInsertOnLink(node: string | MenuItem, edgeId: string) {
     if (node === this.menuDrag) {
       const created = this.menuNode(node, { x: 0, y: 0 });
-      return created !== null && insertOnLink([...this.nodes, created], this.edges, created.id, edgeId, this.scope) !== null;
+      return (
+        created !== null &&
+        insertOnLink(
+          [...this.nodes, created],
+          this.edges,
+          created.id,
+          edgeId,
+          this.scope,
+        ) !== null
+      );
     }
-    return insertOnLink(this.nodes, this.edges, node, edgeId, this.scope) !== null;
+    return (
+      insertOnLink(this.nodes, this.edges, node, edgeId, this.scope) !== null
+    );
   }
 
   // a param change is a graph change → App sends a new render
   setNodeData(id: string, data: FlowNode["data"]) {
-    this.nodes = this.nodes.map((node) => (node.id === id ? ({ ...node, data } as FlowNode) : node));
+    this.nodes = this.nodes.map((node) =>
+      node.id === id ? ({ ...node, data } as FlowNode) : node,
+    );
   }
 
   // a layers row goes away with its link
   removeLayerRow(nodeId: string, layerId: string) {
-    const node = this.nodes.find((node): node is FlowNodeOf<"layers"> => node.id === nodeId && node.type === "layers");
+    const node = this.nodes.find(
+      (node): node is FlowNodeOf<"layers"> =>
+        node.id === nodeId && node.type === "layers",
+    );
     if (!node) return;
     this.edges = removeRowEdges(this.edges, nodeId, layerId);
-    this.setNodeData(nodeId, { layers: removeLayer(node.data.layers, layerId) });
+    this.setNodeData(nodeId, {
+      layers: removeLayer(node.data.layers, layerId),
+    });
   }
 
   // a param's value at the playhead; null — no track with keys and no value node drives it. An instance's exposed
   // param is what reaches its inner node
   animatedValue(nodeId: string, param: string): number | null {
     const node = this.nodes.find(({ id }) => id === nodeId);
-    const exposed = node?.type === "group" ? exposedParams(this.groups, groupOf(this.groups, node)).find(({ id }) => id === param) : undefined;
-    if (exposed) return this.driven.get([nodeId, ...exposed.path].join(GROUP_SEPARATOR))?.[exposed.endParam] ?? null;
+    const exposed =
+      node?.type === "group"
+        ? exposedParams(this.groups, groupOf(this.groups, node)).find(
+            ({ id }) => id === param,
+          )
+        : undefined;
+    if (exposed)
+      return (
+        this.driven.get([nodeId, ...exposed.path].join(GROUP_SEPARATOR))?.[
+          exposed.endParam
+        ] ?? null
+      );
     return this.driven.get(nodeId)?.[param] ?? null;
   }
 
   // the value or factor node a param is wired into — it sets the param, not a track; null — none
   driverOf(nodeId: string, param: string): "value" | "factor" | null {
-    const link = this.edges.find(({ source, sourceHandle }) => source === nodeId && sourceHandle === param);
+    const link = this.edges.find(
+      ({ source, sourceHandle }) => source === nodeId && sourceHandle === param,
+    );
     const type = link && this.nodes.find(({ id }) => id === link.target)?.type;
     return type === "value" || type === "factor" ? type : null;
   }
@@ -477,7 +625,10 @@ class Session {
   private nextAfterFrame() {
     const node = this.animationNode;
     if (!this.playing || !node || !this.canRender) return this.stop();
-    const wait = Math.max(0, 1000 / node.data.fps - (performance.now() - this.frameShownAt));
+    const wait = Math.max(
+      0,
+      1000 / node.data.fps - (performance.now() - this.frameShownAt),
+    );
     clearTimeout(this.playTimer);
     this.playTimer = setTimeout(() => this.advance(), wait);
   }
@@ -497,7 +648,10 @@ class Session {
     const node = this.animationNode;
     if (node?.id !== nodeId) return;
     this.edges = removeRowEdges(this.edges, nodeId, trackId);
-    this.setNodeData(nodeId, { ...node.data, tracks: removeTrack(node.data.tracks, trackId) });
+    this.setNodeData(nodeId, {
+      ...node.data,
+      tracks: removeTrack(node.data.tracks, trackId),
+    });
   }
 
   // a param linked into an empty track: the first key, at the playhead with the param's value
@@ -505,22 +659,33 @@ class Session {
     const node = this.animationNode;
     if (node?.id !== target || !sourceHandle || !targetHandle) return;
     const param = paramOf(this.nodes, this.edges, source, sourceHandle);
-    const value = param && paramValue(this.nodes, param.node.id, param.param, this.groups);
-    if (value !== null) this.setNodeData(target, { ...node.data, tracks: seedTrack(node.data.tracks, targetHandle, this.frame, value) });
+    const value =
+      param && paramValue(this.nodes, param.node.id, param.param, this.groups);
+    if (value !== null)
+      this.setNodeData(target, {
+        ...node.data,
+        tracks: seedTrack(node.data.tracks, targetHandle, this.frame, value),
+      });
   }
 
   // a param wired into a value or a factor nothing is wired into yet: it takes the param's number (a factor — where it
   // sits in the param's range) — the picture doesn't jump (like a track's first key). Through a delay — the param behind it
   seedValue({ source, sourceHandle, target }: Link) {
     const node = this.nodes.find(({ id }) => id === target);
-    if ((node?.type !== "value" && node?.type !== "factor") || !sourceHandle) return;
-    if (this.edges.some((edge) => edge.target === target && edge.sourceHandle)) return;
+    if ((node?.type !== "value" && node?.type !== "factor") || !sourceHandle)
+      return;
+    if (this.edges.some((edge) => edge.target === target && edge.sourceHandle))
+      return;
     const param = paramOf(this.nodes, this.edges, source, sourceHandle);
-    const value = param && paramValue(this.nodes, param.node.id, param.param, this.groups);
+    const value =
+      param && paramValue(this.nodes, param.node.id, param.param, this.groups);
     if (value === null) return;
     if (node.type === "value") return this.setNodeData(target, { value });
     const bounds = paramBoundsOf(this.groups, param!.node, param!.param);
-    if (bounds) this.setNodeData(target, { factor: (value - bounds.min) / (bounds.max - bounds.min) });
+    if (bounds)
+      this.setNodeData(target, {
+        factor: (value - bounds.min) / (bounds.max - bounds.min),
+      });
   }
 
   // A param's wire dropped on `+ track` (09.11): a new track on top, linked to that param, with its first key.
@@ -530,12 +695,34 @@ class Session {
   addLinkedTrack(source: string, sourceHandle: string): Link | null {
     const node = this.animationNode;
     if (!node || this.animationLocked || this.openGroup) return null;
-    if (this.edges.some((edge) => edge.target === node.id && edge.source === source && edge.sourceHandle === sourceHandle))
+    if (
+      this.edges.some(
+        (edge) =>
+          edge.target === node.id &&
+          edge.source === source &&
+          edge.sourceHandle === sourceHandle,
+      )
+    )
       return null;
-    const at = linkedTrackIndex(this.nodes, this.edges, node.id, node.data.tracks, paramOf(this.nodes, this.edges, source, sourceHandle)?.node.id ?? source);
+    const at = linkedTrackIndex(
+      this.nodes,
+      this.edges,
+      node.id,
+      node.data.tracks,
+      paramOf(this.nodes, this.edges, source, sourceHandle)?.node.id ?? source,
+    );
     const tracks = addTrack(node.data.tracks, at);
-    const link = { source, sourceHandle, target: node.id, targetHandle: tracks[at]!.id };
-    const nodes = this.nodes.map((n) => (n.id === node.id ? ({ ...n, data: { ...node.data, tracks } } as FlowNode) : n));
+    const link = {
+      source,
+      sourceHandle,
+      target: node.id,
+      targetHandle: tracks[at]!.id,
+    };
+    const nodes = this.nodes.map((n) =>
+      n.id === node.id
+        ? ({ ...n, data: { ...node.data, tracks } } as FlowNode)
+        : n,
+    );
     if (!canConnect(nodes, this.edges, link, this.scope)) return null;
     this.nodes = nodes;
     return link;
@@ -544,14 +731,22 @@ class Session {
   linkTrack(link: Link) {
     if (!this.canConnect(link)) return;
     const { source, sourceHandle, target, targetHandle } = link;
-    this.edges = [...this.edges, { id: `xy-edge__${source}${sourceHandle}-${target}${targetHandle}`, ...link }];
+    this.edges = [
+      ...this.edges,
+      {
+        id: `xy-edge__${source}${sourceHandle}-${target}${targetHandle}`,
+        ...link,
+      },
+    ];
     this.seedTrack(link);
   }
 
   // the param a track drives, its value in the node's own data
   trackParamValue(nodeId: string, trackId: string): number | null {
     const param = trackParam(this.nodes, this.edges, nodeId, trackId);
-    return param ? paramValue(this.nodes, param.node.id, param.param, this.groups) : null;
+    return param
+      ? paramValue(this.nodes, param.node.id, param.param, this.groups)
+      : null;
   }
 
   // xyflow asks while a link is dragged over a handle: a cycle, a link into the input, … are refused
@@ -573,12 +768,19 @@ class Session {
   render() {
     this.requestId = ++this.lastRequestId;
     this.rendering = true;
-    this.socket?.send({ type: "render", requestId: this.requestId, graph: this.frameGraph });
+    this.socket?.send({
+      type: "render",
+      requestId: this.requestId,
+      graph: this.frameGraph,
+    });
   }
 
   // the button: a picture to render and keys that move something
   canExport = $derived(
-    this.canRender && !this.uploading && this.exporting === null && hasAnimatedParams(this.expanded),
+    this.canRender &&
+      !this.uploading &&
+      this.exporting === null &&
+      hasAnimatedParams(this.expanded),
   );
 
   // the export settings change no picture: frameGraph drops them, no render is sent
@@ -596,7 +798,11 @@ class Session {
     this.exportId = ++this.lastRequestId;
     this.exporting = { frame: 0, frames: node.data.frames };
     this.exportError = null;
-    this.socket?.send({ type: "render-animation", requestId: this.exportId, graph: this.graph });
+    this.socket?.send({
+      type: "render-animation",
+      requestId: this.exportId,
+      graph: this.graph,
+    });
   }
 
   private async receiveExport(message: ServerMessage) {
@@ -607,8 +813,12 @@ class Session {
       case "animation-rendered":
         try {
           const response = await fetch(message.url);
-          if (!response.ok) throw new Error(`GET ${message.url}: ${response.status}`);
-          saveBlob(await response.blob(), outputFileName(extensionOf(message.url)));
+          if (!response.ok)
+            throw new Error(`GET ${message.url}: ${response.status}`);
+          saveBlob(
+            await response.blob(),
+            outputFileName(extensionOf(message.url)),
+          );
           this.endExport(null);
         } catch (error) {
           console.error("animation download failed", error);
@@ -617,8 +827,15 @@ class Session {
         return;
       case "render-error": {
         console.error("render-animation error", message);
-        const node = this.rootNodes.find(({ id }) => id === (message.nodeId && instanceOf(this.graph, message.nodeId)));
-        this.endExport(node ? `${nodeLabel(node, this.groups)}: ${message.message}` : message.message);
+        const node = this.rootNodes.find(
+          ({ id }) =>
+            id === (message.nodeId && instanceOf(this.graph, message.nodeId)),
+        );
+        this.endExport(
+          node
+            ? `${nodeLabel(node, this.groups)}: ${message.message}`
+            : message.message,
+        );
         return;
       }
       case "rendered":
@@ -637,8 +854,16 @@ class Session {
   }
 
   exportToast() {
-    const file = toToastFile(this.rootNodes, this.rootEdges, this.exportSettings, this.groups);
-    saveBlob(new Blob([file], { type: "application/json" }), outputFileName("json"));
+    const file = toToastFile(
+      this.rootNodes,
+      this.rootEdges,
+      this.exportSettings,
+      this.groups,
+    );
+    saveBlob(
+      new Blob([file], { type: "application/json" }),
+      outputFileName("json"),
+    );
   }
 
   // input → output, the picture stays
@@ -664,17 +889,25 @@ class Session {
       this.importError = null;
       return true;
     } catch (error) {
-      if (!(error instanceof ToastFileError)) console.error("toast import failed", error);
-      this.importError = error instanceof ToastFileError ? error.message : "import failed";
+      if (!(error instanceof ToastFileError))
+        console.error("toast import failed", error);
+      this.importError =
+        error instanceof ToastFileError ? error.message : "import failed";
       return false;
     }
   }
 
   private receive(message: ServerMessage) {
-    if (message.requestId === null) return console.error("render-error", message);
-    if (message.requestId === this.exportId) return void this.receiveExport(message);
+    if (message.requestId === null)
+      return console.error("render-error", message);
+    if (message.requestId === this.exportId)
+      return void this.receiveExport(message);
     if (message.requestId !== this.requestId) return; // stale — a newer request was sent
-    if (message.type === "animation-progress" || message.type === "animation-rendered") return; // an old export's
+    if (
+      message.type === "animation-progress" ||
+      message.type === "animation-rendered"
+    )
+      return; // an old export's
 
     this.rendering = false;
     if (message.type === "rendered") {

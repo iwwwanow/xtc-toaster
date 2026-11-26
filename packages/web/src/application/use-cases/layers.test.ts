@@ -1,6 +1,15 @@
 import { describe, expect, test } from "bun:test";
 import { INITIAL_DATA, type LayerRow } from "@xtc-toaster/contract";
-import { addLayer, layerName, moveRow, removeLayer, removeRowEdges, renameLayer, setBlendMode, toggleLayer } from "./layers";
+import {
+  addLayer,
+  layerName,
+  moveRow,
+  removeLayer,
+  removeRowEdges,
+  renameLayer,
+  setBlendMode,
+  toggleLayer,
+} from "./application/use-cases/layersyers";
 
 const layers = (): LayerRow[] => [
   { id: "a", blendMode: "add" },
@@ -24,24 +33,42 @@ describe("layers rows", () => {
 
   test("remove, blend mode", () => {
     expect(ids(removeLayer(layers(), "b"))).toEqual(["a", "c"]);
-    expect(setBlendMode(layers(), "b", "add")[1]).toEqual({ id: "b", blendMode: "add" });
+    expect(setBlendMode(layers(), "b", "add")[1]).toEqual({
+      id: "b",
+      blendMode: "add",
+    });
   });
 
   test("the name comes from the id until the user sets one — it moves with the row", () => {
     expect(layerName({ id: "layer-3", blendMode: "normal" })).toBe("layer 3");
-    expect(layerName(moveRow(renameLayer(layers(), "a", " poppies "), 0, 2)[2]!)).toBe("poppies");
+    expect(
+      layerName(moveRow(renameLayer(layers(), "a", " poppies "), 0, 2)[2]!),
+    ).toBe("poppies");
   });
 
   test("an empty name or the id-derived one drops the name", () => {
-    const named = renameLayer([{ id: "layer-1", blendMode: "normal" }], "layer-1", "poppies");
-    expect(renameLayer(named, "layer-1", "  ")[0]).toEqual({ id: "layer-1", blendMode: "normal" });
-    expect(renameLayer(named, "layer-1", "layer 1")[0]).toEqual({ id: "layer-1", blendMode: "normal" });
+    const named = renameLayer(
+      [{ id: "layer-1", blendMode: "normal" }],
+      "layer-1",
+      "poppies",
+    );
+    expect(renameLayer(named, "layer-1", "  ")[0]).toEqual({
+      id: "layer-1",
+      blendMode: "normal",
+    });
+    expect(renameLayer(named, "layer-1", "layer 1")[0]).toEqual({
+      id: "layer-1",
+      blendMode: "normal",
+    });
   });
 
   test("hide / show: visible false only while hidden", () => {
     const hidden = toggleLayer(layers(), "b");
     expect(hidden[1]).toEqual({ id: "b", blendMode: "normal", visible: false });
-    expect(toggleLayer(hidden, "b")[1]).toEqual({ id: "b", blendMode: "normal" });
+    expect(toggleLayer(hidden, "b")[1]).toEqual({
+      id: "b",
+      blendMode: "normal",
+    });
   });
 
   test.each([
@@ -58,6 +85,9 @@ describe("layers rows", () => {
       { id: "2", source: "y", target: "cmp", targetHandle: "b" },
       { id: "3", source: "x", target: "other", targetHandle: "a" },
     ];
-    expect(removeRowEdges(edges, "cmp", "a").map(({ id }) => id)).toEqual(["2", "3"]);
+    expect(removeRowEdges(edges, "cmp", "a").map(({ id }) => id)).toEqual([
+      "2",
+      "3",
+    ]);
   });
 });

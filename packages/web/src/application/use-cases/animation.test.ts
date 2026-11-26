@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { TOAST_GRAPH_VERSION, type AnimationTrack, type ToastGraph } from "@xtc-toaster/contract";
+import {
+  TOAST_GRAPH_VERSION,
+  type AnimationTrack,
+  type ToastGraph,
+} from "@xtc-toaster/contract";
 import {
   addKey,
   addTrack,
@@ -34,12 +38,23 @@ import {
   trackName,
   withoutAnimation,
   setTrackInterpolation,
-} from "./animation";
-import { delayRowName, withFreeRow } from "./delay";
-import type { FlowNode } from "./graph";
+} from "./application/use-cases/animationtion";
+import { delayRowName, withFreeRow } from "../../delaycation/use-cases/delay";
+import type { FlowNode } from "../../graphcation/use-cases/graph";
 
-const track = (): AnimationTrack => ({ id: "t", keys: [{ frame: 0, value: 0 }, { frame: 10, value: 10 }] });
-const moveNode = { id: "m", type: "move", position: { x: 0, y: 0 }, data: { x: 7, y: 0 } } as FlowNode;
+const track = (): AnimationTrack => ({
+  id: "t",
+  keys: [
+    { frame: 0, value: 0 },
+    { frame: 10, value: 10 },
+  ],
+});
+const moveNode = {
+  id: "m",
+  type: "move",
+  position: { x: 0, y: 0 },
+  data: { x: 7, y: 0 },
+} as FlowNode;
 
 describe("tracks", () => {
   test("a new track goes on top, empty, with an id not in use", () => {
@@ -51,7 +66,13 @@ describe("tracks", () => {
   });
 
   test("the name: the param from the link, no link or a removed source — from the id", () => {
-    const link = { id: "e", source: "m", sourceHandle: "x", target: "a", targetHandle: "track-3" };
+    const link = {
+      id: "e",
+      source: "m",
+      sourceHandle: "x",
+      target: "a",
+      targetHandle: "track-3",
+    };
     expect(trackName([moveNode], [link], "a", "track-3")).toBe("move.x");
     expect(trackName([moveNode], [], "a", "track-3")).toBe("track 3");
     expect(trackName([], [link], "a", "track-3")).toBe("track 3");
@@ -62,22 +83,35 @@ describe("keys", () => {
   test("added in frame order; a taken frame keeps its key", () => {
     const [added] = addKey([track()], "t", 5, 3);
     expect(added!.keys.map(({ frame }) => frame)).toEqual([0, 5, 10]);
-    expect(addKey([track()], "t", 10, 99)[0]!.keys.at(-1)).toEqual({ frame: 10, value: 10 });
+    expect(addKey([track()], "t", 10, 99)[0]!.keys.at(-1)).toEqual({
+      frame: 10,
+      value: 10,
+    });
   });
 
   test("removed, value changed — only that key", () => {
-    expect(removeKey([track()], "t", 0)[0]!.keys).toEqual([{ frame: 10, value: 10 }]);
-    expect(setKeyValue([track()], "t", 10, 5)[0]!.keys).toEqual([{ frame: 0, value: 0 }, { frame: 10, value: 5 }]);
+    expect(removeKey([track()], "t", 0)[0]!.keys).toEqual([
+      { frame: 10, value: 10 },
+    ]);
+    expect(setKeyValue([track()], "t", 10, 5)[0]!.keys).toEqual([
+      { frame: 0, value: 0 },
+      { frame: 10, value: 5 },
+    ]);
   });
 
   test("moved to a free frame; a taken one refuses, its own one is fine", () => {
-    expect(moveKey([track()], "t", 10, 3)![0]!.keys).toEqual([{ frame: 0, value: 0 }, { frame: 3, value: 10 }]);
+    expect(moveKey([track()], "t", 10, 3)![0]!.keys).toEqual([
+      { frame: 0, value: 0 },
+      { frame: 3, value: 10 },
+    ]);
     expect(moveKey([track()], "t", 10, 0)).toBeNull();
     expect(moveKey([track()], "t", 10, 10)![0]!.keys).toEqual(track().keys);
   });
 
   test("a link seeds only an empty track", () => {
-    expect(seedTrack([{ id: "t", keys: [] }], "t", 4, 7)[0]!.keys).toEqual([{ frame: 4, value: 7 }]);
+    expect(seedTrack([{ id: "t", keys: [] }], "t", 4, 7)[0]!.keys).toEqual([
+      { frame: 4, value: 7 },
+    ]);
     expect(seedTrack([track()], "t", 4, 7)[0]!.keys).toEqual(track().keys);
   });
 
@@ -96,7 +130,9 @@ describe("timeline", () => {
     expect(timelineEnd({ fps: 24, frames: 5, tracks: [track()] })).toBe(11);
     expect(timelineEnd({ fps: 24, frames: 5, tracks: [] })).toBe(5);
     // a window from 20: as far as its end
-    expect(timelineEnd({ fps: 24, start: 20, frames: 5, tracks: [track()] })).toBe(25);
+    expect(
+      timelineEnd({ fps: 24, start: 20, frames: 5, tracks: [track()] }),
+    ).toBe(25);
   });
 
   test("the playhead stays in the window", () => {
@@ -141,8 +177,20 @@ describe("timeline", () => {
     const data = {
       frames: 20,
       tracks: [
-        { id: "a", keys: [{ frame: 0, value: 0 }, { frame: 10, value: 1 }] },
-        { id: "b", keys: [{ frame: 4, value: 0 }, { frame: 30, value: 1 }] },
+        {
+          id: "a",
+          keys: [
+            { frame: 0, value: 0 },
+            { frame: 10, value: 1 },
+          ],
+        },
+        {
+          id: "b",
+          keys: [
+            { frame: 4, value: 0 },
+            { frame: 30, value: 1 },
+          ],
+        },
       ],
     };
     expect(nextKeyFrame(data, 0)).toBe(4);
@@ -157,26 +205,50 @@ describe("timeline", () => {
   });
 });
 
-const animatedGraph = (keys: AnimationTrack["keys"], linked = true): ToastGraph => ({
+const animatedGraph = (
+  keys: AnimationTrack["keys"],
+  linked = true,
+): ToastGraph => ({
   version: TOAST_GRAPH_VERSION,
   nodes: [
     { id: "in", type: "input", data: { imageId: null } },
     { id: "m", type: "move", data: { x: 1, y: 2 } },
-    { id: "a", type: "animation", data: { fps: 24, frames: 2, tracks: [{ id: "t", keys }] } },
+    {
+      id: "a",
+      type: "animation",
+      data: { fps: 24, frames: 2, tracks: [{ id: "t", keys }] },
+    },
     { id: "out", type: "output", data: {} },
   ],
   edges: [
     { id: "1", source: "in", target: "m" },
     { id: "2", source: "m", target: "out" },
-    ...(linked ? [{ id: "3", source: "m", sourceHandle: "x", target: "a", targetHandle: "t" }] : []),
+    ...(linked
+      ? [
+          {
+            id: "3",
+            source: "m",
+            sourceHandle: "x",
+            target: "a",
+            targetHandle: "t",
+          },
+        ]
+      : []),
   ],
 });
 
 test("an export needs a linked track with keys", () => {
   expect(hasAnimatedParams(animatedGraph([{ frame: 5, value: 3 }]))).toBe(true);
   expect(hasAnimatedParams(animatedGraph([]))).toBe(false);
-  expect(hasAnimatedParams(animatedGraph([{ frame: 5, value: 3 }], false))).toBe(false);
-  expect(hasAnimatedParams({ ...animatedGraph([]), nodes: animatedGraph([]).nodes.filter(({ type }) => type !== "animation") })).toBe(false);
+  expect(
+    hasAnimatedParams(animatedGraph([{ frame: 5, value: 3 }], false)),
+  ).toBe(false);
+  expect(
+    hasAnimatedParams({
+      ...animatedGraph([]),
+      nodes: animatedGraph([]).nodes.filter(({ type }) => type !== "animation"),
+    }),
+  ).toBe(false);
 });
 
 test("withoutAnimation keeps only what the picture depends on", () => {
@@ -185,14 +257,24 @@ test("withoutAnimation keeps only what the picture depends on", () => {
     nodes: [
       { id: "in", type: "input", data: { imageId: null } },
       { id: "m", type: "move", data: { x: 1, y: 2 } },
-      { id: "a", type: "animation", data: { fps: 24, frames: 2, tracks: [{ id: "t", keys: [] }] } },
+      {
+        id: "a",
+        type: "animation",
+        data: { fps: 24, frames: 2, tracks: [{ id: "t", keys: [] }] },
+      },
       { id: "v", type: "value", data: { value: 5 } },
       { id: "out", type: "output", data: {} },
     ],
     edges: [
       { id: "1", source: "in", target: "m" },
       { id: "2", source: "m", target: "out" },
-      { id: "3", source: "m", sourceHandle: "x", target: "a", targetHandle: "t" },
+      {
+        id: "3",
+        source: "m",
+        sourceHandle: "x",
+        target: "a",
+        targetHandle: "t",
+      },
       { id: "4", source: "m", sourceHandle: "y", target: "v" },
     ],
     export: { format: "mp4" },
@@ -205,12 +287,32 @@ test("withoutAnimation keeps only what the picture depends on", () => {
 });
 
 describe("track groups", () => {
-  const node = (id: string, type: string) => ({ id, type, position: { x: 0, y: 0 }, data: {} }) as unknown as FlowNode;
+  const node = (id: string, type: string) =>
+    ({ id, type, position: { x: 0, y: 0 }, data: {} }) as unknown as FlowNode;
   const link = (source: string, sourceHandle: string, track: string) =>
-    ({ id: `${source}-${track}`, source, sourceHandle, target: "a", targetHandle: track }) as const;
-  const t = (id: string, frames: number[] = []): AnimationTrack => ({ id, keys: frames.map((frame) => ({ frame, value: 0 })) });
-  const nodes = [node("c1", "corners"), node("m", "move"), node("c2", "corners")];
-  const tracks = [t("track-1", [0, 23]), t("track-2"), t("track-3", [5]), t("track-4", [0]), t("track-5", [0, 12])];
+    ({
+      id: `${source}-${track}`,
+      source,
+      sourceHandle,
+      target: "a",
+      targetHandle: track,
+    }) as const;
+  const t = (id: string, frames: number[] = []): AnimationTrack => ({
+    id,
+    keys: frames.map((frame) => ({ frame, value: 0 })),
+  });
+  const nodes = [
+    node("c1", "corners"),
+    node("m", "move"),
+    node("c2", "corners"),
+  ];
+  const tracks = [
+    t("track-1", [0, 23]),
+    t("track-2"),
+    t("track-3", [5]),
+    t("track-4", [0]),
+    t("track-5", [0, 12]),
+  ];
   const edges = [
     link("c1", "topLeftX", "track-1"),
     link("m", "x", "track-3"),
@@ -226,22 +328,30 @@ describe("track groups", () => {
       ["m", "move"],
       ["c2", "corners 2"],
     ]);
-    expect(groups[1]!.rows.map(({ name, index }) => [name, index])).toEqual([["topLeftX", 0], ["topLeftY", 4]]);
+    expect(groups[1]!.rows.map(({ name, index }) => [name, index])).toEqual([
+      ["topLeftX", 0],
+      ["topLeftY", 4],
+    ]);
     expect(groups[0]!.rows.map(({ name }) => name)).toEqual(["track 2"]);
   });
 
   test("a link from a node that is gone — the track is unlinked", () => {
-    expect(trackGroups([], edges, "a", tracks).map(({ id }) => id)).toEqual([UNLINKED_GROUP]);
+    expect(trackGroups([], edges, "a", tracks).map(({ id }) => id)).toEqual([
+      UNLINKED_GROUP,
+    ]);
   });
 
   test("the summary row: every frame a track of the group has a key on, once", () => {
-    const corners1 = trackGroups(nodes, edges, "a", tracks).find(({ id }) => id === "c1")!;
+    const corners1 = trackGroups(nodes, edges, "a", tracks).find(
+      ({ id }) => id === "c1",
+    )!;
     expect(groupKeyFrames(corners1)).toEqual([0, 12, 23]);
   });
 });
 
 describe("dragging keys", () => {
-  const k = (...frames: number[]) => frames.map((frame) => ({ frame, value: frame }));
+  const k = (...frames: number[]) =>
+    frames.map((frame) => ({ frame, value: frame }));
   const tracks: AnimationTrack[] = [
     { id: "a", keys: k(0, 10, 20) },
     { id: "b", keys: k(0, 15) },
@@ -249,9 +359,13 @@ describe("dragging keys", () => {
   ];
 
   test("blocked: the other keys of the moved tracks that have a key on the frame", () => {
-    expect([...blockedFrames(tracks, ["a"], 10)].toSorted((x, y) => x - y)).toEqual([0, 20]);
+    expect(
+      [...blockedFrames(tracks, ["a"], 10)].toSorted((x, y) => x - y),
+    ).toEqual([0, 20]);
     // a group's summary diamond on 0: a and b move, c has no key there — it doesn't block
-    expect([...blockedFrames(tracks, ["a", "b", "c"], 0)].toSorted((x, y) => x - y)).toEqual([10, 15, 20]);
+    expect(
+      [...blockedFrames(tracks, ["a", "b", "c"], 0)].toSorted((x, y) => x - y),
+    ).toEqual([10, 15, 20]);
   });
 
   test("a dragged key waits on the last free frame when the pointer is over a taken one, never below 0", () => {
@@ -263,22 +377,42 @@ describe("dragging keys", () => {
   });
 
   test("moveKeys moves every track's key on the frame together, or nothing", () => {
-    expect(moveKeys(tracks, ["a", "b", "c"], 0, 3)!.map(({ keys }) => keys.map(({ frame }) => frame))).toEqual([
-      [3, 10, 20],
-      [3, 15],
-      [5],
-    ]);
+    expect(
+      moveKeys(tracks, ["a", "b", "c"], 0, 3)!.map(({ keys }) =>
+        keys.map(({ frame }) => frame),
+      ),
+    ).toEqual([[3, 10, 20], [3, 15], [5]]);
     expect(moveKeys(tracks, ["a", "b"], 0, 15)).toBeNull(); // b has a key on 15
     // the value goes with the key
-    expect(moveKeys(tracks, ["a"], 10, 12)![0]!.keys).toEqual([{ frame: 0, value: 0 }, { frame: 12, value: 10 }, { frame: 20, value: 20 }]);
+    expect(moveKeys(tracks, ["a"], 10, 12)![0]!.keys).toEqual([
+      { frame: 0, value: 0 },
+      { frame: 12, value: 10 },
+      { frame: 20, value: 20 },
+    ]);
   });
 });
 
 describe("a track made by a wire dropped on + track", () => {
-  const tracks: AnimationTrack[] = [{ id: "track-1", keys: [] }, { id: "track-2", keys: [] }, { id: "track-3", keys: [] }];
+  const tracks: AnimationTrack[] = [
+    { id: "track-1", keys: [] },
+    { id: "track-2", keys: [] },
+    { id: "track-3", keys: [] },
+  ];
   const edges = [
-    { id: "e1", source: "m", sourceHandle: "x", target: "a", targetHandle: "track-1" },
-    { id: "e3", source: "c", sourceHandle: "topLeftX", target: "a", targetHandle: "track-3" },
+    {
+      id: "e1",
+      source: "m",
+      sourceHandle: "x",
+      target: "a",
+      targetHandle: "track-1",
+    },
+    {
+      id: "e3",
+      source: "c",
+      sourceHandle: "topLeftX",
+      target: "a",
+      targetHandle: "track-3",
+    },
   ];
 
   const nodes = [
@@ -290,45 +424,120 @@ describe("a track made by a wire dropped on + track", () => {
     expect(linkedTrackIndex(nodes, edges, "a", tracks, "c")).toBe(2);
     expect(linkedTrackIndex(nodes, edges, "a", tracks, "m")).toBe(0);
     expect(linkedTrackIndex(nodes, edges, "a", tracks, "new")).toBe(0);
-    expect(addTrack(tracks, 2).map(({ id }) => id)).toEqual(["track-1", "track-2", "track-4", "track-3"]);
+    expect(addTrack(tracks, 2).map(({ id }) => id)).toEqual([
+      "track-1",
+      "track-2",
+      "track-4",
+      "track-3",
+    ]);
   });
 });
 
 describe("tracks behind a delay", () => {
   const nodes = [
     { id: "m", type: "move", position: { x: 0, y: 0 }, data: { x: 0, y: 0 } },
-    { id: "d", type: "delay", position: { x: 0, y: 0 }, data: { frames: 3, rows: [{ id: "r1" }, { id: "r2" }] } },
-    { id: "d2", type: "delay", position: { x: 0, y: 0 }, data: { frames: -1, rows: [{ id: "r1" }] } },
+    {
+      id: "d",
+      type: "delay",
+      position: { x: 0, y: 0 },
+      data: { frames: 3, rows: [{ id: "r1" }, { id: "r2" }] },
+    },
+    {
+      id: "d2",
+      type: "delay",
+      position: { x: 0, y: 0 },
+      data: { frames: -1, rows: [{ id: "r1" }] },
+    },
   ] as unknown as FlowNode[];
   const edges = [
-    { id: "1", source: "m", sourceHandle: "x", target: "d", targetHandle: "r1" },
-    { id: "2", source: "d", sourceHandle: "r1", target: "a", targetHandle: "track-1" },
-    { id: "3", source: "m", sourceHandle: "y", target: "d", targetHandle: "r2" },
-    { id: "4", source: "d", sourceHandle: "r2", target: "d2", targetHandle: "r1" },
-    { id: "5", source: "d2", sourceHandle: "r1", target: "a", targetHandle: "track-2" },
+    {
+      id: "1",
+      source: "m",
+      sourceHandle: "x",
+      target: "d",
+      targetHandle: "r1",
+    },
+    {
+      id: "2",
+      source: "d",
+      sourceHandle: "r1",
+      target: "a",
+      targetHandle: "track-1",
+    },
+    {
+      id: "3",
+      source: "m",
+      sourceHandle: "y",
+      target: "d",
+      targetHandle: "r2",
+    },
+    {
+      id: "4",
+      source: "d",
+      sourceHandle: "r2",
+      target: "d2",
+      targetHandle: "r1",
+    },
+    {
+      id: "5",
+      source: "d2",
+      sourceHandle: "r1",
+      target: "a",
+      targetHandle: "track-2",
+    },
   ];
-  const tracks: AnimationTrack[] = [{ id: "track-1", keys: [] }, { id: "track-2", keys: [] }, { id: "track-3", keys: [] }];
+  const tracks: AnimationTrack[] = [
+    { id: "track-1", keys: [] },
+    { id: "track-2", keys: [] },
+    { id: "track-3", keys: [] },
+  ];
 
   test("the param behind the delays, their shift summed; a free row — none", () => {
-    expect(trackParam(nodes, edges, "a", "track-2")).toMatchObject({ node: { id: "m" }, param: "y", shift: 2 });
-    expect(paramOf(nodes, edges, "d", "r1")).toMatchObject({ node: { id: "m" }, param: "x", shift: 3 });
+    expect(trackParam(nodes, edges, "a", "track-2")).toMatchObject({
+      node: { id: "m" },
+      param: "y",
+      shift: 2,
+    });
+    expect(paramOf(nodes, edges, "d", "r1")).toMatchObject({
+      node: { id: "m" },
+      param: "x",
+      shift: 3,
+    });
     expect(paramOf(nodes, [], "d", "r1")).toBeNull();
   });
 
   test("they join the group of the param's node, the row shows the shift", () => {
     const groups = trackGroups(nodes, edges, "a", tracks);
-    expect(groups.map(({ id, name }) => [id, name])).toEqual([[UNLINKED_GROUP, "unlinked"], ["m", "move"]]);
+    expect(groups.map(({ id, name }) => [id, name])).toEqual([
+      [UNLINKED_GROUP, "unlinked"],
+      ["m", "move"],
+    ]);
     expect(groups[1]!.rows.map(({ name }) => name)).toEqual(["x +3", "y +2"]);
     expect(trackName(nodes, edges, "a", "track-1")).toBe("move.x +3");
   });
 
   test("a delay keeps one free row at the bottom: added when the last is linked, extra free ones dropped", () => {
     const rows = [{ id: "row-1" }, { id: "row-2" }];
-    const linked = (...ids: string[]) => ids.map((id) => ({ id, source: "m", sourceHandle: "x", target: "d", targetHandle: id }));
+    const linked = (...ids: string[]) =>
+      ids.map((id) => ({
+        id,
+        source: "m",
+        sourceHandle: "x",
+        target: "d",
+        targetHandle: id,
+      }));
     expect(withFreeRow(rows, linked("row-1"), "d")).toBe(rows); // nothing to change — the same array
-    expect(withFreeRow(rows, linked("row-1", "row-2"), "d")).toEqual([...rows, { id: "row-3" }]);
-    expect(withFreeRow([...rows, { id: "row-3" }], linked("row-1"), "d")).toEqual(rows);
-    expect(withFreeRow(rows, linked("row-2"), "d")).toEqual([...rows, { id: "row-3" }]); // a free row between stays
+    expect(withFreeRow(rows, linked("row-1", "row-2"), "d")).toEqual([
+      ...rows,
+      { id: "row-3" },
+    ]);
+    expect(
+      withFreeRow([...rows, { id: "row-3" }], linked("row-1"), "d"),
+    ).toEqual(rows);
+    expect(withFreeRow(rows, linked("row-2"), "d")).toEqual([
+      ...rows,
+      { id: "row-3" },
+    ]); // a free row between stays
     expect(withFreeRow([], [], "d")).toEqual([{ id: "row-1" }]);
   });
 
@@ -341,7 +550,13 @@ describe("tracks behind a delay", () => {
 describe("setTrackInterpolation", () => {
   test("set on one track; linear takes the field off; keyValueAt follows it", () => {
     const tracks: AnimationTrack[] = [
-      { id: "t", keys: [{ frame: 0, value: 0 }, { frame: 10, value: 1 }] },
+      {
+        id: "t",
+        keys: [
+          { frame: 0, value: 0 },
+          { frame: 10, value: 1 },
+        ],
+      },
       { id: "u", keys: [] },
     ];
     const eased = setTrackInterpolation(tracks, "t", "ease-in");
