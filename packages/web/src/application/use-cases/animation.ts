@@ -21,38 +21,6 @@ import {
 
 type AnimationData = AnimationNode["data"];
 
-// a track id is its handle id, like a layers row
-const nextId = (tracks: readonly AnimationTrack[]): string => {
-  let n = tracks.length + 1;
-  while (tracks.some(({ id }) => id === `track-${n}`)) n++;
-  return `track-${n}`;
-};
-
-// a new row goes on top, right under the button; `at` — before that row (a linked one: on top of its group)
-export const addTrack = (
-  tracks: readonly AnimationTrack[],
-  at = 0,
-): AnimationTrack[] => [
-  ...tracks.slice(0, at),
-  { id: nextId(tracks), keys: [] },
-  ...tracks.slice(at),
-];
-
-// where a track linked to a param of `source` (the node behind any delays) goes: on top of that node's group, so the
-// group stays in place; the node has no track yet — on top of everything, as `+ track`
-export const linkedTrackIndex = (
-  nodes: readonly FlowNode[],
-  edges: readonly Edge[],
-  nodeId: string,
-  tracks: readonly AnimationTrack[],
-  source: string,
-): number => {
-  const index = tracks.findIndex(
-    (track) => trackParam(nodes, edges, nodeId, track.id)?.node.id === source,
-  );
-  return index === -1 ? 0 : index;
-};
-
 export const removeTrack = (
   tracks: readonly AnimationTrack[],
   id: string,
@@ -220,6 +188,7 @@ export const paramOf = (
   return null;
 };
 
+// TODO: is it track-domain (or contract) repository method?
 // the param a track drives, through any delays
 export const trackParam = (
   nodes: readonly FlowNode[],
@@ -231,6 +200,7 @@ export const trackParam = (
   return link ? paramOf(nodes, edges, link.source, link.sourceHandle) : null;
 };
 
+// TODO: is it track domain entity? value-object?
 // `move.x`; a shift shows after it — `move.x +3`; a group's instance by its group's name and what the param
 // exposes — `group 1.rotate.angle`
 export const paramLabel = (
