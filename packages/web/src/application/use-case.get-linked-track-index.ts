@@ -1,4 +1,5 @@
 import type { FlowNode } from "./use-cases/graph";
+import { trackParam } from "./use-cases/animation";
 import type { Edge } from "@xyflow/svelte";
 import type { AnimationTrack } from "@xtc-toaster/contract";
 

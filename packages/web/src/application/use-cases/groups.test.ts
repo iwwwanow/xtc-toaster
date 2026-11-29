@@ -6,7 +6,7 @@ import {
   validateGraph,
   type ToastGraph,
 } from "@xtc-toaster/contract";
-import { paramLabel, trackGroups } from "./application/use-cases/animationtion";
+import { paramLabel, trackGroups } from "./animation";
 import {
   canConnect,
   scopeOf,
@@ -14,7 +14,7 @@ import {
   toGraph,
   type FlowGroup,
   type FlowNode,
-} from "../../graphcation/use-cases/graph";
+} from "./graph";
 import {
   createInstance,
   exposedParams,

@@ -1,7 +1,7 @@
 import type { Edge } from "@xyflow/svelte";
 import type { DelayRow } from "@xtc-toaster/contract";
-import { paramLabel, paramOf } from "./application/use-cases/animationtion";
-import type { FlowGroup, FlowNode } from "../../graphcation/use-cases/graph";
+import { paramLabel, paramOf } from "./animation";
+import type { FlowGroup, FlowNode } from "./graph";
 
 // A delay's rows: param → row → track, one shift for all. Pure — the node applies the result to its data.
 

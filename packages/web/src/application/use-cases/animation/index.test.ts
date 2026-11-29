@@ -6,7 +6,6 @@ import {
 } from "@xtc-toaster/contract";
 import {
   addKey,
-  addTrack,
   clampPlayhead,
   hasAnimatedParams,
   keyValueAt,
@@ -20,7 +19,6 @@ import {
   dragKeyTo,
   moveKeys,
   trackGroups,
-  linkedTrackIndex,
   paramOf,
   trackParam,
   groupKeyFrames,
@@ -38,9 +36,11 @@ import {
   trackName,
   withoutAnimation,
   setTrackInterpolation,
-} from "./application/use-cases/animationtion";
-import { delayRowName, withFreeRow } from "../../delaycation/use-cases/delay";
-import type { FlowNode } from "../../graphcation/use-cases/graph";
+} from "./index";
+import { AddAnimationTrackUseCase } from "../../use-case.add-animation-track";
+import { GetLinkedTrackIndexUseCase } from "../../use-case.get-linked-track-index";
+import { delayRowName, withFreeRow } from "../delay";
+import type { FlowNode } from "../graph";
 
 const track = (): AnimationTrack => ({
   id: "t",
@@ -58,10 +58,11 @@ const moveNode = {
 
 describe("tracks", () => {
   test("a new track goes on top, empty, with an id not in use", () => {
-    const added = addTrack(addTrack([]));
+    const addTrack = new AddAnimationTrackUseCase();
+    const added = addTrack.execute(addTrack.execute([]));
     expect(added.map(({ id }) => id)).toEqual(["track-2", "track-1"]);
     expect(added[0]!.keys).toEqual([]);
-    const gap = addTrack(removeTrack(added, "track-1"));
+    const gap = addTrack.execute(removeTrack(added, "track-1"));
     expect(new Set(gap.map(({ id }) => id)).size).toBe(gap.length);
   });
 
@@ -421,15 +422,15 @@ describe("a track made by a wire dropped on + track", () => {
   ] as unknown as FlowNode[];
 
   test("goes on top of its node's group, so the group stays in place; a new node's — on top", () => {
-    expect(linkedTrackIndex(nodes, edges, "a", tracks, "c")).toBe(2);
-    expect(linkedTrackIndex(nodes, edges, "a", tracks, "m")).toBe(0);
-    expect(linkedTrackIndex(nodes, edges, "a", tracks, "new")).toBe(0);
-    expect(addTrack(tracks, 2).map(({ id }) => id)).toEqual([
-      "track-1",
-      "track-2",
-      "track-4",
-      "track-3",
-    ]);
+    const linkedTrackIndex = new GetLinkedTrackIndexUseCase();
+    expect(linkedTrackIndex.execute(nodes, edges, "a", tracks, "c")).toBe(2);
+    expect(linkedTrackIndex.execute(nodes, edges, "a", tracks, "m")).toBe(0);
+    expect(linkedTrackIndex.execute(nodes, edges, "a", tracks, "new")).toBe(0);
+    expect(
+      new AddAnimationTrackUseCase()
+        .execute(tracks, 2)
+        .map(({ id }) => id),
+    ).toEqual(["track-1", "track-2", "track-4", "track-3"]);
   });
 });
 

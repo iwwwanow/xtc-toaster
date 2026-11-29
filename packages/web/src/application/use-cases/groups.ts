@@ -19,7 +19,7 @@ import {
   type FlowNode,
   type FlowNodeOf,
   type MenuNodeType,
-} from "../../graphcation/use-cases/graph";
+} from "./graph";
 
 // Node groups in the editor (docs/sprints/sprint-5.spec.md, «node groups»): a definition's inside is a level of its
 // own, an instance at the root stands for it. Pure — session applies the result

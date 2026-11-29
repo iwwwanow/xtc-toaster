@@ -5,7 +5,6 @@
   import { ANIMATION_FPS, INTERPOLATIONS, timelineWindow, type AnimationTrack, type Interpolation } from "@xtc-toaster/contract";
   import {
     addKey,
-    addTrack,
     blockedFrames,
     clampPlayhead,
     dragKeyTo,
@@ -26,12 +25,13 @@
     trackLink,
     trackParam,
     zoomPxPerFrame,
-  } from "../animation";
-  import { NODE_LABELS, type FlowNodeOf } from "../graph";
-  import { paramBoundsOf } from "../groups";
-  import { moveRow } from "../layers";
-  import { session } from "../session.svelte";
-  import { DRAG_THRESHOLD } from "../slider";
+  } from "../../../application/use-cases/animation";
+  import { AddAnimationTrackUseCase } from "../../../application/use-case.add-animation-track";
+  import { NODE_LABELS, type FlowNodeOf } from "../../../application/use-cases/graph";
+  import { paramBoundsOf } from "../../../application/use-cases/groups";
+  import { moveRow } from "../../../application/use-cases/layers";
+  import { session } from "../../../application/use-cases/session.svelte";
+  import { DRAG_THRESHOLD } from "../../../application/use-cases/slider";
   import { RowDrag } from "./row-drag.svelte";
 
   let { id, data }: NodeProps<FlowNodeOf<"animation">> = $props();
@@ -325,7 +325,7 @@
           title="a new track — or drop a param's wire here: a track linked to it"
           data-track-drop
           disabled={locked}
-          onclick={() => setTracks(addTrack(data.tracks))}>+ track</button
+          onclick={() => setTracks(new AddAnimationTrackUseCase().execute(data.tracks))}>+ track</button
         >
       </div>
       {#each groups as group (group.id)}

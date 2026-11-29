@@ -13,10 +13,8 @@ import {
 } from "@xtc-toaster/contract";
 import { toast2signac } from "@xtc-toaster/toasts";
 import {
-  addTrack,
   clampPlayhead,
   hasAnimatedParams,
-  linkedTrackIndex,
   nextFrame,
   paramOf,
   paramValue,
@@ -24,7 +22,9 @@ import {
   seedTrack,
   trackParam,
   withoutAnimation,
-} from "./application/use-cases/animationtion";
+} from "./animation";
+import { AddAnimationTrackUseCase } from "../use-case.add-animation-track";
+import { GetLinkedTrackIndexUseCase } from "../use-case.get-linked-track-index";
 import {
   removeLayer,
   removeRowEdges,
@@ -704,14 +704,14 @@ class Session {
       )
     )
       return null;
-    const at = linkedTrackIndex(
+    const at = new GetLinkedTrackIndexUseCase().execute(
       this.nodes,
       this.edges,
       node.id,
       node.data.tracks,
       paramOf(this.nodes, this.edges, source, sourceHandle)?.node.id ?? source,
     );
-    const tracks = addTrack(node.data.tracks, at);
+    const tracks = new AddAnimationTrackUseCase().execute(node.data.tracks, at);
     const link = {
       source,
       sourceHandle,
