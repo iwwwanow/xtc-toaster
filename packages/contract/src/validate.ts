@@ -6,6 +6,7 @@ import {
   type GraphEdge,
   type GraphNode,
   type GroupDefinition,
+  type GroupId,
   type GroupInputNode,
   type NodeId,
   type ToastGraph,
@@ -16,7 +17,7 @@ import { TOAST_GRAPH_VERSION } from "./constants";
 
 // what is wrong and where — server sends it as render-error, web refuses the link; `group` — inside that group's
 // definition, `nodeId` is an inner node there
-export type GraphIssue = { message: string; nodeId?: NodeId; group?: string };
+export type GraphIssue = { message: string; nodeId?: NodeId; group?: GroupId };
 
 // The link rules zod can't check: one link per target handle, handles only on layers rows and
 // animation tracks, no cycles / self-links, nothing into the input or out of the output, exactly
@@ -214,7 +215,7 @@ const instancesIssue = (groups: readonly GroupDefinition[], nodes: readonly Grap
 // a definition that holds an instance of itself, at any depth — its expansion would never end; the definitions
 // otherwise, the inner ones before the ones holding them
 const nestingOrder = (groups: readonly GroupDefinition[]): { order: GroupDefinition[] } | { loop: GroupDefinition } => {
-  const state = new Map<string, "open" | "done">();
+  const state = new Map<GroupId, "open" | "done">();
   const order: GroupDefinition[] = [];
   const visit = (definition: GroupDefinition): GroupDefinition | null => {
     if (state.get(definition.id) === "done") return null;
@@ -240,7 +241,7 @@ const nestingOrder = (groups: readonly GroupDefinition[]): { order: GroupDefinit
 // itself (nestingOrder), each one sound (definitionIssue, the inner ones first), group inputs / outputs only inside,
 // the root's instances (instancesIssue)
 const groupsIssue = ({ nodes, edges, groups = [] }: ToastGraph): GraphIssue | null => {
-  const ids = new Set<string>();
+  const ids = new Set<GroupId>();
   for (const { id } of groups) {
     if (ids.has(id)) return { message: "duplicate group id", group: id };
     ids.add(id);

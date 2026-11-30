@@ -187,4 +187,35 @@ describe("parseToastGraph", () => {
     Object.assign(graph.nodes[1]!, { type: "sharpen" });
     expect(issuesOf(graph)[0]!.path).toEqual(["nodes", 1, "type"]);
   });
+
+  // the entities' named ids (LayerRowId, AnimationTrackId, DelayRowId, GraphEdgeId, GroupId): a plain non-empty string
+  const emptyId = (what: string, path: (string | number)[], mutate: (graph: ReturnType<typeof validGraph>) => void) => {
+    const graph = validGraph();
+    mutate(graph);
+    return [what, graph, path] as const;
+  };
+
+  test.each([
+    emptyId("a link", ["edges", 0, "id"], (graph) => Object.assign(graph.edges[0]!, { id: "" })),
+    emptyId("a layer row", ["nodes", 1, "data", "layers", 0, "id"], (graph) =>
+      Object.assign(graph.nodes[1]!, { type: "layers", data: { layers: [{ id: "", blendMode: "normal" }] } }),
+    ),
+    emptyId("an animation track", ["nodes", 1, "data", "tracks", 0, "id"], (graph) =>
+      Object.assign(graph.nodes[1]!, {
+        type: "animation",
+        data: { fps: 24, frames: 10, tracks: [{ id: "", keys: [] }] },
+      }),
+    ),
+    emptyId("a delay row", ["nodes", 1, "data", "rows", 0, "id"], (graph) =>
+      Object.assign(graph.nodes[1]!, { type: "delay", data: { frames: 3, rows: [{ id: "" }] } }),
+    ),
+    emptyId("a group definition", ["groups", 0, "id"], (graph) =>
+      Object.assign(graph, { groups: [{ id: "", name: "g", nodes: [], edges: [] }] }),
+    ),
+    emptyId("a group instance's definition", ["nodes", 1, "data", "group"], (graph) =>
+      Object.assign(graph.nodes[1]!, { type: "group", data: { group: "" } }),
+    ),
+  ])("rejects an empty id: %s", (_, graph, path) => {
+    expect(issuesOf(graph)[0]!.path).toEqual(path);
+  });
 });

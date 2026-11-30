@@ -18,6 +18,15 @@ export type NodeId = z.infer<typeof NodeIdSchema>;
 export const ImageIdSchema = z.uuid();
 export type ImageId = z.infer<typeof ImageIdSchema>;
 
+// An entity's own id — a layer row, an animation track, a delay row, a link, a group definition. A plain string, no
+// brand: an animation track's id is also the id of its xyflow handle (a `targetHandle` is a string). The types derive
+// from the entities — `LayerRow["id"]`, … — and are declared with them below
+export const LayerRowIdSchema = z.string().min(1);
+export const AnimationTrackIdSchema = z.string().min(1);
+export const DelayRowIdSchema = z.string().min(1);
+export const GraphEdgeIdSchema = z.string().min(1);
+export const GroupIdSchema = z.string().min(1);
+
 export const InputNodeSchema = z.object({
   id: NodeIdSchema,
   type: z.literal("input"),
@@ -138,7 +147,7 @@ export const OpacityNodeSchema = z.object({
 // a layer row: its own target handle (id) and blend mode; name — set by the user, none → derived from
 // the id (it moves with the row); visible: false — skipped like an unlinked row
 export const LayerRowSchema = z.object({
-  id: z.string().min(1),
+  id: LayerRowIdSchema,
   blendMode: z.enum(BLEND_MODES),
   name: z.string().min(1).max(LAYER_NAME_MAX).optional(),
   visible: z.boolean().optional(),
@@ -166,7 +175,7 @@ export const AnimationKeySchema = z.object({ frame: z.int().min(0), value: z.num
 // keys in any order; the param a track animates is the link into it (source + sourceHandle → targetHandle = id);
 // `interpolation` — between every two keys of it, absent — linear
 export const AnimationTrackSchema = z.object({
-  id: z.string().min(1),
+  id: AnimationTrackIdSchema,
   keys: z.array(AnimationKeySchema),
   interpolation: InterpolationSchema.optional(),
 });
@@ -209,7 +218,7 @@ export const AnimationNodeSchema = z.object({
 });
 
 // a row: one param in, one track (the next delay, a value, a factor) out, both handles named by the row's id
-export const DelayRowSchema = z.object({ id: z.string().min(1) });
+export const DelayRowSchema = z.object({ id: DelayRowIdSchema });
 
 // shifts the animation of the params wired through it: param → a row → a track, the param reads the track
 // `frames` later (graphAtFrame); → a value or a factor — it takes their number `frames` later (18.11). One shift for every row — several params under one delay. No pixels in or out:
@@ -246,7 +255,7 @@ export const FactorNodeSchema = z.object({
 export const GroupNodeSchema = z.object({
   id: NodeIdSchema,
   type: z.literal("group"),
-  data: z.object({ group: z.string().min(1), params: z.record(z.string().min(1), z.number()).optional() }),
+  data: z.object({ group: GroupIdSchema, params: z.record(z.string().min(1), z.number()).optional() }),
 });
 
 // a group input's row: one inner param wired into it (inner.param → groupInput:<row id>) is exposed on the instance
@@ -336,7 +345,7 @@ export const isDriver = (node: GraphNode | undefined): node is DriverNode => nod
 export type OutputNode = z.infer<typeof OutputNodeSchema>;
 
 export const GraphEdgeSchema = z.object({
-  id: z.string().min(1),
+  id: GraphEdgeIdSchema,
   source: NodeIdSchema,
   target: NodeIdSchema,
   // a param link (into the animation node, a delay, a value or a group input): the param's name, the delay row it
@@ -351,12 +360,20 @@ export type GraphEdge = z.infer<typeof GraphEdgeSchema>;
 // a group's definition: its inside — ordinary nodes plus one groupInput and one groupOutput. The params it shows on its
 // instances are its links into the group input's rows (exposedParams). The rules zod can't check — validateGraph
 export const GroupDefinitionSchema = z.object({
-  id: z.string().min(1),
+  id: GroupIdSchema,
   name: z.string().min(1).max(LAYER_NAME_MAX),
   nodes: z.array(GraphNodeSchema),
   edges: z.array(GraphEdgeSchema),
 });
 export type GroupDefinition = z.infer<typeof GroupDefinitionSchema>;
+
+// the entities' ids, derived from them (the schemas above keep the `min(1)`): a plain string, no brand — an animation
+// track's id is the xyflow handle id too
+export type LayerRowId = LayerRow["id"];
+export type AnimationTrackId = AnimationTrack["id"];
+export type DelayRowId = DelayRow["id"];
+export type GraphEdgeId = GraphEdge["id"];
+export type GroupId = GroupDefinition["id"];
 
 // also the toast file format (presets, export / import). The link rules are validateGraph, called apart —
 // TODO: into a superRefine here, docs/backlog/2026-11-01_validate-graph-into-zod.md
