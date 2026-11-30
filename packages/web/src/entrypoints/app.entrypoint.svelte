@@ -1,1 +1,5 @@
-<!-- TODO: import common workspace layout -->
+<script lang="ts">
+  import { WorkspaceLayout } from "../presentation";
+</script>
+
+<WorkspaceLayout />

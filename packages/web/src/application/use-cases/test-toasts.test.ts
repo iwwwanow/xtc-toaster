@@ -4,11 +4,11 @@ import { resolve } from "node:path";
 import {
   fromToastFile,
   ToastFileError,
-} from "../../graphcation/use-cases/graph";
+} from "./graph";
 
 // test toasts (tests/toasts/, opened in dev with ?toast=<name>) stay importable as the contract moves;
 // broken-* ones are there to be refused
-const TOASTS_DIR = resolve(import.meta.dir, "../../../tests/toasts");
+const TOASTS_DIR = resolve(import.meta.dir, "../../../../../tests/toasts");
 const files = readdirSync(TOASTS_DIR).filter((file) => file.endsWith(".json"));
 
 describe("test toasts", () => {

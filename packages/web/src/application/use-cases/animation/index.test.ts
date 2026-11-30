@@ -37,8 +37,8 @@ import {
   withoutAnimation,
   setTrackInterpolation,
 } from "./index";
-import { AddAnimationTrackUseCase } from "../../use-case.add-animation-track";
-import { GetLinkedTrackIndexUseCase } from "../../use-case.get-linked-track-index";
+import { AddAnimationTrackUseCase } from "./add-animation-track.use-case";
+import { GetLinkedTrackIndexUseCase } from "./get-linked-track-index.use-case";
 import { delayRowName, withFreeRow } from "../delay";
 import type { FlowNode } from "../graph";
 

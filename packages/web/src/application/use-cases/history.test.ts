@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { History } from "./application/use-cases/historytory";
+import { History } from "./history";
 
 describe("History", () => {
   test("the start is no step: nothing to undo or redo", () => {

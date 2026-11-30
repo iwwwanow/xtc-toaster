@@ -9,7 +9,7 @@ import {
   renameLayer,
   setBlendMode,
   toggleLayer,
-} from "./application/use-cases/layersyers";
+} from "./layers";
 
 const layers = (): LayerRow[] => [
   { id: "a", blendMode: "add" },

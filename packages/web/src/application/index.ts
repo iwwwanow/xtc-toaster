@@ -1,1 +1,3 @@
-export * from "./use-case.add-animation-track";
+// the application layer: use cases and, later, entities / repository ports. Nothing outside @xtc-toaster/contract
+
+export * from "./use-cases";

@@ -1,2 +1,1 @@
-// TODO: is svelte access kebab-case-namings?
-export * from "./common-workspace.layout.svelte";
+export { default as WorkspaceLayout } from "./workspace.layout.svelte";

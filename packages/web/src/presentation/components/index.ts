@@ -1,3 +1,5 @@
+export * from "./controls";
+export * from "./edges";
 export * from "./nodes";
 export * from "./panels";
-export * from "./editor.component.svelte";
+export { default as Editor } from "./editor.component.svelte";

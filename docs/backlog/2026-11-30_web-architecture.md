@@ -6,16 +6,17 @@
 (236 ошибок `svelte-check`, 10 падающих тестов): bulk-rename испортил пути импортов, раскладка
 делается одним проходом вместе с их починкой.
 
-Состояние на 30.11 (после второго ревью):
+Состояние на 30.11 (после этапа 1):
 
-- каталоги `application/`, `presentation/`, `entrypoints/` уже есть, баррели `entrypoints/`,
-  `components/`, `nodes/`, `panels/`, `layouts/`, `application/`, `use-cases/` на месте; имена внутри
-  пока старые (`session.svelte.ts`, `AnimationNode.svelte`, `use-cases/animation/*.ts`) — отсюда
-  красная ветка. Рабочее дерево чистое: незакоммичены только этот план и `packages/web/AGENTS.md`;
+- ветка `refactor/architecture` зелёная: `svelte-check` — 0 ошибок, `bun test` — 235 pass,
+  `vite build` проходит;
 - этап 0 закрыт: в `packages/contract` есть `LayerRowId`, `AnimationTrackId`, `DelayRowId`,
   `GraphEdgeId`, `GroupId` — типы от сущностей (`LayerRow["id"]`, …) и схемы `*IdSchema`, без бренда;
   контракт зелёный (`bun test` — 276 pass, из них 6 новых на пустой id), сервер и `lib` тоже;
-- `TOASTS_DIR` сломан как и записано в этапе 1 (`packages/web/tests/toasts` не существует).
+- этап 1 закрыт по дереву и именам, кроме того, что отдано следующим этапам: `application/entities/`,
+  `application/repositories/` (этап 4–5), подкаталоги `use-cases/{layers,delay,history,graph,groups}`
+  и разбиение `animation/index.ts` на 18 юс-кейсов плюс хуки (этапы 3–4), `flow-view.util.ts` (этап 5).
+  `session` пока глобальный, лежит в `presentation/state/editor.store.svelte.ts` — уходит на этапе 5–6.
 
 ## Граница ответственности
 
@@ -147,12 +148,9 @@ packages/web/src/
 
 0. Контракт: именованные id сущностей. Сделано 30.11 — `*IdSchema` + типы от сущностей, без бренда.
 1. Структура: раскладка по дереву, баррели, импорты, `index.html` → `entrypoints/main.ts`.
-   Сейчас в `composition-root.ts` лежат mount + connect + debug — на этом этапе они целиком переезжают
-   в `entrypoints/main.ts`; DI на этом этапе нет вовсе: он собирается на этапе 5 прямо в `main.ts`
-   (тот и есть composition root), а этап 6 выносит его в `composition-root.ts`. Починить `TOASTS_DIR` в
-   `test-toasts.test.ts`: после переноса он смотрит в несуществующий `packages/web/tests/toasts`, файлы —
-   в корневом `tests/toasts` (24 JSON).
-   Логику не трогаем; этап заканчивается зелёными `svelte-check` и `bun test`.
+   Сделано 30.11. Mount + connect + debug переехали из `composition-root.ts` в `entrypoints/main.ts`,
+   сам `composition-root.ts` удалён: DI собирается на этапе 5 прямо в `main.ts`, этап 6 выносит его в
+   `composition-root.ts`. `TOASTS_DIR` в `test-toasts.test.ts` смотрит в корневой `tests/toasts`.
 2. eslint: нейминг (kebab-case + скоуп), баррели (`no-internal-modules`), запрет сторонних пакетов
    в `application`, плагин для svelte.
 3. `animation`: юс-кейсы, хуки. `index.test.ts` распилить: тесты юс-кейсов — в

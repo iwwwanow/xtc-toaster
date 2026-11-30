@@ -1,1 +1,1 @@
-export * from "./app.entrypoint.svelte";
+export { default as App } from "./app.entrypoint.svelte";

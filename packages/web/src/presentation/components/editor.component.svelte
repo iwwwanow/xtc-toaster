@@ -15,19 +15,21 @@
     type Viewport,
   } from "@xyflow/svelte";
   import { tick, untrack } from "svelte";
-  import { arrange, type ArrangeHandle, type ArrangeNode } from "./arrange";
-  import LinkEdge from "./edges/LinkEdge.svelte";
-  import { isMenuNodeType, linkOntoNode, linksUnder, NODE_TYPE_MIME, type FlowNode, type Link } from "./graph";
-  import { itemGroup, type MenuItem } from "./groups";
+  import { arrange, type ArrangeHandle, type ArrangeNode } from "../hooks";
+  import { LinkEdge } from "./edges";
+  import {
+    isMenuNodeType,
+    itemGroup,
+    linkOntoNode,
+    linksUnder,
+    NODE_TYPE_MIME,
+    type FlowNode,
+    type Link,
+    type MenuItem,
+  } from "../../application";
   import { nodeTypes } from "./nodes";
-  import ActionsPanel from "./panels/ActionsPanel.svelte";
-  import ConnectionPanel from "./panels/ConnectionPanel.svelte";
-  import DragZones from "./panels/DragZones.svelte";
-  import GroupPanel from "./panels/GroupPanel.svelte";
-  import SelectionToolbar from "./panels/SelectionToolbar.svelte";
-  import NodeMenu from "./panels/NodeMenu.svelte";
-  import VersionPanel from "./panels/VersionPanel.svelte";
-  import { session } from "./session.svelte";
+  import { ActionsPanel, ConnectionPanel, DragZones, GroupPanel, NodeMenu, SelectionToolbar, VersionPanel } from "./panels";
+  import { session } from "../state";
 
   const { screenToFlowPosition, deleteElements, fitView, getInternalNode, getViewport, setViewport } = useSvelteFlow<FlowNode, Edge>();
   const nodesInitialized = useNodesInitialized();
