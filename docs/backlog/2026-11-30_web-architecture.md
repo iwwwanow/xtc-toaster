@@ -1,0 +1,267 @@
+# Слои web-приложения: раскладка `packages/web/src`
+
+Цель — три слоя и один способ писать юс-кейс: `application` (юс-кейсы и порты — без состояния,
+без сторонних пакетов), `infrastructure` (адаптеры и хранилища), `presentation` (view model,
+компоненты, хуки, стили). Согласовано 30.11. Ветка `refactor/architecture` сейчас красная
+(236 ошибок `svelte-check`, 10 падающих тестов): bulk-rename испортил пути импортов, раскладка
+делается одним проходом вместе с их починкой.
+
+Состояние на 30.11 (после второго ревью):
+
+- каталоги `application/`, `presentation/`, `entrypoints/` уже есть, баррели `entrypoints/`,
+  `components/`, `nodes/`, `panels/`, `layouts/`, `application/`, `use-cases/` на месте; имена внутри
+  пока старые (`session.svelte.ts`, `AnimationNode.svelte`, `use-cases/animation/*.ts`) — отсюда
+  красная ветка. Рабочее дерево чистое: незакоммичены только этот план и `packages/web/AGENTS.md`;
+- этап 0 закрыт: в `packages/contract` есть `LayerRowId`, `AnimationTrackId`, `DelayRowId`,
+  `GraphEdgeId`, `GroupId` — типы от сущностей (`LayerRow["id"]`, …) и схемы `*IdSchema`, без бренда;
+  контракт зелёный (`bun test` — 276 pass, из них 6 новых на пустой id), сервер и `lib` тоже;
+- `TOASTS_DIR` сломан как и записано в этапе 1 (`packages/web/tests/toasts` не существует).
+
+## Граница ответственности
+
+Правило юс-кейс / хук (согласовано 30.11):
+
+> **Юс-кейс** — правило тоста: нарушишь — изменится файл тоста или картинка.
+> **Хук** — правило показа и управления: пиксели, подписи, порядок каналов, жест мышью, playhead.
+> Проверка: понадобится ли правило серверу или другому клиенту? Да — application, нет — presentation.
+
+Направление вызовов:
+
+- компонент → юс-кейс или store; store → юс-кейс;
+- юс-кейс → порт из `application/repositories/*`, само правило — приватный метод юс-кейса;
+- порт реализуется в `infrastructure/repositories/*`;
+- **данные меняет только репозиторий**: юс-кейс их не хранит и не мутирует, он читает через порт,
+  считает и просит записать;
+- состояние редактора (`nodes`, `edges`, `groups`, `export`) принадлежит `EditorRepository`;
+  store в `presentation` держит только UI-состояние (playhead, открытая группа, выделение, drag,
+  подсветка дропа) и derived-данные;
+- store передаётся пропсами на границе (`<WorkspaceLayout {store}>` → `<Editor {store}>`); внутрь
+  поддерева, где компоненты инстанцирует xyflow (`nodeTypes`), — `setContext`/`getContext` с
+  типизированным ключом (`presentation/state/editor.context.ts`). Глобального `session` не остаётся.
+
+### Термины
+
+| | что это | данные | внутри |
+|---|---|---|---|
+| `application/repositories/editor.repository.ts` | порт | нет | методы чтения и записи, объявленные под юс-кейсы |
+| `infrastructure/repositories/in-memory-editor.repository.svelte.ts` | реализация порта | тост | `$state` nodes / edges / groups / export, снимок |
+| `presentation/state/editor.store.svelte.ts` | view model | UI | playhead, открытая группа, выделение, drag, прогресс, ошибки, derived для рендера |
+
+Правило выбора: попадает в файл тоста или в картинку — репозиторий; описывает только то, как сейчас
+смотрим и чем управляем — store. UI-состояние может быть входом юс-кейса (кадр для `frame-graph`),
+но не хранится в нём.
+
+## Правила
+
+- Имена файлов — `kebab-case.scope.ext`: `.use-case.ts`, `.component.svelte`, `.layout.svelte`,
+  `.store.svelte.ts`, `.context.ts`, `.repository.ts`, `.hook.ts` / `.hook.svelte.ts`, `.util.ts`
+  (чистый помощник представления, без рун), `.entrypoint.ts` / `.entrypoint.svelte` (точка входа:
+  `main.ts` — скрипт из `index.html`, рядом `app.entrypoint.svelte` и `debug.entrypoint.ts`). Без
+  скоупа — `index.ts` и файлы в корне слоя (`composition-root.ts`, `entrypoints/main.ts`).
+  `TODO: уточнить слой для чистых помощников представления — .util.ts не окончательное решение`.
+- Юс-кейс — класс с единственным публичным `execute`; связанные шаги — приватные методы; тест рядом
+  (`<name>.use-case.test.ts`), один тест-файл на юс-кейс, порт подменяется фейком.
+- Запросы идут через порт так же, как команды: `param-of`, `track-param`, `param-value`, `key-value-at`,
+  `frame-graph`, `animated-params` читают состояние репозитория, а не получают массивы.
+- Живое состояние держит реализация репозитория (`in-memory-editor.repository.svelte.ts`, руны внутри):
+  один владелец, без зеркала в store.
+- Композиция юс-кейсов допустима (`track-param` зовёт `track-link` и `param-of`), но это временно:
+  в коде — `TODO: пересмотреть композицию — юс-кейс должен работать только с портом`.
+- Баррель на директорию — у каждой директории слоя, включая `state/`, `hooks/`, `controls/`, `edges/`
+  (в дереве строки `index.ts` не выписаны; `entrypoints/`, `presentation/`, `components/`, `nodes/`,
+  `panels/`, `layouts/`, `application/`, `use-cases/` уже с баррелем). Компоненты реэкспортируются явно
+  (`export { default as X } from "./x.component.svelte"`): `export *` не отдаёт default.
+- `application` не импортирует ничего, кроме `@xtc-toaster/contract`; xyflow, elkjs, toasts и `node:*` —
+  в `presentation`/`infrastructure`/тестах. Свои типы модели (`FlowNode`, `FlowEdge`, `FlowPosition`,
+  `FlowGroup`, `Link`, `MenuItem`) — в `application/entities/`, без полей и типов xyflow. До этапа 5
+  `FlowNode` временно несёт `measured` / `selected` / `dragging` — см. «Особо важный пункт».
+- Id сущностей — именованные типы от сущности (`AnimationTrackId`, `LayerRowId`, `DelayRowId`,
+  `GraphEdgeId`, `GroupId`). Бренд не вводим: id трека и есть id хендла xyflow (`targetHandle` — строка).
+- Правило «следующий свободный id» (`layer-N`, `row-N`, `track-N`) пока остаётся тремя копиями,
+  у каждой — `TODO: вынести в общий хелпер`.
+
+## Раскладка animation
+
+18 юс-кейсов (правило тоста): `add-track`, `add-linked-track` (`getLinkedTrackIndex` — приватный),
+`remove-track`, `add-key`, `remove-key`, `set-key-value`, `move-key`, `set-track-interpolation`,
+`seed-track`, `move-keys`, `track-link`, `track-param`, `param-of`, `param-value`, `key-value-at`,
+`timeline-end`, `frame-graph`, `animated-params`.
+
+Хуки представления: `track-groups.hook.ts` (группы каналов + сводные кадры),
+`labels.hook.ts` (подписи трека, параметра, строки задержки), `key-drag.hook.ts` (занятые кадры,
+кадр под курсором), `timeline.hook.ts` (playhead, переходы по кадрам), `timeline-view.hook.ts`
+(px, зум, линейка), плюс `arrange.hook.ts` и `row-drag.hook.svelte.ts`.
+
+`trackName` в application не остаётся — подписи живут в `labels.hook.ts`, где их использует и
+`track-groups` (дублирование уходит). `delay-row-name` тоже уезжает в подписи, `delay/` сокращается
+до `with-free-row`. `layerName` (`application/use-cases/layers.ts:27`) остаётся в `layers/`:
+`renameLayer` сравнивает имя с производным, а `application` хук импортировать не может — подпись и
+правило там одна функция.
+
+## Дерево
+
+```
+packages/web/src/
+├─ composition-root.ts                          сборка: порты → юс-кейсы → store (с этапа 6)
+├─ entrypoints/
+│  ├─ main.ts                                   точка входа index.html: mount + connect + debug
+│  ├─ app.entrypoint.svelte                     корневой компонент: <WorkspaceLayout {store} />
+│  └─ debug.entrypoint.ts                       ?toast= и DEBUG_IMAGE
+├─ application/
+│  ├─ entities/                                 FlowNode, FlowEdge, FlowPosition, FlowGroup, Link, MenuItem
+│  ├─ repositories/                             порты: editor, history, persist, render-socket,
+│  │                                            image-upload, file-download
+│  └─ use-cases/
+│     ├─ animation/                             18 юс-кейсов, плоско
+│     ├─ layers/                                add-layer, remove-layer, rename-layer, toggle-layer,
+│     │                                         set-blend-mode, move-row, remove-row-edges
+│     ├─ delay/                                 with-free-row
+│     ├─ history/                               undo, redo, record-step
+│     ├─ graph/                                 правила связей, contract↔domain без полей xyflow (этап 4)
+│     └─ groups/                                правила групп (этап 4)
+├─ infrastructure/
+│  └─ repositories/
+│     ├─ in-memory-editor.repository.svelte.ts  живое состояние редактора
+│     ├─ in-memory-history.repository.ts
+│     ├─ local-storage-persist.repository.ts    было persist.ts
+│     ├─ ws-render-socket.repository.ts         было socket.ts
+│     ├─ http-image-upload.repository.ts        было upload.ts
+│     └─ browser-file-download.repository.ts    было files.ts
+└─ presentation/
+   ├─ state/
+   │  ├─ editor.store.svelte.ts                 было session.svelte.ts
+   │  ├─ editor.context.ts                      setContext/getContext для компонентов nodeTypes
+   │  └─ flow-view.util.ts                      домен + UI-карта → узел xyflow (deletable, selected)
+   ├─ layouts/workspace.layout.svelte           было common-workspace.layout.svelte
+   ├─ styles/app.css
+   ├─ hooks/                                    см. «Раскладка animation»
+   └─ components/
+      ├─ editor.component.svelte
+      ├─ edges/wire.component.svelte
+      ├─ nodes/<type>-node.component.svelte     ×26, nodeTypes в nodes/index.ts
+      ├─ controls/slider.component.svelte + slider.util.ts
+      └─ panels/<name>-panel.component.svelte   ×7
+```
+
+## Этапы
+
+0. Контракт: именованные id сущностей. Сделано 30.11 — `*IdSchema` + типы от сущностей, без бренда.
+1. Структура: раскладка по дереву, баррели, импорты, `index.html` → `entrypoints/main.ts`.
+   Сейчас в `composition-root.ts` лежат mount + connect + debug — на этом этапе они целиком переезжают
+   в `entrypoints/main.ts`; DI на этом этапе нет вовсе: он собирается на этапе 5 прямо в `main.ts`
+   (тот и есть composition root), а этап 6 выносит его в `composition-root.ts`. Починить `TOASTS_DIR` в
+   `test-toasts.test.ts`: после переноса он смотрит в несуществующий `packages/web/tests/toasts`, файлы —
+   в корневом `tests/toasts` (24 JSON).
+   Логику не трогаем; этап заканчивается зелёными `svelte-check` и `bun test`.
+2. eslint: нейминг (kebab-case + скоуп), баррели (`no-internal-modules`), запрет сторонних пакетов
+   в `application`, плагин для svelte.
+3. `animation`: юс-кейсы, хуки. `index.test.ts` распилить: тесты юс-кейсов — в
+   `<name>.use-case.test.ts`, тесты хуков (`trackGroups`, `trackName`, линейка/зум/переходы по кадрам,
+   перетаскивание ключей) — в `<name>.hook.test.ts` рядом с хуками.
+4. `layers`, `delay`, `history`, `graph`, `groups`.
+5. Store и порты: `EditorRepository`, DI в `main.ts` (до этапа 6 он и есть composition root),
+   юс-кейсы поверх портов
+   (`save-editor`, `load-editor`, `upload-image`, `render-frame`, `download-file`, `export-toast`),
+   и переход A → C из раздела «Особо важный пункт».
+6. Presentation и entrypoints: `workspace.layout.svelte` получает зависимости пропсами; DI из `main.ts`
+   переезжает в `composition-root.ts`, mount/connect/debug остаются в `entrypoints/`.
+7. Мелочи: prettier для svelte в conform, `<leader>in` убрать, ресерч `paramOf` vs `paramSources`.
+
+## Особо важный пункт: этап 5, переход A → C
+
+Сейчас агрегат репозитория держит `FlowNode` целиком, включая `measured` / `selected` / `dragging`, и
+xyflow пишет их через `bind:nodes` и `bind:edges`. Это **размывает ответственность слоёв и
+инкапсуляцию**: presentation пишет в агрегат мимо юс-кейсов, агрегат описан в терминах UI-фреймворка,
+`keepUi` переносит UI-поля при каждой замене уровня.
+
+На этапах 1–4 это осознанное временное состояние — иначе структуру не разложить. **Этап 5 обязан его
+закрыть**; механика сверена с исходниками `@xyflow/svelte` 1.7.0:
+
+- агрегат = `{ id, type, position, data }`, без полей xyflow;
+- `selected` — карта в store по ключу `(уровень, nodeId)`, из `onselectionchange` (payload содержит и
+  узлы, и рёбра); `dragging` — эфемерное, сбрасывается в конце жеста, при замене уровня и undo, не
+  восстанавливается;
+- `measured` **не храним вовсе**: события измерения у xyflow нет (`NodeEvents` — только click,
+  contextmenu, drag*, pointer*), размеры живут во внутреннем сторе — читать через `useStore().nodeLookup`
+  там, где они нужны (elk-раскладка, `fitView`), и ждать `useNodesInitialized`;
+- `deletable` вычисляется при склейке из `isFixed(type)` в `presentation/state/flow-view.util.ts`;
+- `bind:nodes` / `bind:edges` → односторонние `nodes={flowNodes}` / `edges={flowEdges}` из
+  `flow-view.util.ts`: xyflow получает массив из репозитория и UI-карты, а свои изменения пишет в свою
+  же копию пропа (`initial-store.svelte.js` — геттер/сеттер над пропом, отдельного массива у стора
+  нет) — наружу они не уходят, каждая запись направляется в юс-кейс:
+  - `onnodedragstop` → `move-nodes`; payload — позиции **всех** узлов жеста, уже финальные
+    (`XYDrag.stopDrag`: `updateNodePositions` → `getEventHandlerParams`), при групповом drag
+    `targetNode === null` (`NodeSelection.svelte`), drop-на-связь и delete остаются одной исторической
+    операцией;
+  - во время жеста репозиторий не трогаем, кроме `dragstart`/`dragstop`: любая запись заменяет весь
+    набор узлов и откатывает их позиции к до-жестовым (сейчас безопасно только потому, что
+    `leaveCopiesBehind` на `dragstart` пишет при совпадающих позициях);
+  - `ondelete` → юс-кейс удаления (сейчас делает только `keepChain`); `deleteElements({ nodes })` из
+    drop-зон — тот же юс-кейс, а не хелпер xyflow;
+  - `onbeforeconnect` / `onbeforereconnect` — только проверка (возвращают `null`, чтобы отказать);
+    `onconnect` / `onreconnect` — один юс-кейс и одна запись: снятие занятого таргета, первый ключ
+    трека, значение и само ребро применяются вместе, иначе между записями односторонний проп
+    перезаписывается без новой связи. Порядок в `Handle.svelte` — `onbeforeconnect` → внутренний
+    `addEdge` → `onconnect`; внутреннее ребро исчезает при перезаписи пропа из репозитория, id ребра
+    задаёт юс-кейс;
+  - `onreconnectend` в пустоту (`editor.component.svelte:282`) — отдельная ветка unlink: ребро снимает
+    юс-кейс, а не фильтр массива в компоненте;
+  - стрелки клавиатуры на этапе 5 **не трогаем** (решено 30.11): их двигают `moveSelectedNodes` из
+    `NodeSelection`/`NodeWrapper` (без `stopPropagation`), позиции остаются в копии пропа и теряются
+    при следующей записи в репозиторий. Сегодня они сохраняются через `bind:nodes`, после этапа 5 —
+    нет. В коде — комментарий «стрелки работают так, позиции живут только в копии xyflow; TODO
+    (владелец): перевести на `move-nodes`», разбор — отдельным заходом;
+- карта `selected` живёт по уровню: одинаковые id узлов в разных group definitions валидны (каждая
+  definition проверяется отдельно), поэтому ключ — `(levelId | root, nodeId)`; хранить при undo/redo и
+  переключении уровня, очищать при import/clear и удалении группы;
+- `group-selection` и `ungroup` сейчас сами ставят `selected: true` (инстанс и восстановленные узлы);
+  после очистки агрегата юс-кейсы возвращают affected ids, а store применяет выделение — `ungroup`
+  сейчас новых id наружу не отдаёт;
+- выделение после undo удаления не восстанавливается: delete очищает выделение, undo его не воскрешает —
+  текущее поведение сохраняем;
+- `keepUi` удаляется: `selected` берётся из карты store, `measured` — из xyflow.
+
+Если этап 5 откладывается или теряется, запись в агрегат мимо юс-кейсов остаётся, и правило
+«данные меняет только репозиторий» не выполняется — вся модель слоёв держится на этом переходе.
+
+## Не решено
+
+- Состав `groups/`: подписи, экспонируемые параметры, инстансы, `groupSelection`/`ungroup`.
+- `param-of` после выноса подписей может свестись к `paramSources` из контракта — ресерч на этапе 3.
+- Стрелки клавиатуры: после снятия `bind:nodes` их позиции не сохраняются — перевести на `move-nodes`
+  отдельным заходом, решает владелец.
+
+## Ревью 30.11: принято / отклонено
+
+Принято 7 блокеров: нет события `onnodemeasure` (размеры читаем из `useStore().nodeLookup`);
+`bind:edges` и обходные записи delete/connect/reconnect/клавиатуры; область и жизненный цикл UI-карты
+(одинаковые id в разных уровнях, import/clear с `keep=false`); сломанный `TOASTS_DIR` после переноса
+теста; противоречие этапов 1 и 6 про entrypoint; маппинг xyflow в `application` и `deletable` там же;
+числа — 14 файлов с импортом xyflow (в `application/`; во всём `src` — 50) и 26 типов узлов, не 27.
+Принято 4 edge-кейса: групповой drag с
+`targetNode === null`, выделение из group/ungroup, эфемерный `dragging`, тесты хуков при распиле
+`index.test.ts`. Отклонено: нет, все пункты подтвердились по коду и исходникам 1.7.0. Не проверено
+прогоном в браузере: порядок `onselectionchange` и derived-массивов при undo — ветка пока не
+запускается (236 ошибок `svelte-check`, 10 падающих тестов).
+
+Решено после ревью: store — гибрид пропсы на границе + `setContext`/`getContext` внутри поддерева
+xyflow (глобального `session` не остаётся); выделение после undo удаления — как сейчас; `.util.ts` —
+временный скоуп с `TODO` на уточнение слоя.
+
+## Ревью 30.11, второе: принято / отклонено
+
+Принято по коду и исходникам 1.7.0: `nodes`/`edges` — `$bindable`-пропы, своего массива у стора нет
+(«снять binding'и» переписано в односторонние пропы); `NodeSelection` и `NodeWrapper` двигают узлы
+через `moveSelectedNodes` без `stopPropagation`; `onbeforeconnect` делает три записи, `onconnect` идёт
+после внутреннего `addEdge`; unlink перетаскиванием — `editor.component.svelte:282`. В текст дерева и
+правил: `.entrypoint` в списке скоупов, баррель на каждую директорию слоя, «14 файлов» — это
+`application/` (во всём `src` — 50). Отклонено: `layerName` в `labels.hook.ts` — `renameLayer`
+сравнивает имя с производным, а `application` хук импортировать не может. Проверено дополнительно:
+позиции в payload `onnodedragstop` финальные (`XYDrag.stopDrag` → `getEventHandlerParams`); коллизий
+имён `*Id` с `contract` нет (там только `NodeId`/`ImageId`), `bun test` в `packages/contract` — 270
+pass. Не проверено прогоном: порядок `onselectionchange` и derived-массивов при undo.
+
+Решено после второго ревью: протокол этапов 1/5/6 однозначный (DI собирается в `main.ts` на этапе 5,
+переезжает в `composition-root.ts` на этапе 6); connect/reconnect — одна запись в репозиторий; во
+время жеста записей нет; стрелки клавиатуры не трогаем — поведение фиксируем комментарием и `TODO`
+владельцу.

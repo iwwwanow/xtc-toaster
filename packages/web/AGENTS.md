@@ -1,0 +1,58 @@
+# packages/web — architecture rules
+
+Подробности и текущий план — `docs/backlog/2026-11-30_web-architecture.md`.
+
+## Слои и направление вызовов
+
+```
+components → (store | use case)
+store      → use case
+use case   → port (application/repositories) → impl (infrastructure/repositories)
+```
+
+- **Данные меняет только репозиторий.** Юс-кейс их не хранит и не мутирует: читает через порт,
+  считает, просит записать. Запросы идут через порт так же, как команды.
+- Состояние редактора (`nodes`, `edges`, `groups`, `export`) принадлежит `EditorRepository`.
+  Store в `presentation` держит только UI-состояние (playhead, открытая группа, выделение, drag)
+  и derived-данные.
+- `application` импортирует только `@xtc-toaster/contract`. xyflow, elkjs, `@xtc-toaster/toasts`,
+  `node:*` — в `presentation`, `infrastructure` или тестах.
+
+## Три вещи, которые легко спутать
+
+| | слой | что это | данные |
+|---|---|---|---|
+| `application/repositories/editor.repository.ts` | application | порт: интерфейс, объявленный под юс-кейсы | нет |
+| `infrastructure/repositories/in-memory-editor.repository.svelte.ts` | infrastructure | реализация порта, живое состояние тоста | да — тост |
+| `presentation/state/editor.store.svelte.ts` | presentation | view model: UI-состояние и derived для рендера | да — UI |
+
+Правило выбора: попадает в файл тоста или в картинку — репозиторий; описывает только то, как сейчас
+смотрим и чем управляем — store. UI-состояние может быть входом юс-кейса (кадр для `frame-graph`),
+но не хранится в нём.
+
+## Юс-кейс или хук
+
+> **Юс-кейс** — правило тоста: нарушишь — изменится файл тоста или картинка.
+> **Хук** — правило показа и управления: пиксели, подписи, порядок каналов, жест мышью, playhead.
+> Проверка: понадобится ли правило серверу или другому клиенту? Да — `application`, нет — `presentation`.
+
+## Юс-кейс
+
+- один класс = один публичный `execute`; связанные шаги — приватные методы;
+- порт приходит в конструктор, тест подменяет его фейком;
+- тест рядом: `<name>.use-case.test.ts`, один файл на юс-кейс.
+
+## Имена файлов
+
+`kebab-case.scope.ext`: `.use-case.ts`, `.component.svelte`, `.layout.svelte`, `.store.svelte.ts`,
+`.context.ts`, `.repository.ts`, `.hook.ts` / `.hook.svelte.ts`, `.util.ts` (чистый помощник
+представления, без рун), `.entrypoint.ts` / `.entrypoint.svelte` (точка входа). Без скоупа —
+`index.ts` и файлы в корне слоя (`composition-root.ts`, `entrypoints/main.ts`).
+`TODO: уточнить слой для чистых помощников представления — .util.ts не окончательное решение`.
+
+## Баррели
+
+- баррель на директорию, импорт снаружи — только через него;
+- компонент — это default-экспорт, поэтому в барреле явно:
+  `export { default as AnimationNode } from "./animation-node.component.svelte";`
+  (`export *` default не отдаёт).
