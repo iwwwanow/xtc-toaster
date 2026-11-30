@@ -2,21 +2,22 @@
 
 Цель — три слоя и один способ писать юс-кейс: `application` (юс-кейсы и порты — без состояния,
 без сторонних пакетов), `infrastructure` (адаптеры и хранилища), `presentation` (view model,
-компоненты, хуки, стили). Согласовано 30.11. Ветка `refactor/architecture` сейчас красная
-(236 ошибок `svelte-check`, 10 падающих тестов): bulk-rename испортил пути импортов, раскладка
-делается одним проходом вместе с их починкой.
+компоненты, хуки, стили). Согласовано 30.11. После bulk-rename ветка `refactor/architecture` была
+красной (236 ошибок `svelte-check`, 10 падающих тестов: испорченные пути импортов); этапы 0–1
+закрыты 30.11, ветка снова зелёная.
 
-Состояние на 30.11 (после этапа 1):
+Состояние на 30.11 (после этапа 1, HEAD `62fdbf5`):
 
 - ветка `refactor/architecture` зелёная: `svelte-check` — 0 ошибок, `bun test` — 235 pass,
-  `vite build` проходит;
-- этап 0 закрыт: в `packages/contract` есть `LayerRowId`, `AnimationTrackId`, `DelayRowId`,
+  `vite build` проходит, dev-сервер отдаёт entrypoint, layout и editor;
+- этап 0 закрыт (`6e08a48`): в `packages/contract` есть `LayerRowId`, `AnimationTrackId`, `DelayRowId`,
   `GraphEdgeId`, `GroupId` — типы от сущностей (`LayerRow["id"]`, …) и схемы `*IdSchema`, без бренда;
   контракт зелёный (`bun test` — 276 pass, из них 6 новых на пустой id), сервер и `lib` тоже;
-- этап 1 закрыт по дереву и именам, кроме того, что отдано следующим этапам: `application/entities/`,
+- этап 1 закрыт (`62fdbf5`) по дереву и именам, кроме того, что отдано следующим этапам: `application/entities/`,
   `application/repositories/` (этап 4–5), подкаталоги `use-cases/{layers,delay,history,graph,groups}`
   и разбиение `animation/index.ts` на 18 юс-кейсов плюс хуки (этапы 3–4), `flow-view.util.ts` (этап 5).
   `session` пока глобальный, лежит в `presentation/state/editor.store.svelte.ts` — уходит на этапе 5–6.
+  `composition-root.ts` удалён: DI соберётся в `entrypoints/main.ts` на этапе 5.
 
 ## Граница ответственности
 
@@ -69,8 +70,8 @@
 - Композиция юс-кейсов допустима (`track-param` зовёт `track-link` и `param-of`), но это временно:
   в коде — `TODO: пересмотреть композицию — юс-кейс должен работать только с портом`.
 - Баррель на директорию — у каждой директории слоя, включая `state/`, `hooks/`, `controls/`, `edges/`
-  (в дереве строки `index.ts` не выписаны; `entrypoints/`, `presentation/`, `components/`, `nodes/`,
-  `panels/`, `layouts/`, `application/`, `use-cases/` уже с баррелем). Компоненты реэкспортируются явно
+  (в дереве строки `index.ts` не выписаны; на 30.11 баррели есть у всех существующих директорий слоёв).
+  Компоненты реэкспортируются явно
   (`export { default as X } from "./x.component.svelte"`): `export *` не отдаёт default.
 - `application` не импортирует ничего, кроме `@xtc-toaster/contract`; xyflow, elkjs, toasts и `node:*` —
   в `presentation`/`infrastructure`/тестах. Свои типы модели (`FlowNode`, `FlowEdge`, `FlowPosition`,
@@ -143,6 +144,12 @@ packages/web/src/
       ├─ controls/slider.component.svelte + slider.util.ts
       └─ panels/<name>-panel.component.svelte   ×7
 ```
+
+Дерево — целевое. На 30.11 в нём нет `composition-root.ts`, `entrypoints/debug.entrypoint.ts`,
+`application/entities/`, `application/repositories/`, подкаталогов `use-cases/*` кроме `animation/`,
+`in-memory-*` репозиториев, `editor.context.ts` и `flow-view.util.ts` (этапы 2–6). В `presentation/hooks/`
+пока только `arrange.hook` и `row-drag.hook.svelte` — хуки animation лежат в `use-cases/animation/` до
+этапа 3. `composition-root.ts` в корне `src` появится на этапе 6.
 
 ## Этапы
 
