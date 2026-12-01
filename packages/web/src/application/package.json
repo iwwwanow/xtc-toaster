@@ -1,0 +1,11 @@
+{
+  "name": "web/application",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@xtc-toaster/contract": "workspace:*"
+  },
+  "devDependencies": {
+    "@xtc-toaster/toasts": "workspace:*"
+  }
+}

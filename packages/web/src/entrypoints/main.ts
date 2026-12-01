@@ -1,7 +1,7 @@
 // the page: mount the app, connect the render socket, then the debug bits (see vite.config.ts)
 import { mount } from "svelte";
 import App from "./app.entrypoint.svelte";
-import { session } from "../presentation";
+import { session } from "web/presentation";
 
 session.connect();
 mount(App, { target: document.getElementById("app")! });

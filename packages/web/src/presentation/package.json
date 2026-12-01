@@ -1,0 +1,13 @@
+{
+  "name": "web/presentation",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@xyflow/svelte": "1.7.0",
+    "@xtc-toaster/contract": "workspace:*",
+    "@xtc-toaster/toasts": "workspace:*",
+    "elkjs": "0.12.1",
+    "svelte": "5.57.2",
+    "uiu": "github:iwwwanow/uiu#v0.3.0"
+  }
+}

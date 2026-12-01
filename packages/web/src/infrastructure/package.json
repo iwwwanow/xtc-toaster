@@ -1,0 +1,12 @@
+{
+  "name": "web/infrastructure",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@xyflow/svelte": "1.7.0",
+    "@xtc-toaster/contract": "workspace:*"
+  },
+  "devDependencies": {
+    "@xtc-toaster/toasts": "workspace:*"
+  }
+}

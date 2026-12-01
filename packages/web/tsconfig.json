@@ -4,7 +4,13 @@
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "types": ["bun", "vite/client"],
     "verbatimModuleSyntax": true,
-    "isolatedModules": true
+    "isolatedModules": true,
+    "paths": {
+      "web/application": ["./src/application/index.ts"],
+      "web/infrastructure": ["./src/infrastructure/index.ts"],
+      "web/presentation": ["./src/presentation/index.ts"],
+      "web/entrypoints": ["./src/entrypoints/index.ts"]
+    }
   },
   "include": ["src/**/*.ts", "src/**/*.svelte", "favicon/**/*.ts", "vite.config.ts"]
 }

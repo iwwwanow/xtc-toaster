@@ -1,0 +1,8 @@
+{
+  "name": "web/entrypoints",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "svelte": "5.57.2"
+  }
+}
