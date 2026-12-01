@@ -1,8 +1,9 @@
 # 2026-12-01 — раскладка packages/web по слоям: линтер, направление, animation
 
 Продолжение `docs/diary/2026-11-30_web-layers-refactor.md` (этапы 0–1). План —
-`docs/backlog/2026-11-30_web-architecture.md`. Ветка `refactor/architecture`: origin `f76033b`,
-локально `a51ece8` (планирование), `ea24c72` (этап 3). Этапы 0–3 закрыты; следующий — 4
+`docs/backlog/2026-11-30_web-architecture.md`. Ветка `refactor/architecture`: `origin/refactor/architecture`
+на `f76033b`, локально впереди на 4 — `0f5f430`, `a51ece8` (планирование), `ea24c72` (этап 3),
+`4f89ca0` (доки этапа 3). Этапы 0–3 закрыты, этап 3 ждёт ревью; следующий — 4
 (`layers` / `delay` / `history` / `graph` / `groups`).
 
 ## Сделано
@@ -18,7 +19,7 @@
   `workspace.layout.svelte` (`TODO` этапа 5–6).
 - **Слои-пакеты** (`787b041`) — `src/<layer>/package.json`: `web/<layer>`, `private`, `type: module`,
   зависимости слоя. Импорты в `entrypoints` — по имени (`web/presentation`); резолв —
-  `tsconfig.json` `paths` + `vite-tsconfig-paths`.
+  `tsconfig.json` `paths` (с этапа 3 нативно в Vite 8, `vite-tsconfig-paths` снят — см. ниже).
 - **Планирование** (`0f5f430`) — релиз сдвинут на 07.12 (сначала рефактор и ручные тесты), `groups`
   отмечен `[x]`, спринт 7 продолжается, добавлен пункт «web: architecture by layers» со статусом
   этапов 0–2 и следующими 3–7.
@@ -26,7 +27,8 @@
 ## Решения и подводные камни
 
 - Кастомные резолверы не понадобились: межслойные импорты идут в баррели `index.ts`, `.svelte` через
-  слои не импортируются; TS-резолвер читает `paths`, Vite — `vite-tsconfig-paths`.
+  слои не импортируются; `paths` читают все — tsc, svelte-check, ESLint-резолвер, Bun и Vite (в Vite 8
+  нативно, `vite-tsconfig-paths` снят на этапе 3).
 - `web/application` — не workspace-пакет: Bun отвергает такой `name` («not a valid install folder
   name»), поэтому имена работают только через `paths`, а `package.json` — метаданные и задел под
   `import-x/no-extraneous-dependencies`.
@@ -95,3 +97,5 @@
   `presentation` → `infrastructure`.
 - Этапы 6–7 — presentation/entrypoints, `composition-root.ts`, мелочи; в planning — перенос локальных
   правил и `no-extraneous-dependencies`.
+- Ревью этапа 3 — промпт подготовлен в сессии (`a51ece8..4f89ca0`, 70 файлов), замечаний ещё нет;
+  разобрать его до этапа 4, чтобы правки не наложились.
