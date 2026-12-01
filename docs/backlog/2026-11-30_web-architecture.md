@@ -6,10 +6,11 @@
 красной (236 ошибок `svelte-check`, 10 падающих тестов: испорченные пути импортов); этапы 0–1
 закрыты 30.11, ветка снова зелёная.
 
-Состояние на 30.11 (после этапа 1, HEAD `62fdbf5`):
+Состояние на 01.12 (после этапа 2):
 
 - ветка `refactor/architecture` зелёная: `svelte-check` — 0 ошибок, `bun test` — 235 pass,
-  `vite build` проходит, dev-сервер отдаёт entrypoint, layout и editor;
+  `bun run --filter @xtc-toaster/web lint` — код 0, `vite build` проходит, dev-сервер отдаёт entrypoint,
+  layout и editor;
 - этап 0 закрыт (`6e08a48`): в `packages/contract` есть `LayerRowId`, `AnimationTrackId`, `DelayRowId`,
   `GraphEdgeId`, `GroupId` — типы от сущностей (`LayerRow["id"]`, …) и схемы `*IdSchema`, без бренда;
   контракт зелёный (`bun test` — 276 pass, из них 6 новых на пустой id), сервер и `lib` тоже;
@@ -17,7 +18,15 @@
   `application/repositories/` (этап 4–5), подкаталоги `use-cases/{layers,delay,history,graph,groups}`
   и разбиение `animation/index.ts` на 18 юс-кейсов плюс хуки (этапы 3–4), `flow-view.util.ts` (этап 5).
   `session` пока глобальный, лежит в `presentation/state/editor.store.svelte.ts` — уходит на этапе 5–6.
-  `composition-root.ts` удалён: DI соберётся в `entrypoints/main.ts` на этапе 5.
+  `composition-root.ts` удалён: DI соберётся в `entrypoints/main.ts` на этапе 5;
+- этап 2 закрыт 01.12 (`475166e`): `packages/web/eslint.config.js` (flat config) и проектные правила в
+  `packages/web/eslint/rules/`, скрипт `lint`. Проверяются kebab-case и скоуп по дереву
+  (`*.use-case.ts` только в `application/use-cases/`, `*-node.component.svelte` в `nodes/`,
+  `*-panel.component.svelte` в `panels/`, …), баррели (между слоями — только `index.ts` слоя, внутри
+  `presentation`/`infrastructure` — баррель директории) и запрет сторонних пакетов в `application`
+  (`@xtc-toaster/contract`; `@xyflow/svelte` пока только `import type`). Двери, открытые до следующих
+  этапов: `application` компонует свои модули напрямую (этап 3–5), плоские `<name>.ts` в
+  `application/use-cases/` и `index.test.ts` (этапы 3–4). В CI lint не подключён.
 
 ## Граница ответственности
 
@@ -61,6 +70,8 @@
   `main.ts` — скрипт из `index.html`, рядом `app.entrypoint.svelte` и `debug.entrypoint.ts`). Без
   скоупа — `index.ts` и файлы в корне слоя (`composition-root.ts`, `entrypoints/main.ts`).
   `TODO: уточнить слой для чистых помощников представления — .util.ts не окончательное решение`.
+  С этапа 2 проверяется линтером: кебаб-кейс и соответствие скоупа дереву; в `application/use-cases/`
+  плоские `.ts` пока разрешены (этапы 3–4).
 - Юс-кейс — класс с единственным публичным `execute`; связанные шаги — приватные методы; тест рядом
   (`<name>.use-case.test.ts`), один тест-файл на юс-кейс, порт подменяется фейком.
 - Запросы идут через порт так же, как команды: `param-of`, `track-param`, `param-value`, `key-value-at`,
@@ -71,6 +82,9 @@
   в коде — `TODO: пересмотреть композицию — юс-кейс должен работать только с портом`.
 - Баррель на директорию — у каждой директории слоя, включая `state/`, `hooks/`, `controls/`, `edges/`
   (в дереве строки `index.ts` не выписаны; на 30.11 баррели есть у всех существующих директорий слоёв).
+  С этапа 2 это проверяет линтер: между слоями — только баррель слоя, внутри `presentation` и
+  `infrastructure` — баррель директории; `application` компонует свои модули напрямую (TODO этап 3–5,
+  баррель замкнул бы цикл).
   Компоненты реэкспортируются явно
   (`export { default as X } from "./x.component.svelte"`): `export *` не отдаёт default.
 - `application` не импортирует ничего, кроме `@xtc-toaster/contract`; xyflow, elkjs, toasts и `node:*` —
@@ -145,9 +159,9 @@ packages/web/src/
       └─ panels/<name>-panel.component.svelte   ×7
 ```
 
-Дерево — целевое. На 30.11 в нём нет `composition-root.ts`, `entrypoints/debug.entrypoint.ts`,
+Дерево — целевое. На 01.12 в нём нет `composition-root.ts`, `entrypoints/debug.entrypoint.ts`,
 `application/entities/`, `application/repositories/`, подкаталогов `use-cases/*` кроме `animation/`,
-`in-memory-*` репозиториев, `editor.context.ts` и `flow-view.util.ts` (этапы 2–6). В `presentation/hooks/`
+`in-memory-*` репозиториев, `editor.context.ts` и `flow-view.util.ts` (этапы 3–6). В `presentation/hooks/`
 пока только `arrange.hook` и `row-drag.hook.svelte` — хуки animation лежат в `use-cases/animation/` до
 этапа 3. `composition-root.ts` в корне `src` появится на этапе 6.
 
@@ -158,8 +172,11 @@ packages/web/src/
    Сделано 30.11. Mount + connect + debug переехали из `composition-root.ts` в `entrypoints/main.ts`,
    сам `composition-root.ts` удалён: DI собирается на этапе 5 прямо в `main.ts`, этап 6 выносит его в
    `composition-root.ts`. `TOASTS_DIR` в `test-toasts.test.ts` смотрит в корневой `tests/toasts`.
-2. eslint: нейминг (kebab-case + скоуп), баррели (`no-internal-modules`), запрет сторонних пакетов
-   в `application`, плагин для svelte.
+2. eslint: нейминг (kebab-case + скоуп), баррели, запрет сторонних пакетов в `application`, плагин для
+   svelte. Сделано 01.12 — не через `no-internal-modules`, а проектными правилами
+   (`packages/web/eslint/rules/`): им нужны скоуп по дереву и type-only исключение, которых у плагина нет.
+   Логику не меняли: 33 нарушения — импорты вглубь директорий, все переведены на баррели
+   (`../../state` — 32 файла, `../controls` — один). В CI пока не подключено.
 3. `animation`: юс-кейсы, хуки. `index.test.ts` распилить: тесты юс-кейсов — в
    `<name>.use-case.test.ts`, тесты хуков (`trackGroups`, `trackName`, линейка/зум/переходы по кадрам,
    перетаскивание ключей) — в `<name>.hook.test.ts` рядом с хуками.

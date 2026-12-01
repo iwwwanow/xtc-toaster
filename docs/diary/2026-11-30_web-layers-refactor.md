@@ -1,7 +1,7 @@
 # 2026-11-30 — раскладка packages/web по слоям
 
 Работа по плану `docs/backlog/2026-11-30_web-architecture.md` на ветке `refactor/architecture`
-(от `master` шесть коммитов, origin — тот же `62fdbf5`). Сделаны этапы 0 и 1; ветка из красной
+(origin — `62fdbf5`, этапы 0–1; этап 2 — локально, 01.12). Сделаны этапы 0–2; ветка из красной
 (236 ошибок `svelte-check`, 10 падающих тестов после bulk-rename) стала зелёной.
 
 ## Этап 0: именованные id в контракте
@@ -57,9 +57,32 @@ Bulk-rename испортил относительные пути регуляр�
 - Один прогон корневого `bun run test` завершился кодом 1 при всех зелёных фильтрах; повторный — 0.
   Не воспроизвёл, подозрение на флейк bun при параллельных прогонах.
 
+## Этап 2 (01.12): линтер
+
+`475166e`. `packages/web/eslint.config.js` — flat config: eslint 10.16.0, eslint-plugin-svelte 3.24.1
+(парсер и базовые правила, `recommended` не включали — UI всё равно перерисуют руками),
+typescript-eslint 8.74.0 (парсер TS). Свои правила — `packages/web/eslint/rules/`, проектные, не пакет:
+
+- `file-name`: каждый сегмент кебаб-кейс; скоуп обязателен и сверяется с деревом (`.use-case.ts` — только
+  `application/use-cases/`, `.repository.ts` — `infrastructure/repositories/`, `.component.svelte` —
+  `presentation/components/`, …); `nodes/*` — `*-node.component.svelte`, `panels/*` —
+  `*-panel.component.svelte`; `index.ts`, `entrypoints/main.ts`, `composition-root.ts` — особые имена.
+- `import-boundaries`: между слоями — только баррель слоя; внутри `presentation`/`infrastructure` —
+  `index.ts` директории; в `application` — только контракт, xyflow пока `import type` до этапа 4–5;
+  внутри `application` прямые импорты разрешены — юс-кейсы компонуются, баррель дал бы цикл.
+
+Почему не `no-internal-modules`: правилу нужны скоуп по дереву и type-only дверь для xyflow, у плагина
+этого нет; резолвить абсолютные пути для `no-internal-modules` тоже пришлось бы отдельным резолвером.
+Временно открыто, с `TODO` в правилах: плоские `<name>.ts` в `application/use-cases/` (этапы 3–4) и
+`index.test.ts` (этап 3) — при распиле скоуп станет обязательным.
+
+Нарушений было 33, все — прямые импорты `session`: в 32 файлах `../../state/editor.store.svelte` →
+`../../state` (баррель `state`; цикла нет, store не импортирует компоненты) и в `animation-node` —
+`../controls/slider.util` → `../controls`. Логику не трогали.
+
 ## Проверки
 
-`svelte-check` — 0 ошибок; web `bun test` — 235 pass; `vite build` проходит; dev-сервер (vite,
+`svelte-check` — 0 ошибок; web `bun test` — 235 pass; `lint` (этап 2) — 0; `vite build` проходит; dev-сервер (vite,
 порт 5199) отдаёт 200 на `entrypoints/main.ts`, `app.entrypoint.svelte`, `workspace.layout.svelte`,
 `editor.component.svelte`. По всему репо: typecheck всех пакетов, contract 276 / lib 190 / toasts 8 /
 server 132 / web 235 — зелёные. В браузере UI не открывали: поведение не проверено глазами, только
@@ -76,8 +99,6 @@ server 132 / web 235 — зелёные. В браузере UI не откры�
 
 ## Остаток
 
-- Этап 2: eslint — нейминг kebab-case + скоуп, `no-internal-modules` для баррелей, запрет сторонних
-  пакетов в `application`, плагин для svelte. Ни линтера, ни конфига в репо пока нет.
 - Этап 3: `animation` — 18 юс-кейсов плюс хуки; `animation/index.test.ts` распилить на
   `<name>.use-case.test.ts` и `<name>.hook.test.ts`; подписи и `delayRowName` — в `labels.hook.ts`.
 - Этап 4: `layers`, `delay`, `history`, `graph`, `groups` на подкаталоги; `application/entities/`.
