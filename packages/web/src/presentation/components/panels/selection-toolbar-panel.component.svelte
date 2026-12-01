@@ -2,7 +2,7 @@
   import { NodeToolbar, Position } from "@xyflow/svelte";
   import { untrack } from "svelte";
   import { isFixed } from "../../../application";
-  import { session } from "../../state/editor.store.svelte";
+  import { session } from "../../state";
 
   // Over the selected nodes (10.11, agreed): `group` — the selection into a new group (inside a group — nested in it,
   // 19.11); one instance selected — `ungroup` and `open` too. Hidden while dragging. A refused `group` says why here

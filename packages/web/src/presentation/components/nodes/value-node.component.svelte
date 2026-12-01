@@ -2,7 +2,7 @@
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import { PARAMS } from "@xtc-toaster/contract";
   import { NODE_LABELS, type FlowNodeOf } from "../../../application";
-  import { session } from "../../state/editor.store.svelte";
+  import { session } from "../../state";
   import { Slider } from "../controls";
 
   // param → value: every param wired into its one input takes the number, clamped to its own bounds (graphAtFrame).

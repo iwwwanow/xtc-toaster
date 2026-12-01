@@ -1,7 +1,7 @@
 <!-- TODO: is it use case? -->
 <script lang="ts">
   import { BaseEdge, EdgeReconnectAnchor, getBezierPath, type EdgeProps } from "@xyflow/svelte";
-  import { session } from "../../state/editor.store.svelte";
+  import { session } from "../../state";
 
   let { id, sourceHandleId, sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition, markerEnd, style }: EdgeProps =
     $props();

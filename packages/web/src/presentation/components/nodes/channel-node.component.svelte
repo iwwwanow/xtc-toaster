@@ -2,7 +2,7 @@
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import { CHANNELS } from "@xtc-toaster/contract";
   import { NODE_LABELS, type FlowNodeOf } from "../../../application";
-  import { session } from "../../state/editor.store.svelte";
+  import { session } from "../../state";
 
   let { id, data }: NodeProps<FlowNodeOf<"channel">> = $props();
 

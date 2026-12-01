@@ -3,7 +3,7 @@
   import { DELAY_FRAMES } from "@xtc-toaster/contract";
   import { delayRowName, withFreeRow } from "../../../application";
   import { NODE_LABELS, type FlowNodeOf } from "../../../application";
-  import { session } from "../../state/editor.store.svelte";
+  import { session } from "../../state";
   import { Slider } from "../controls";
 
   // param → a row → a track (a value, a factor): every param wired through plays `frames` later (graphAtFrame).

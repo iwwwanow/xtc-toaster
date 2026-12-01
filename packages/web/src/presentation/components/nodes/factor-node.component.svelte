@@ -2,7 +2,7 @@
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import { PARAMS } from "@xtc-toaster/contract";
   import { NODE_LABELS, type FlowNodeOf } from "../../../application";
-  import { session } from "../../state/editor.store.svelte";
+  import { session } from "../../state";
   import { Slider } from "../controls";
 
   // param → factor: every param wired into its one input takes this share of its own range, min + factor · (max − min)

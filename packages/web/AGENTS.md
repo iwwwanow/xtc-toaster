@@ -53,6 +53,25 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
 ## Баррели
 
 - баррель на директорию, импорт снаружи — только через него;
+- между слоями — только `application` / `infrastructure` / `presentation` (`../../application`);
+  внутри `presentation` и `infrastructure` — `index.ts` директории. `application` компонует свои модули
+  напрямую: баррель замкнул бы цикл (`TODO` этап 3–5);
 - компонент — это default-экспорт, поэтому в барреле явно:
   `export { default as AnimationNode } from "./animation-node.component.svelte";`
   (`export *` default не отдаёт).
+
+## Линтер
+
+`bun run --filter @xtc-toaster/web lint` — `packages/web/eslint.config.js`, проектные правила в
+`packages/web/eslint/rules/`. Проверяет:
+
+- kebab-case и скоуп по дереву (`<name>.<scope>.<ext>`): `*.use-case.ts` только в
+  `application/use-cases/`, `*.repository.ts` — в `infrastructure/repositories/`, `*.component.svelte` —
+  в `presentation/components/`, `nodes/*-node.component.svelte`, `panels/*-panel.component.svelte`;
+- импорт между слоями — через баррель слоя, внутри `presentation`/`infrastructure` — через баррель
+  директории;
+- `application` импортирует только `@xtc-toaster/contract`; `@xyflow/svelte` — пока только `import type`
+  (этап 4–5).
+
+Временно открыто, отмечено `TODO` в правилах: плоские модули в `application/use-cases/` без скоупа
+(этап 3–4), прямые импорты внутри `application` (этап 3–5). В CI lint не подключён.

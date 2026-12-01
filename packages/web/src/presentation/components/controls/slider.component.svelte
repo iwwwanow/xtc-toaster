@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Handle, Position } from "@xyflow/svelte";
   import type { ParamBounds } from "@xtc-toaster/contract";
-  import { session } from "../../state/editor.store.svelte";
+  import { session } from "../../state";
   import { DRAG_THRESHOLD, dragDelta, fillPercent, formatValue, parseTyped, snap } from "./slider.util";
 
   // `node` + `param` — a node's numeric param: gets a handle for the animation node's tracks. A node's pixel output

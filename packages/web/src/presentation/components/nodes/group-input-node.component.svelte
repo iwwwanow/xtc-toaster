@@ -2,7 +2,7 @@
   import { Handle, Position, useUpdateNodeInternals, type NodeProps } from "@xyflow/svelte";
   import { delayRowName, withFreeRow } from "../../../application";
   import type { FlowNodeOf } from "../../../application";
-  import { session } from "../../state/editor.store.svelte";
+  import { session } from "../../state";
 
   // inside a group: where the pixels wired into its instance come in, and its exposed params — a row per param wired
   // into it (`node.param`), a field of that name on every instance; an unwired row exposes nothing. One per group,

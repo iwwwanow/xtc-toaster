@@ -3,7 +3,7 @@
   import { BLEND_MODES, LAYER_NAME_MAX, type BlendMode } from "@xtc-toaster/contract";
   import { addLayer, layerName, moveRow, renameLayer, setBlendMode, toggleLayer } from "../../../application";
   import { NODE_LABELS, type FlowNodeOf } from "../../../application";
-  import { session } from "../../state/editor.store.svelte";
+  import { session } from "../../state";
   import { RowDrag } from "../../hooks";
 
   let { id, data }: NodeProps<FlowNodeOf<"layers">> = $props();

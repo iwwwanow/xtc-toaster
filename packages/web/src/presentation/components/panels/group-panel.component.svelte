@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Panel } from "@xyflow/svelte";
-  import { session } from "../../state/editor.store.svelte";
+  import { session } from "../../state";
 
   // inside a group: the way back and where we are — `toast / group 2 / group 1`, uiu's breadcrumbs (a group opened
   // inside another, 19.11); the name, the last item, is an editable field, the ones before it lead back up

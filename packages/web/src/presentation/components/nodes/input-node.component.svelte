@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import type { FlowNodeOf } from "../../../application";
-  import { session } from "../../state/editor.store.svelte";
+  import { session } from "../../state";
 
   // node data is not used here — state lives in session
   let {}: NodeProps<FlowNodeOf<"input">> = $props();

@@ -2,7 +2,7 @@
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import type { FlowNodeOf } from "../../../application";
   import { exposedParams, stepOf } from "../../../application";
-  import { session } from "../../state/editor.store.svelte";
+  import { session } from "../../state";
   import { Slider } from "../controls";
 
   // A group's instance: its group's inside stands behind it (expanded for the render), one pixel input and output, a

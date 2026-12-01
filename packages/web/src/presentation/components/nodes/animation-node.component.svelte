@@ -30,8 +30,8 @@
   import { NODE_LABELS, type FlowNodeOf } from "../../../application";
   import { paramBoundsOf } from "../../../application";
   import { moveRow } from "../../../application";
-  import { session } from "../../state/editor.store.svelte";
-  import { DRAG_THRESHOLD } from "../controls/slider.util";
+  import { session } from "../../state";
+  import { DRAG_THRESHOLD } from "../controls";
   import { RowDrag } from "../../hooks";
 
   let { id, data }: NodeProps<FlowNodeOf<"animation">> = $props();
