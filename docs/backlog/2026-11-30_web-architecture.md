@@ -19,14 +19,15 @@
   и разбиение `animation/index.ts` на 18 юс-кейсов плюс хуки (этапы 3–4), `flow-view.util.ts` (этап 5).
   `session` пока глобальный, лежит в `presentation/state/editor.store.svelte.ts` — уходит на этапе 5–6.
   `composition-root.ts` удалён: DI соберётся в `entrypoints/main.ts` на этапе 5;
-- этап 2 закрыт 01.12 (`475166e`): `packages/web/eslint.config.js` (flat config) и проектные правила в
-  `packages/web/eslint/rules/`, скрипт `lint`. Проверяются kebab-case и скоуп по дереву
-  (`*.use-case.ts` только в `application/use-cases/`, `*-node.component.svelte` в `nodes/`,
-  `*-panel.component.svelte` в `panels/`, …), баррели (между слоями — только `index.ts` слоя, внутри
-  `presentation`/`infrastructure` — баррель директории) и запрет сторонних пакетов в `application`
-  (`@xtc-toaster/contract`; `@xyflow/svelte` пока только `import type`). Двери, открытые до следующих
-  этапов: `application` компонует свои модули напрямую (этап 3–5), плоские `<name>.ts` в
-  `application/use-cases/` и `index.test.ts` (этапы 3–4). В CI lint не подключён.
+- этап 2 закрыт 01.12 (`475166e`, продолжение — `787b041`): `packages/web/eslint.config.js` (flat config),
+  скрипт `lint`. Нейминг (kebab-case, скоуп по дереву), баррели (слой / директория) и запрет сторонних
+  пакетов в `application` — проектные правила `packages/web/eslint/rules/`; направление зависимостей —
+  community `eslint-plugin-boundaries` (`boundaries/dependencies`) с
+  `eslint-import-resolver-typescript`. Каждый слой объявлен пакетом (`src/<layer>/package.json`:
+  `web/<layer>`, `private`, `type: module`, зависимости слоя), `entrypoints` импортирует по имени
+  (`web/presentation`), имена резолвятся через `tsconfig.json` (`paths`) и `vite-tsconfig-paths`.
+  Двери, открытые до следующих этапов: `application` компонует свои модули напрямую (этап 3–5),
+  плоские `<name>.ts` в `application/use-cases/` и `index.test.ts` (этапы 3–4). В CI lint не подключён.
 
 ## Граница ответственности
 
@@ -87,6 +88,15 @@
   баррель замкнул бы цикл).
   Компоненты реэкспортируются явно
   (`export { default as X } from "./x.component.svelte"`): `export *` не отдаёт default.
+- Направление зависимостей (с этапа 2, `boundaries/dependencies`): `entrypoints` → `presentation`,
+  `infrastructure`, `application`; `presentation` → `application`; `infrastructure` → `application`;
+  `application` — только себя. Запрещено: `application` → `presentation`/`infrastructure`,
+  `infrastructure` → `presentation`, `presentation` → `infrastructure` (кроме двух файлов до этапа 5–6),
+  любому → `entrypoints`. Тесты из правила исключены.
+- Слой — пакет: `src/<layer>/package.json` (`web/<layer>`, `private`, `type: module`, зависимости
+  слоя). В `entrypoints` импорт по имени пакета (`web/presentation`); имена резолвятся через
+  `tsconfig.json` (`paths`) и `vite-tsconfig-paths`. `import-x/no-extraneous-dependencies` — позже,
+  этап 7.
 - `application` не импортирует ничего, кроме `@xtc-toaster/contract`; xyflow, elkjs, toasts и `node:*` —
   в `presentation`/`infrastructure`/тестах. Свои типы модели (`FlowNode`, `FlowEdge`, `FlowPosition`,
   `FlowGroup`, `Link`, `MenuItem`) — в `application/entities/`, без полей и типов xyflow. До этапа 5
@@ -173,10 +183,11 @@ packages/web/src/
    сам `composition-root.ts` удалён: DI собирается на этапе 5 прямо в `main.ts`, этап 6 выносит его в
    `composition-root.ts`. `TOASTS_DIR` в `test-toasts.test.ts` смотрит в корневой `tests/toasts`.
 2. eslint: нейминг (kebab-case + скоуп), баррели, запрет сторонних пакетов в `application`, плагин для
-   svelte. Сделано 01.12 — не через `no-internal-modules`, а проектными правилами
-   (`packages/web/eslint/rules/`): им нужны скоуп по дереву и type-only исключение, которых у плагина нет.
-   Логику не меняли: 33 нарушения — импорты вглубь директорий, все переведены на баррели
-   (`../../state` — 32 файла, `../controls` — один). В CI пока не подключено.
+   svelte. Сделано 01.12 — нейминг и баррели проектными правилами (`packages/web/eslint/rules/`), им нужны
+   скоуп по дереву и type-only исключение; направление — community `eslint-plugin-boundaries`, слои —
+   пакеты с `package.json`, импорты в `entrypoints` — по имени. Логику не меняли: 33 нарушения — импорты
+   вглубь директорий, все переведены на баррели (`../../state` — 32 файла, `../controls` — один).
+   В CI пока не подключено.
 3. `animation`: юс-кейсы, хуки. `index.test.ts` распилить: тесты юс-кейсов — в
    `<name>.use-case.test.ts`, тесты хуков (`trackGroups`, `trackName`, линейка/зум/переходы по кадрам,
    перетаскивание ключей) — в `<name>.hook.test.ts` рядом с хуками.
@@ -187,7 +198,10 @@ packages/web/src/
    и переход A → C из раздела «Особо важный пункт».
 6. Presentation и entrypoints: `workspace.layout.svelte` получает зависимости пропсами; DI из `main.ts`
    переезжает в `composition-root.ts`, mount/connect/debug остаются в `entrypoints/`.
-7. Мелочи: prettier для svelte в conform, `<leader>in` убрать, ресерч `paramOf` vs `paramSources`.
+7. Мелочи: prettier для svelte в conform, `<leader>in` убрать, ресерч `paramOf` vs `paramSources`,
+   `import-x/no-extraneous-dependencies` по `package.json` слоёв (`includeTypes` не включать, пока xyflow
+   в `application` type-only — этапы 4–5); заменить локальные `xtc/file-name` / `xtc/import-boundaries`
+   на community-плагины (`eslint-plugin-check-file`, boundaries entry points / `import-x/no-internal-modules`).
 
 ## Особо важный пункт: этап 5, переход A → C
 

@@ -80,6 +80,21 @@ typescript-eslint 8.74.0 (парсер TS). Свои правила — `package
 `../../state` (баррель `state`; цикла нет, store не импортирует компоненты) и в `animation-node` —
 `../controls/slider.util` → `../controls`. Логику не трогали.
 
+### Направление зависимостей и слои-пакеты (01.12)
+
+`787b041`. Направление — community `eslint-plugin-boundaries` 7.4.5 (`boundaries/dependencies`) плюс
+`eslint-import-resolver-typescript` 4.4.5. Кастомный резолвер не понадобился: межслойные импорты идут в
+баррели `index.ts`, `.svelte` через слои не импортируются; имена `web/<layer>` резолвятся через
+`tsconfig.json` `paths` (ESLint-резолвер, svelte-check, Bun) и `vite-tsconfig-paths` (Vite). Политика:
+`entrypoints` → все три слоя, `presentation`/`infrastructure` → `application`, `application` — только себя;
+`presentation` → `infrastructure` разрешён двум файлам (store, layout) с `TODO` этапа 5–6; тесты из
+правила исключены. `xtc/import-boundaries` остался для баррелей — направление в него не добавляли.
+
+`src/<layer>/package.json` (`web/<layer>`, `private`, `type: module`, зависимости слоя): `application` —
+contract (+ toasts в тестах), `infrastructure` — contract, xyflow (типы), toasts в тестах, `presentation` —
+contract, toasts, xyflow, svelte, elkjs, uiu, `entrypoints` — svelte. Импорты в `entrypoints` — по имени
+пакета (`web/presentation`). `import-x/no-extraneous-dependencies` — в planning, этап 7.
+
 ## Проверки
 
 `svelte-check` — 0 ошибок; web `bun test` — 235 pass; `lint` (этап 2) — 0; `vite build` проходит; dev-сервер (vite,

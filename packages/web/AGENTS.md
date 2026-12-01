@@ -71,7 +71,16 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
 - импорт между слоями — через баррель слоя, внутри `presentation`/`infrastructure` — через баррель
   директории;
 - `application` импортирует только `@xtc-toaster/contract`; `@xyflow/svelte` — пока только `import type`
-  (этап 4–5).
+  (этап 4–5);
+- направление зависимостей — `eslint-plugin-boundaries` (`boundaries/dependencies`): `entrypoints` → все
+  три слоя, `presentation` и `infrastructure` → `application`, `application` → только себя; тесты из
+  правила исключены, резолвер — `eslint-import-resolver-typescript`.
+
+Слой — пакет: `src/<layer>/package.json` (`web/<layer>`, `private`, `type: module`, зависимости слоя).
+В `entrypoints` импорт по имени пакета (`web/presentation`), имена резолвятся через `tsconfig.json`
+(`paths`) и `vite-tsconfig-paths`.
 
 Временно открыто, отмечено `TODO` в правилах: плоские модули в `application/use-cases/` без скоупа
-(этап 3–4), прямые импорты внутри `application` (этап 3–5). В CI lint не подключён.
+(этап 3–4), прямые импорты внутри `application` (этап 3–5), `presentation` → `infrastructure` у
+`editor.store.svelte.ts` и `workspace.layout.svelte` (этап 5–6). `import-x/no-extraneous-dependencies` —
+этап 7. В CI lint не подключён.
