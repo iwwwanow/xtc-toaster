@@ -91,7 +91,7 @@ export default {
           });
         return;
       }
-      // TODO(stage 3–5): use cases compose each other directly — a barrel would cycle. Ports replace the composition
+      // TODO(stage 4–5): use cases compose each other directly — a barrel would cycle. Ports replace the composition
       if (targetLayer === "application") return;
 
       const targetDir = dirOf(targetRel);

@@ -40,7 +40,8 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
 
 - один класс = один публичный `execute`; связанные шаги — приватные методы;
 - порт приходит в конструктор, тест подменяет его фейком;
-- тест рядом: `<name>.use-case.test.ts`, один файл на юс-кейс.
+- тест рядом: `<name>.use-case.test.ts`, один файл на юс-кейс;
+- образец — `application/use-cases/animation/` (этап 3): 18 юс-кейсов, хуки рядом в `presentation/hooks/`.
 
 ## Имена файлов
 
@@ -55,7 +56,7 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
 - баррель на директорию, импорт снаружи — только через него;
 - между слоями — только `application` / `infrastructure` / `presentation` (`../../application`);
   внутри `presentation` и `infrastructure` — `index.ts` директории. `application` компонует свои модули
-  напрямую: баррель замкнул бы цикл (`TODO` этап 3–5);
+  напрямую: баррель замкнул бы цикл (`TODO` этап 4–5);
 - компонент — это default-экспорт, поэтому в барреле явно:
   `export { default as AnimationNode } from "./animation-node.component.svelte";`
   (`export *` default не отдаёт).
@@ -78,9 +79,12 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
 
 Слой — пакет: `src/<layer>/package.json` (`web/<layer>`, `private`, `type: module`, зависимости слоя).
 В `entrypoints` импорт по имени пакета (`web/presentation`), имена резолвятся через `tsconfig.json`
-(`paths`) и `vite-tsconfig-paths`.
+(`paths`) — нативно в Vite 8 (`resolve.tsconfigPaths`). `vite-tsconfig-paths` снят 01.12: он не резолвил
+пути из `.svelte`-файлов (импортёр `.svelte` поддерживается только с `allowJs`), и dev-сервер не находил
+`web/presentation` в `app.entrypoint.svelte`.
 
-Временно открыто, отмечено `TODO` в правилах: плоские модули в `application/use-cases/` без скоупа
-(этап 3–4), прямые импорты внутри `application` (этап 3–5), `presentation` → `infrastructure` у
-`editor.store.svelte.ts` и `workspace.layout.svelte` (этап 5–6). `import-x/no-extraneous-dependencies` —
-этап 7. В CI lint не подключён.
+Временно открыто, отмечено `TODO` в правилах: плоские модули в `application/use-cases/` без скоупа —
+только у модулей этапа 4 (`layers`, `delay`, `history`, `graph`, `groups`); прямые импорты внутри
+`application` (этап 4–5), `presentation` → `infrastructure` у `editor.store.svelte.ts` и
+`workspace.layout.svelte` (этап 5–6). `import-x/no-extraneous-dependencies` — этап 7. В CI lint не
+подключён.

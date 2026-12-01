@@ -6,28 +6,31 @@
 красной (236 ошибок `svelte-check`, 10 падающих тестов: испорченные пути импортов); этапы 0–1
 закрыты 30.11, ветка снова зелёная.
 
-Состояние на 01.12 (после этапа 2):
+Состояние на 01.12 (после этапа 3):
 
-- ветка `refactor/architecture` зелёная: `svelte-check` — 0 ошибок, `bun test` — 235 pass,
-  `bun run --filter @xtc-toaster/web lint` — код 0, `vite build` проходит, dev-сервер отдаёт entrypoint,
-  layout и editor;
+- ветка `refactor/architecture` зелёная: `svelte-check` — 0 ошибок, `bun test` — 254 pass,
+  `bun run --filter @xtc-toaster/web lint` — код 0, `vite build` проходит, dev-сервер отдаёт страницу,
+  entrypoint, layout, editor и хуки animation;
 - этап 0 закрыт (`6e08a48`): в `packages/contract` есть `LayerRowId`, `AnimationTrackId`, `DelayRowId`,
   `GraphEdgeId`, `GroupId` — типы от сущностей (`LayerRow["id"]`, …) и схемы `*IdSchema`, без бренда;
   контракт зелёный (`bun test` — 276 pass, из них 6 новых на пустой id), сервер и `lib` тоже;
 - этап 1 закрыт (`62fdbf5`) по дереву и именам, кроме того, что отдано следующим этапам: `application/entities/`,
-  `application/repositories/` (этап 4–5), подкаталоги `use-cases/{layers,delay,history,graph,groups}`
-  и разбиение `animation/index.ts` на 18 юс-кейсов плюс хуки (этапы 3–4), `flow-view.util.ts` (этап 5).
-  `session` пока глобальный, лежит в `presentation/state/editor.store.svelte.ts` — уходит на этапе 5–6.
-  `composition-root.ts` удалён: DI соберётся в `entrypoints/main.ts` на этапе 5;
+  `application/repositories/` (этап 4–5), подкаталоги `use-cases/{layers,delay,history,graph,groups}` (этап 4),
+  `flow-view.util.ts` (этап 5). `session` пока глобальный, лежит в `presentation/state/editor.store.svelte.ts` —
+  уходит на этапе 5–6. `composition-root.ts` удалён: DI соберётся в `entrypoints/main.ts` на этапе 5;
 - этап 2 закрыт 01.12 (`475166e`, продолжение — `787b041`): `packages/web/eslint.config.js` (flat config),
   скрипт `lint`. Нейминг (kebab-case, скоуп по дереву), баррели (слой / директория) и запрет сторонних
   пакетов в `application` — проектные правила `packages/web/eslint/rules/`; направление зависимостей —
   community `eslint-plugin-boundaries` (`boundaries/dependencies`) с
   `eslint-import-resolver-typescript`. Каждый слой объявлен пакетом (`src/<layer>/package.json`:
   `web/<layer>`, `private`, `type: module`, зависимости слоя), `entrypoints` импортирует по имени
-  (`web/presentation`), имена резолвятся через `tsconfig.json` (`paths`) и `vite-tsconfig-paths`.
-  Двери, открытые до следующих этапов: `application` компонует свои модули напрямую (этап 3–5),
-  плоские `<name>.ts` в `application/use-cases/` и `index.test.ts` (этапы 3–4). В CI lint не подключён.
+  (`web/presentation`), имена резолвятся через `tsconfig.json` (`paths`). В CI lint не подключён;
+- этап 3 закрыт 01.12 (`ea24c72`): `animation` — 18 юс-кейсов классами, у каждого свой тест, и пять хуков
+  в `presentation/hooks/`; `index.test.ts` распилен, `trackName` / `delayRowName` уехали в `labels.hook.ts`,
+  `delay.ts` сократился до `withFreeRow`. Двери, открытые до следующих этапов: `application` компонует свои
+  модули напрямую (этап 5), плоские `<name>.ts` в `application/use-cases/` у модулей этапа 4. Тем же днём
+  снят `vite-tsconfig-paths`: dev-сервер не резолвил `web/presentation` из `.svelte`-файла (плагин не
+  трогает `.svelte`-импортёров без `allowJs`), пути резолвит нативный Vite 8 (`resolve.tsconfigPaths`).
 
 ## Граница ответственности
 
@@ -72,7 +75,8 @@
   скоупа — `index.ts` и файлы в корне слоя (`composition-root.ts`, `entrypoints/main.ts`).
   `TODO: уточнить слой для чистых помощников представления — .util.ts не окончательное решение`.
   С этапа 2 проверяется линтером: кебаб-кейс и соответствие скоупа дереву; в `application/use-cases/`
-  плоские `.ts` пока разрешены (этапы 3–4).
+  плоские `.ts` пока разрешены модулям этапа 4 (`layers`, `delay`, `history`, `graph`, `groups`) —
+  у `animation` с этапа 3 только `.use-case.ts` и `.use-case.test.ts`.
 - Юс-кейс — класс с единственным публичным `execute`; связанные шаги — приватные методы; тест рядом
   (`<name>.use-case.test.ts`), один тест-файл на юс-кейс, порт подменяется фейком.
 - Запросы идут через порт так же, как команды: `param-of`, `track-param`, `param-value`, `key-value-at`,
@@ -84,7 +88,7 @@
 - Баррель на директорию — у каждой директории слоя, включая `state/`, `hooks/`, `controls/`, `edges/`
   (в дереве строки `index.ts` не выписаны; на 30.11 баррели есть у всех существующих директорий слоёв).
   С этапа 2 это проверяет линтер: между слоями — только баррель слоя, внутри `presentation` и
-  `infrastructure` — баррель директории; `application` компонует свои модули напрямую (TODO этап 3–5,
+  `infrastructure` — баррель директории; `application` компонует свои модули напрямую (TODO этап 4–5,
   баррель замкнул бы цикл).
   Компоненты реэкспортируются явно
   (`export { default as X } from "./x.component.svelte"`): `export *` не отдаёт default.
@@ -95,8 +99,9 @@
   любому → `entrypoints`. Тесты из правила исключены.
 - Слой — пакет: `src/<layer>/package.json` (`web/<layer>`, `private`, `type: module`, зависимости
   слоя). В `entrypoints` импорт по имени пакета (`web/presentation`); имена резолвятся через
-  `tsconfig.json` (`paths`) и `vite-tsconfig-paths`. `import-x/no-extraneous-dependencies` — позже,
-  этап 7.
+  `tsconfig.json` (`paths`) — с 01.12 нативно в Vite 8 (`resolve.tsconfigPaths`), потому что
+  `vite-tsconfig-paths` не резолвил пути из `.svelte`-файлов без `allowJs`. `import-x/no-extraneous-dependencies` —
+  позже, этап 7.
 - `application` не импортирует ничего, кроме `@xtc-toaster/contract`; xyflow, elkjs, toasts и `node:*` —
   в `presentation`/`infrastructure`/тестах. Свои типы модели (`FlowNode`, `FlowEdge`, `FlowPosition`,
   `FlowGroup`, `Link`, `MenuItem`) — в `application/entities/`, без полей и типов xyflow. До этапа 5
@@ -108,19 +113,21 @@
 
 ## Раскладка animation
 
-18 юс-кейсов (правило тоста): `add-track`, `add-linked-track` (`getLinkedTrackIndex` — приватный),
-`remove-track`, `add-key`, `remove-key`, `set-key-value`, `move-key`, `set-track-interpolation`,
-`seed-track`, `move-keys`, `track-link`, `track-param`, `param-of`, `param-value`, `key-value-at`,
-`timeline-end`, `frame-graph`, `animated-params`.
+Сделано 01.12 (этап 3): 18 юс-кейсов, один класс — один публичный `execute`, файл
+`<name>.use-case.ts` с тестом рядом. Имена — правило тоста: `add-track` (`AddTrackUseCase`),
+`add-linked-track` (`getLinkedTrackIndex` — приватный), `remove-track`, `add-key`, `remove-key`,
+`set-key-value`, `move-key`, `set-track-interpolation`, `seed-track`, `move-keys`, `track-link`,
+`track-param`, `param-of`, `param-value`, `key-value-at`, `timeline-end`, `frame-graph`
+(граф без анимации — `withoutAnimation`), `animated-params` (`hasAnimatedParams`).
 
-Хуки представления: `track-groups.hook.ts` (группы каналов + сводные кадры),
-`labels.hook.ts` (подписи трека, параметра, строки задержки), `key-drag.hook.ts` (занятые кадры,
-кадр под курсором), `timeline.hook.ts` (playhead, переходы по кадрам), `timeline-view.hook.ts`
+Хуки представления — в `presentation/hooks/`: `track-groups.hook.ts` (группы каналов + сводные кадры),
+`labels.hook.ts` (подписи трека, параметра, строки группы, строки задержки), `key-drag.hook.ts` (занятые
+кадры, кадр под курсором), `timeline.hook.ts` (playhead, переходы по кадрам), `timeline-view.hook.ts`
 (px, зум, линейка), плюс `arrange.hook.ts` и `row-drag.hook.svelte.ts`.
 
-`trackName` в application не остаётся — подписи живут в `labels.hook.ts`, где их использует и
-`track-groups` (дублирование уходит). `delay-row-name` тоже уезжает в подписи, `delay/` сокращается
-до `with-free-row`. `layerName` (`application/use-cases/layers.ts:27`) остаётся в `layers/`:
+`trackName` → `trackLabel` в `labels.hook.ts`, `delayRowName` → `delayRowLabel` там же; строка группы
+(`x +3`) — `paramRowLabel` оттуда же, имя группы — `nodeLabel` из `groups/`, так что дублирование ушло.
+`delay.ts` сократился до `withFreeRow`. `layerName` (`application/use-cases/layers.ts:27`) остался в `layers/`:
 `renameLayer` сравнивает имя с производным, а `application` хук импортировать не может — подпись и
 правило там одна функция.
 
@@ -171,9 +178,8 @@ packages/web/src/
 
 Дерево — целевое. На 01.12 в нём нет `composition-root.ts`, `entrypoints/debug.entrypoint.ts`,
 `application/entities/`, `application/repositories/`, подкаталогов `use-cases/*` кроме `animation/`,
-`in-memory-*` репозиториев, `editor.context.ts` и `flow-view.util.ts` (этапы 3–6). В `presentation/hooks/`
-пока только `arrange.hook` и `row-drag.hook.svelte` — хуки animation лежат в `use-cases/animation/` до
-этапа 3. `composition-root.ts` в корне `src` появится на этапе 6.
+`in-memory-*` репозиториев, `editor.context.ts` и `flow-view.util.ts` (этапы 4–6). `presentation/hooks/`
+с этапа 3 держит все хуки animation. `composition-root.ts` в корне `src` появится на этапе 6.
 
 ## Этапы
 
@@ -188,9 +194,10 @@ packages/web/src/
    пакеты с `package.json`, импорты в `entrypoints` — по имени. Логику не меняли: 33 нарушения — импорты
    вглубь директорий, все переведены на баррели (`../../state` — 32 файла, `../controls` — один).
    В CI пока не подключено.
-3. `animation`: юс-кейсы, хуки. `index.test.ts` распилить: тесты юс-кейсов — в
-   `<name>.use-case.test.ts`, тесты хуков (`trackGroups`, `trackName`, линейка/зум/переходы по кадрам,
-   перетаскивание ключей) — в `<name>.hook.test.ts` рядом с хуками.
+3. `animation`: юс-кейсы, хуки. Сделано 01.12 (`ea24c72`): 18 юс-кейсов классами, у каждого свой тест,
+   пять хуков в `presentation/hooks/`, `index.test.ts` распилен на них; `trackLabel` / `delayRowLabel` /
+   `paramRowLabel` — в `labels.hook.ts`, от `delay.ts` остался `withFreeRow`. Линтер: снят обход
+   `index.test.ts`, плоские `.ts` разрешены только модулям этапа 4. Побочно — снят `vite-tsconfig-paths`.
 4. `layers`, `delay`, `history`, `graph`, `groups`.
 5. Store и порты: `EditorRepository`, DI в `main.ts` (до этапа 6 он и есть composition root),
    юс-кейсы поверх портов
@@ -263,7 +270,9 @@ xyflow пишет их через `bind:nodes` и `bind:edges`. Это **раз�
 ## Не решено
 
 - Состав `groups/`: подписи, экспонируемые параметры, инстансы, `groupSelection`/`ungroup`.
-- `param-of` после выноса подписей может свестись к `paramSources` из контракта — ресерч на этапе 3.
+- `param-of`: ресерч 01.12 — к контрактному `paramSources` сводится, но не один к одному: тот отдаёт
+  `NodeId`, а подписям и `paramBoundsOf` нужен сам `FlowNode`, и граф пришлось бы собирать на каждый
+  вызов (строка трека, строка задержки). Выгодно, когда граф уже держит репозиторий, — этап 5.
 - Стрелки клавиатуры: после снятия `bind:nodes` их позиции не сохраняются — перевести на `move-nodes`
   отдельным заходом, решает владелец.
 

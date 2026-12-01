@@ -1,9 +1,9 @@
-# 2026-12-01 — раскладка packages/web по слоям: линтер и направление
+# 2026-12-01 — раскладка packages/web по слоям: линтер, направление, animation
 
 Продолжение `docs/diary/2026-11-30_web-layers-refactor.md` (этапы 0–1). План —
 `docs/backlog/2026-11-30_web-architecture.md`. Ветка `refactor/architecture`: origin `f76033b`,
-локально `0f5f430` (один коммит впереди — планирование). Этапы 0–2 закрыты; следующий — 3
-(`animation`).
+локально `a51ece8` (планирование), `ea24c72` (этап 3). Этапы 0–3 закрыты; следующий — 4
+(`layers` / `delay` / `history` / `graph` / `groups`).
 
 ## Сделано
 
@@ -40,14 +40,57 @@
 
 `lint` — 0, `svelte-check` — 0, web `bun test` — 235 pass, `vite build` — 0, `bun install` — без
 изменений. Dev-сервер после перехода на `web/presentation` не перезапускали; в браузере UI не
-открывали — только сборка, типы, тесты и линтер.
+открывали — только сборка, типы, тесты и линтер. Dev оказался сломан — этап 3 ниже.
+
+## Этап 3 — animation
+
+`application/use-cases/animation/` — 18 юс-кейсов: класс с единственным публичным `execute`, файл
+`<name>.use-case.ts` и тест рядом. `add-linked-track` вобрал `getLinkedTrackIndex` (приватный метод),
+`frame-graph` — это `withoutAnimation`, `animated-params` — `hasAnimatedParams`. Хуки уехали в
+`presentation/hooks/`: `track-groups`, `labels`, `key-drag`, `timeline`, `timeline-view`; им же достались
+`trackLabel` (бывший `trackName`) и `delayRowLabel` (бывший `delayRowName`), строка группы — `paramRowLabel`.
+`layerName` остался в `layers/`: `renameLayer` сравнивает имя с производным.
+
+`index.test.ts` (569 строк) распилен: 18 `<name>.use-case.test.ts`, 5 `<name>.hook.test.ts` и
+`delay.test.ts` под `withFreeRow`. Две проверки с групповым определением ушли из `groups.test.ts`:
+`groups.test.ts` — тест `application`, импортировать хуки из `presentation` ему нельзя. Вместо них —
+`exposedParams` там же, а подписи инстанса — в `labels.hook.test.ts` / `track-groups.hook.test.ts`
+на собранном руками определении группы.
+
+### Решения и подводные камни (этап 3)
+
+- **dev-сервер был сломан, сборка — нет.** `web/presentation` из `app.entrypoint.svelte` не резолвился:
+  у `vite-tsconfig-paths` фильтр импортёров по расширению — без `allowJs` в `tsconfig` это только
+  `.[mc]?tsx?`, `.svelte` в него не попадает. `vite build` при этом был зелёным, так что сборка не
+  доказывает, что dev работает, — dev проверять отдельно.
+- Vite 8 резолвит `paths` нативно (`resolve.tsconfigPaths: true`); плагин снят вместе с зависимостью —
+  `bun install` убрал `vite-tsconfig-paths`, `globrex`, `tsconfck`.
+- `withKeys` — приватный метод в каждом юс-кейсе, который правит ключи (`add-key`, `remove-key`,
+  `set-key-value`, `move-key`, `seed-track`): три строки × пять файлов вместо общего модуля, который
+  пришлось бы экспортировать из барреля юс-кейсов. Сворачивается в сущность трека на этапе 4–5.
+- Композиция юс-кейсов (`track-param` → `track-link` + `param-of`, `move-keys` → `move-key`,
+  `add-linked-track` → `track-param`) помечена `TODO: пересмотреть композицию — юс-кейс должен работать
+  только с портом`: пока все они принимают массивы аргументами, порты — этап 5.
+- `param-of` vs `paramSources` (ресерч из «Не решено»): контрактный `paramSources` отдаёт `NodeId`, а
+  подписям и `paramBoundsOf` нужен `FlowNode`, и граф пришлось бы собирать на каждый вызов. Сводить —
+  только когда граф уже держит репозиторий, этап 5.
+- Инстансы юс-кейсов — модульные `const` в компоненте и сторе (`const addKey = new AddKeyUseCase()`);
+  в сторе две названы `removeTrackUseCase` / `seedTrackUseCase`, чтобы не путаться с методами `Session`.
+  Этап 5 заменит их DI.
+- Линтер перестал обходить `application/use-cases/index.test.ts` (файла больше нет), плоские `.ts` там
+  теперь разрешены только модулям этапа 4.
+
+### Проверки (этап 3)
+
+`lint` — 0, `svelte-check` — 0, web `bun test` — 254 pass (34 тест-файла, было 235 в 11), `vite build` — 0,
+корневой `bun run typecheck` — 0. Dev-сервер: страница, `app.entrypoint.svelte`, `animation-node`,
+`delay-node`, `hooks`, `application` отдаются 200, в логе ошибок нет. Поведение в браузере не проверяли —
+только загрузку модулей.
 
 ## Остаток
 
-- **Этап 3** — `animation`: 18 юс-кейсов + хуки, распил `animation/index.test.ts`; подписи и
-  `delayRowName` — в `labels.hook.ts`.
-- Этап 4 — `layers` / `delay` / `history` / `graph` / `groups` и `application/entities` (xyflow уходит
-  из `application`).
+- **Этап 4** — `layers` / `delay` / `history` / `graph` / `groups` в юс-кейсы и `application/entities`
+  (xyflow уходит из `application`).
 - Этап 5 — порты, `EditorRepository`, DI в `main.ts`, переход A → C; снимет два временных исключения
   `presentation` → `infrastructure`.
 - Этапы 6–7 — presentation/entrypoints, `composition-root.ts`, мелочи; в planning — перенос локальных
