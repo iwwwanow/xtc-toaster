@@ -4,35 +4,51 @@
   import { SvelteSet } from "svelte/reactivity";
   import { ANIMATION_FPS, INTERPOLATIONS, timelineWindow, type AnimationTrack, type Interpolation } from "@xtc-toaster/contract";
   import {
-    addKey,
+    AddKeyUseCase,
+    AddTrackUseCase,
+    KeyValueAtUseCase,
+    MoveKeyUseCase,
+    MoveKeysUseCase,
+    moveRow,
+    NODE_LABELS,
+    paramBoundsOf,
+    RemoveKeyUseCase,
+    SetKeyValueUseCase,
+    SetTrackInterpolationUseCase,
+    TimelineEndUseCase,
+    TrackLinkUseCase,
+    TrackParamUseCase,
+    type FlowNodeOf,
+  } from "../../../application";
+  import { session } from "../../state";
+  import {
     blockedFrames,
     clampPlayhead,
     dragKeyTo,
     fitPxPerFrame,
     frameAt,
     groupKeyFrames,
-    keyValueAt,
-    moveKey,
-    moveKeys,
     nextKeyFrame,
     prevKeyFrame,
-    removeKey,
+    RowDrag,
     rulerLabels,
-    setTrackInterpolation,
-    setKeyValue,
-    timelineEnd,
     trackGroups,
-    trackLink,
-    trackParam,
     zoomPxPerFrame,
-  } from "../../../application";
-  import { AddAnimationTrackUseCase } from "../../../application";
-  import { NODE_LABELS, type FlowNodeOf } from "../../../application";
-  import { paramBoundsOf } from "../../../application";
-  import { moveRow } from "../../../application";
-  import { session } from "../../state";
+  } from "../../hooks";
   import { DRAG_THRESHOLD } from "../controls";
-  import { RowDrag } from "../../hooks";
+
+  // the animation rules and the timeline's helpers; the store and the stage-5 DI take over the instances
+  const addKey = new AddKeyUseCase();
+  const addTrack = new AddTrackUseCase();
+  const keyValueAt = new KeyValueAtUseCase();
+  const moveKey = new MoveKeyUseCase();
+  const moveKeys = new MoveKeysUseCase();
+  const removeKey = new RemoveKeyUseCase();
+  const setKeyValue = new SetKeyValueUseCase();
+  const setTrackInterpolation = new SetTrackInterpolationUseCase();
+  const timelineEnd = new TimelineEndUseCase();
+  const trackLink = new TrackLinkUseCase();
+  const trackParam = new TrackParamUseCase();
 
   let { id, data }: NodeProps<FlowNodeOf<"animation">> = $props();
 
@@ -63,7 +79,7 @@
     (from, to) => groupOf(from) === groupOf(to),
   );
 
-  let end = $derived(timelineEnd(data));
+  let end = $derived(timelineEnd.execute(data));
   // the window (19.11, blender's start / end): what plays, renders, exports and, with `cycle`, goes round
   let win = $derived(timelineWindow(data));
   // a new window from its first and last frame; start 0 leaves the toast (setNodeData — setData would keep the field)
@@ -153,21 +169,21 @@
 
   // typed values stop at the bounds of the linked param; an unlinked track has none
   let selectedBounds = $derived.by(() => {
-    const param = selectedTrack && trackParam(session.nodes, session.edges, id, selectedTrack.id);
+    const param = selectedTrack && trackParam.execute(session.nodes, session.edges, id, selectedTrack.id);
     return param ? paramBoundsOf(session.groups, param.node, param.param) : null;
   });
   const clampToParam = (value: number) =>
     selectedBounds ? Math.min(selectedBounds.max, Math.max(selectedBounds.min, value)) : value;
 
   const addKeyAt = (track: AnimationTrack) => {
-    const value = keyValueAt(track, session.frame, session.trackParamValue(id, track.id));
+    const value = keyValueAt.execute(track, session.frame, session.trackParamValue(id, track.id));
     if (value === null) return;
-    setData({ tracks: addKey(data.tracks, track.id, session.frame, value) });
+    setData({ tracks: addKey.execute(data.tracks, track.id, session.frame, value) });
     selected = { track: track.id, frame: session.frame };
   };
   const moveSelectedKey = (frame: number) => {
     if (!selected) return;
-    const tracks = moveKey(data.tracks, selected.track, selected.frame, frame);
+    const tracks = moveKey.execute(data.tracks, selected.track, selected.frame, frame);
     if (!tracks) return;
     setData({ tracks });
     selected = { track: selected.track, frame };
@@ -181,7 +197,7 @@
   let keyDrag = $state<KeyDrag | null>(null);
   let shownTracks = $derived(
     keyDrag?.dragging && keyDrag.to !== keyDrag.from
-      ? (moveKeys(data.tracks, keyDrag.ids, keyDrag.from, keyDrag.to) ?? data.tracks)
+      ? (moveKeys.execute(data.tracks, keyDrag.ids, keyDrag.from, keyDrag.to) ?? data.tracks)
       : data.tracks,
   );
   let shownGroups = $derived(trackGroups(session.nodes, session.edges, id, shownTracks, session.groups));
@@ -206,7 +222,7 @@
       if (drag.select) selected = { track: drag.select, frame: drag.from };
       return;
     }
-    const tracks = drag.to === drag.from ? null : moveKeys(data.tracks, drag.ids, drag.from, drag.to);
+    const tracks = drag.to === drag.from ? null : moveKeys.execute(data.tracks, drag.ids, drag.from, drag.to);
     if (!tracks) return;
     setData({ tracks });
     // the selected key goes with it
@@ -220,7 +236,7 @@
     return frame !== null && (frame === selected?.frame || !selectedTrack?.keys.some((key) => key.frame === frame)) ? frame : null;
   };
   const setSelectedValue = (value: number) => {
-    if (selected) setData({ tracks: setKeyValue(data.tracks, selected.track, selected.frame, value) });
+    if (selected) setData({ tracks: setKeyValue.execute(data.tracks, selected.track, selected.frame, value) });
   };
 </script>
 
@@ -325,7 +341,7 @@
           title="a new track — or drop a param's wire here: a track linked to it"
           data-track-drop
           disabled={locked}
-          onclick={() => setTracks(new AddAnimationTrackUseCase().execute(data.tracks))}>+ track</button
+          onclick={() => setTracks(addTrack.execute(data.tracks))}>+ track</button
         >
       </div>
       {#each groups as group (group.id)}
@@ -349,7 +365,7 @@
             {/each}
           {:else}
             {#each group.rows as { track, index, name } (track.id)}
-              {@const linked = trackLink(session.edges, id, track.id) !== undefined}
+              {@const linked = trackLink.execute(session.edges, id, track.id) !== undefined}
               <div
                 class="nodrag animation__row"
                 role="listitem"
@@ -378,7 +394,7 @@
                   value={track.interpolation ?? "linear"}
                   disabled={locked}
                   onchange={({ currentTarget }) =>
-                    setData({ tracks: setTrackInterpolation(data.tracks, track.id, currentTarget.value as Interpolation) })}
+                    setData({ tracks: setTrackInterpolation.execute(data.tracks, track.id, currentTarget.value as Interpolation) })}
                 >
                   {#each INTERPOLATIONS as interpolation (interpolation)}
                     <option value={interpolation}>{interpolation.replaceAll("-", " ")}</option>
@@ -530,7 +546,7 @@
         type="button"
         disabled={locked}
         onclick={() => {
-          setData({ tracks: removeKey(data.tracks, selected!.track, key.frame) });
+          setData({ tracks: removeKey.execute(data.tracks, selected!.track, key.frame) });
           selected = null;
         }}>× key</button
       >

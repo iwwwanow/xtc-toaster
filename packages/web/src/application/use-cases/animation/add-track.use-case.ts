@@ -1,8 +1,8 @@
 import type { AnimationTrack } from "@xtc-toaster/contract";
 
-export class AddAnimationTrackUseCase {
-  // a new row goes on top, right under the button; `at` — before that row (a linked one: on top of its group)
-  execute(tracks: readonly AnimationTrack[], at = 0): Array<AnimationTrack> {
+// a new row goes on top, right under the button; `at` — before that row (a linked one: on top of its group)
+export class AddTrackUseCase {
+  execute(tracks: readonly AnimationTrack[], at = 0): AnimationTrack[] {
     return [
       ...tracks.slice(0, at),
       { id: this.nextId(tracks), keys: [] },

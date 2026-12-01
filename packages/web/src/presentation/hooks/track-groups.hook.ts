@@ -1,8 +1,12 @@
 import type { Edge } from "@xyflow/svelte";
 import type { AnimationTrack } from "@xtc-toaster/contract";
-import type { FlowGroup, FlowNode } from "../graph";
-import { nodeLabel, paramName, shiftLabel } from "../groups";
-import { trackParam } from "./track-param";
+import {
+  nodeLabel,
+  TrackParamUseCase,
+  type FlowGroup,
+  type FlowNode,
+} from "../../application";
+import { paramRowLabel } from "./labels.hook";
 
 // Tracks grouped by the node they animate, as blender's channel groups: a group per source node, in the order
 // of its first track; tracks inside in their own order. Unlinked tracks — a group of their own, on top (where
@@ -14,6 +18,8 @@ export const UNLINKED_GROUP = "unlinked";
 export type TrackRow = { track: AnimationTrack; index: number; name: string };
 export type TrackGroup = { id: string; name: string; rows: TrackRow[] };
 
+const trackParam = new TrackParamUseCase();
+
 export const trackGroups = (
   nodes: readonly FlowNode[],
   edges: readonly Edge[],
@@ -23,10 +29,10 @@ export const trackGroups = (
 ): TrackGroup[] => {
   const groups = new Map<string, { label: string | null; rows: TrackRow[] }>();
   tracks.forEach((track, index) => {
-    const param = trackParam(nodes, edges, nodeId, track.id);
+    const param = trackParam.execute(nodes, edges, nodeId, track.id);
     const id = param ? param.node.id : UNLINKED_GROUP;
     const name = param
-      ? `${paramName(definitions, param.node, param.param)}${shiftLabel(param.shift)}`
+      ? paramRowLabel(param, definitions)
       : track.id.replaceAll("-", " ");
     const group = groups.get(id) ?? {
       label: param ? nodeLabel(param.node, definitions) : null,

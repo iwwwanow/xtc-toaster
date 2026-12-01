@@ -1,8 +1,9 @@
 <script lang="ts">
   import { Handle, Position, useUpdateNodeInternals, type NodeProps } from "@xyflow/svelte";
   import { DELAY_FRAMES } from "@xtc-toaster/contract";
-  import { delayRowName, withFreeRow } from "../../../application";
+  import { withFreeRow } from "../../../application";
   import { NODE_LABELS, type FlowNodeOf } from "../../../application";
+  import { delayRowLabel } from "../../hooks";
   import { session } from "../../state";
   import { Slider } from "../controls";
 
@@ -34,7 +35,7 @@
     onchange={(frames) => session.setNodeData(id, { ...data, frames })}
   />
   {#each data.rows as row (row.id)}
-    {@const name = delayRowName(session.nodes, session.edges, id, row.id, session.groups)}
+    {@const name = delayRowLabel(session.nodes, session.edges, id, row.id, session.groups)}
     <div class="delay-row">
       <!-- in from a param, out to a track — both out of the node's edges, like a layers row's input -->
       <Handle

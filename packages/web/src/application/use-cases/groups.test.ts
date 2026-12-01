@@ -6,7 +6,6 @@ import {
   validateGraph,
   type ToastGraph,
 } from "@xtc-toaster/contract";
-import { paramLabel, trackGroups } from "./animation";
 import {
   canConnect,
   scopeOf,
@@ -635,23 +634,17 @@ describe("an instance's params", () => {
     ]);
   });
 
-  test("a track on an exposed param is in the group's channel group", () => {
+  test("an exposed param is named by what it exposes", () => {
     const result = grouped(["bl", "op"]);
-    const anim = result.nodes.find(({ type }) => type === "animation")!;
-    const tracks = anim.type === "animation" ? anim.data.tracks : [];
     expect(
-      trackGroups(
-        result.nodes,
-        result.edges,
-        "anim",
-        tracks,
-        result.groups,
-      ).map(({ name, rows }) => [name, rows.map(({ name }) => name)]),
-    ).toEqual([["group 1", ["opacity.opacity"]]]);
-    const instance = result.nodes.find(({ type }) => type === "group")!;
-    expect(
-      paramLabel({ node: instance, param: "row-2", shift: 0 }, result.groups),
-    ).toBe("group 1.blur.radius");
+      exposedParams(result.groups, result.groups[0]).map(({ id, name }) => [
+        id,
+        name,
+      ]),
+    ).toEqual([
+      ["row-1", "opacity.opacity"],
+      ["row-2", "blur.radius"],
+    ]);
   });
 
   test("nextGroupName skips the taken numbers; createInstance — no own values", () => {

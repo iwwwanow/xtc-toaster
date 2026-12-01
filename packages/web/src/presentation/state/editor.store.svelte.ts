@@ -13,20 +13,19 @@ import {
 } from "@xtc-toaster/contract";
 import { toast2signac } from "@xtc-toaster/toasts";
 import {
-  AddAnimationTrackUseCase,
-  clampPlayhead,
-  GetLinkedTrackIndexUseCase,
-  hasAnimatedParams,
-  nextFrame,
-  paramOf,
-  paramValue,
+  AddLinkedTrackUseCase,
+  AddTrackUseCase,
+  AnimatedParamsUseCase,
+  FrameGraphUseCase,
+  ParamOfUseCase,
+  ParamValueUseCase,
   removeLayer,
   removeRowEdges,
-  removeTrack,
-  seedTrack,
-  trackParam,
-  withoutAnimation,
+  RemoveTrackUseCase,
+  SeedTrackUseCase,
+  TrackParamUseCase,
 } from "../../application";
+import { clampPlayhead, nextFrame } from "../hooks";
 import { base64ToBlob, outputFileName, saveBlob } from "../../infrastructure";
 import {
   canConnect,
@@ -71,6 +70,17 @@ import {
 } from "../../infrastructure";
 import { connectSocket, wsUrl } from "../../infrastructure";
 import { uploadImage } from "../../infrastructure";
+
+// the animation rules the store calls; the stage-5 ports take over the instances
+const addLinkedTrack = new AddLinkedTrackUseCase();
+const addTrack = new AddTrackUseCase();
+const animatedParams = new AnimatedParamsUseCase();
+const paramOf = new ParamOfUseCase();
+const paramValue = new ParamValueUseCase();
+const removeTrackUseCase = new RemoveTrackUseCase();
+const seedTrackUseCase = new SeedTrackUseCase();
+const trackParam = new TrackParamUseCase();
+const withoutAnimation = new FrameGraphUseCase();
 
 // the editor as it was before the reload, else the default toast
 const initial = fromSaved(loadSaved()) ?? toFlow(toast2signac);
@@ -252,7 +262,7 @@ class Session {
   );
   // what one render needs: the frame under the playhead, without the animation node, the groups expanded
   private frameGraph = $derived(
-    withoutAnimation(graphAtFrame(this.expanded, this.frame)),
+    withoutAnimation.execute(graphAtFrame(this.expanded, this.frame)),
   );
   // only what goes to the server — ui fields (position, measured, …) don't count as a graph change
   graphKey = $derived(JSON.stringify(this.frameGraph));
@@ -644,7 +654,7 @@ class Session {
     this.edges = removeRowEdges(this.edges, nodeId, trackId);
     this.setNodeData(nodeId, {
       ...node.data,
-      tracks: removeTrack(node.data.tracks, trackId),
+      tracks: removeTrackUseCase.execute(node.data.tracks, trackId),
     });
   }
 
@@ -652,13 +662,13 @@ class Session {
   seedTrack({ source, sourceHandle, target, targetHandle }: Link) {
     const node = this.animationNode;
     if (node?.id !== target || !sourceHandle || !targetHandle) return;
-    const param = paramOf(this.nodes, this.edges, source, sourceHandle);
+    const param = paramOf.execute(this.nodes, this.edges, source, sourceHandle);
     const value =
-      param && paramValue(this.nodes, param.node.id, param.param, this.groups);
+      param && paramValue.execute(this.nodes, param.node.id, param.param, this.groups);
     if (value !== null)
       this.setNodeData(target, {
         ...node.data,
-        tracks: seedTrack(node.data.tracks, targetHandle, this.frame, value),
+        tracks: seedTrackUseCase.execute(node.data.tracks, targetHandle, this.frame, value),
       });
   }
 
@@ -670,9 +680,9 @@ class Session {
       return;
     if (this.edges.some((edge) => edge.target === target && edge.sourceHandle))
       return;
-    const param = paramOf(this.nodes, this.edges, source, sourceHandle);
+    const param = paramOf.execute(this.nodes, this.edges, source, sourceHandle);
     const value =
-      param && paramValue(this.nodes, param.node.id, param.param, this.groups);
+      param && paramValue.execute(this.nodes, param.node.id, param.param, this.groups);
     if (value === null) return;
     if (node.type === "value") return this.setNodeData(target, { value });
     const bounds = paramBoundsOf(this.groups, param!.node, param!.param);
@@ -698,14 +708,14 @@ class Session {
       )
     )
       return null;
-    const at = new GetLinkedTrackIndexUseCase().execute(
+    const at = addLinkedTrack.execute(
       this.nodes,
       this.edges,
       node.id,
       node.data.tracks,
-      paramOf(this.nodes, this.edges, source, sourceHandle)?.node.id ?? source,
+      paramOf.execute(this.nodes, this.edges, source, sourceHandle)?.node.id ?? source,
     );
-    const tracks = new AddAnimationTrackUseCase().execute(node.data.tracks, at);
+    const tracks = addTrack.execute(node.data.tracks, at);
     const link = {
       source,
       sourceHandle,
@@ -737,9 +747,9 @@ class Session {
 
   // the param a track drives, its value in the node's own data
   trackParamValue(nodeId: string, trackId: string): number | null {
-    const param = trackParam(this.nodes, this.edges, nodeId, trackId);
+    const param = trackParam.execute(this.nodes, this.edges, nodeId, trackId);
     return param
-      ? paramValue(this.nodes, param.node.id, param.param, this.groups)
+      ? paramValue.execute(this.nodes, param.node.id, param.param, this.groups)
       : null;
   }
 
@@ -774,7 +784,7 @@ class Session {
     this.canRender &&
       !this.uploading &&
       this.exporting === null &&
-      hasAnimatedParams(this.expanded),
+      animatedParams.execute(this.expanded),
   );
 
   // the export settings change no picture: frameGraph drops them, no render is sent

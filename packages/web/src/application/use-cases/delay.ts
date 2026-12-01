@@ -1,9 +1,7 @@
 import type { Edge } from "@xyflow/svelte";
 import type { DelayRow } from "@xtc-toaster/contract";
-import { paramLabel, paramOf } from "./animation";
-import type { FlowGroup, FlowNode } from "./graph";
 
-// A delay's rows: param → row → track, one shift for all. Pure — the node applies the result to its data.
+// A delay's rows: one free row at the bottom. Pure — the node applies the result to its data.
 
 // a row id is its handles' id (the in and the out), like a layers row
 const nextRowId = (rows: readonly DelayRow[]): string => {
@@ -34,19 +32,4 @@ export const withFreeRow = (
     next.every((row, index) => row === rows[index])
     ? rows
     : next;
-};
-
-// what goes through a row: the param wired into it (`move.x`, behind another delay `move.x +2`); free — a hint
-export const delayRowName = (
-  nodes: readonly FlowNode[],
-  edges: readonly Edge[],
-  nodeId: string,
-  rowId: string,
-  groups: readonly FlowGroup[] = [],
-): string => {
-  const link = edges.find(
-    ({ target, targetHandle }) => target === nodeId && targetHandle === rowId,
-  );
-  const param = link && paramOf(nodes, edges, link.source, link.sourceHandle);
-  return param ? paramLabel(param, groups) : "wire a param here";
 };

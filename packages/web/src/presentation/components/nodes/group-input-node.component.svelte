@@ -1,7 +1,8 @@
 <script lang="ts">
   import { Handle, Position, useUpdateNodeInternals, type NodeProps } from "@xyflow/svelte";
-  import { delayRowName, withFreeRow } from "../../../application";
+  import { withFreeRow } from "../../../application";
   import type { FlowNodeOf } from "../../../application";
+  import { delayRowLabel } from "../../hooks";
   import { session } from "../../state";
 
   // inside a group: where the pixels wired into its instance come in, and its exposed params — a row per param wired
@@ -27,7 +28,7 @@
   <legend><h6>group input</h6></legend>
   <div class="field__hint_ai-generated">the picture wired into the group</div>
   {#each data.rows as row (row.id)}
-    {@const name = delayRowName(session.nodes, session.edges, id, row.id, session.groups)}
+    {@const name = delayRowLabel(session.nodes, session.edges, id, row.id, session.groups)}
     <div class="delay-row">
       <span class="delay-row__name" title={name}>{name}</span>
       <!-- in from a param inside (its dot on the left of its field), out as the instance's field -->

@@ -1,0 +1,54 @@
+import { describe, expect, test } from "bun:test";
+import { clampPlayhead, nextFrame, nextKeyFrame, prevKeyFrame } from "./timeline.hook";
+
+describe("the playhead", () => {
+  test("stays in the window", () => {
+    expect(clampPlayhead(100, { frames: 48 })).toBe(47);
+    expect(clampPlayhead(-1, { frames: 48 })).toBe(0);
+    expect(clampPlayhead(3, { frames: 48 })).toBe(3);
+    expect(clampPlayhead(3, { start: 23, frames: 25 })).toBe(23);
+    expect(clampPlayhead(60, { start: 23, frames: 25 })).toBe(47);
+  });
+
+  test("next frame: one on, the window's last back to its first, a playhead outside from the nearest end", () => {
+    expect(nextFrame(0, { frames: 48 })).toBe(1);
+    expect(nextFrame(47, { frames: 48 })).toBe(0);
+    expect(nextFrame(100, { frames: 48 })).toBe(0);
+    expect(nextFrame(0, { frames: 1 })).toBe(0);
+    expect(nextFrame(47, { start: 23, frames: 25 })).toBe(23);
+    expect(nextFrame(30, { start: 23, frames: 25 })).toBe(31);
+  });
+});
+
+describe("jump to keyframe", () => {
+  test("the nearest key of any track, only among the rendered frames", () => {
+    const data = {
+      frames: 20,
+      tracks: [
+        {
+          id: "a",
+          keys: [
+            { frame: 0, value: 0 },
+            { frame: 10, value: 1 },
+          ],
+        },
+        {
+          id: "b",
+          keys: [
+            { frame: 4, value: 0 },
+            { frame: 30, value: 1 },
+          ],
+        },
+      ],
+    };
+    expect(nextKeyFrame(data, 0)).toBe(4);
+    expect(nextKeyFrame(data, 4)).toBe(10);
+    expect(nextKeyFrame(data, 10)).toBeNull(); // 30 is past the rendered frames
+    expect(prevKeyFrame(data, 10)).toBe(4);
+    expect(prevKeyFrame(data, 7)).toBe(4);
+    expect(prevKeyFrame(data, 0)).toBeNull();
+    // a window 4–20: the key on 0 is before it
+    expect(prevKeyFrame({ ...data, start: 4, frames: 17 }, 10)).toBe(4);
+    expect(prevKeyFrame({ ...data, start: 4, frames: 17 }, 4)).toBeNull();
+  });
+});

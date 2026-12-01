@@ -29,8 +29,8 @@ const DIRECTORY_NAMES = {
   "presentation/components/panels": "-panel.component.svelte",
 };
 
-// TODO(stage 3–4): application/use-cases is still flat modules, not one file per use case; a plain `.ts` is allowed
-// there until animation and the rest are split. The scope becomes mandatory with the split.
+// TODO(stage 4): application/use-cases still has flat modules (layers, delay, history, graph, groups); animation is
+// split, the rest follow in stage 4. A plain `.ts` is allowed there until then.
 const PLAIN_USE_CASE_MODULE = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.test)?\.ts$/;
 
 const under = (dir, prefix) => dir === prefix || dir.startsWith(`${prefix}/`);
@@ -62,8 +62,6 @@ export default {
       if (dir !== "entrypoints") report(context, `main.ts is the page entry, it lives in entrypoints/`);
       return {};
     }
-    // TODO(stage 3): the aggregate animation test — split into <name>.use-case.test.ts / <name>.hook.test.ts
-    if (name === "index.test.ts" && under(dir, "application/use-cases")) return {};
 
     const part = name.split(".").find((segment) => !KEBAB.test(segment));
     if (part !== undefined) {

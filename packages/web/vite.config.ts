@@ -2,7 +2,6 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig, type Plugin } from "vite";
-import tsconfigPaths from "vite-tsconfig-paths";
 import { favicon } from "./favicon/favicon";
 
 // one origin: relative /api and /ws, in dev proxied to the bun server (host:port, docker compose: server:3000)
@@ -54,7 +53,8 @@ const debugToasts = (): Plugin => ({
 
 export default defineConfig({
   define: { "import.meta.env.APP_VERSION": JSON.stringify(APP_VERSION) },
-  plugins: [tsconfigPaths(), svelte(), debugImage(DEBUG_IMAGE), debugToasts(), favicon(resolve(import.meta.dirname, "favicon/favicon.svg"))],
+  resolve: { tsconfigPaths: true },
+  plugins: [svelte(), debugImage(DEBUG_IMAGE), debugToasts(), favicon(resolve(import.meta.dirname, "favicon/favicon.svg"))],
   server: {
     proxy: {
       "/api": `http://${SERVER}`,
