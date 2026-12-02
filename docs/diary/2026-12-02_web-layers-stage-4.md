@@ -2,7 +2,7 @@
 
 Продолжение рефакторинга `web` по слоям (`docs/backlog/2026-11-30_web-architecture.md`). Сначала разобрано
 ревью этапа 3 (правки — в `2026-12-01_web-layers-refactor.md`), затем начат этап 4: `application/entities`
-и юс-кейсы для `layers` / `delay`.
+и юс-кейсы для `layers` / `delay`. Коммит `7fd464d` в ветке `refactor/architecture`, запушен.
 
 ## Сделано
 

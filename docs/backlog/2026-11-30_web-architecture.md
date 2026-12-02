@@ -203,7 +203,8 @@ packages/web/src/
    в `labels.hook.ts` (`trackLabel` удалён 02.12 как мёртвый), от `delay.ts` остался `withFreeRow`. Линтер:
    снят обход `index.test.ts`, плоские `.ts` разрешены только модулям этапа 4. Побочно — снят
    `vite-tsconfig-paths`.
-4. `layers`, `delay`, `history`, `graph`, `groups` + `application/entities`. Сделано 02.12: `entities/`
+4. `layers`, `delay`, `history`, `graph`, `groups` + `application/entities`. Сделано 02.12 (`7fd464d`):
+   `entities/`
    `*.entity.ts` без xyflow (`FlowNode`, `FlowEdge`, `FlowPosition`, `FlowGroup`, `Flow`, `Link`,
    `MenuNodeType`/`MenuItem`); `use-cases/layers/` — 7 юс-кейсов классами, `use-cases/delay/` —
    `WithFreeRowUseCase`; `application` больше не импортирует xyflow. Компоненты получают узел
