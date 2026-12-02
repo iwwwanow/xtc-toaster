@@ -30,7 +30,7 @@ const DIRECTORY_NAMES = {
   "presentation/components/panels": "-panel.component.svelte",
 };
 
-// TODO(stage 4): application/use-cases still has flat modules (history, graph, groups); animation, layers and delay
+// TODO(stage 4–5): application/use-cases still has flat modules (history, graph); animation, layers, delay and groups
 // are split. A plain `.ts` is allowed in its root until then — a subdirectory has only `<name>.use-case.ts` and its
 // test.
 const PLAIN_USE_CASE_MODULE = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.test)?\.ts$/;

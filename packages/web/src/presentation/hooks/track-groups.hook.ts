@@ -1,12 +1,11 @@
 import type { Edge } from "@xyflow/svelte";
 import type { AnimationTrack } from "@xtc-toaster/contract";
 import {
-  nodeLabel,
   TrackParamUseCase,
   type FlowGroup,
   type FlowNode,
 } from "../../application";
-import { paramRowLabel } from "./labels.hook";
+import { nodeLabel, paramRowLabel } from "./labels.hook";
 
 // Tracks grouped by the node they animate, as blender's channel groups: a group per source node, in the order
 // of its first track; tracks inside in their own order. Unlinked tracks — a group of their own, on top (where

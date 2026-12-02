@@ -1,17 +1,71 @@
 import type { Edge } from "@xyflow/svelte";
 import {
-  nodeLabel,
-  paramName,
+  ExposedParamsUseCase,
+  groupOf,
+  isInstance,
+  NODE_LABELS,
   ParamOfUseCase,
-  shiftLabel,
+  type Exposed,
   type FlowGroup,
   type FlowNode,
+  type MenuNodeType,
   type ParamOf,
 } from "../../application";
 
-// How a param and the track driving it read in the editor: `move.x`, a group's instance by its group's name.
+// How a node and the params on it read in the editor: `move.x`, a group's instance by its group's name.
 
+const exposedParams = new ExposedParamsUseCase();
 const paramOf = new ParamOfUseCase();
+
+// the ui name of a node: a group's instance by its group's name, the rest by type (NODE_LABELS)
+export const nodeLabel = (
+  node: FlowNode,
+  groups: readonly FlowGroup[] = [],
+): string => {
+  if (isInstance(node))
+    return groups.find(({ id }) => id === node.data.group)?.name ?? "group";
+  return (
+    NODE_LABELS[node.type as MenuNodeType] ??
+    node.type.replace(
+      /^group(I|O)/,
+      (_, c: string) => `group ${c.toLowerCase()}`,
+    )
+  );
+};
+
+export const shiftLabel = (shift: number) =>
+  shift === 0 ? "" : ` ${shift > 0 ? "+" : "−"}${Math.abs(shift)}`;
+
+// an exposed param's field name: the node behind it and what it exposes — `blur.radius`; through a delay `move.x +2`,
+// through an inner instance `group 1.rotate.angle`
+export const exposedParamLabel = (
+  param: Exposed,
+  groups: readonly FlowGroup[] = [],
+  nodes: readonly FlowNode[] = [],
+): string => {
+  const node = nodes.find(({ id }) => id === param.behind.node);
+  return node
+    ? `${nodeLabel(node, groups)}.${paramName(groups, node, param.behind.param)}${shiftLabel(param.behind.shift)}`
+    : param.id;
+};
+
+// a param's name on its node — an instance's exposed one by what it exposes (`rotate.angle`), not its row id
+export const paramName = (
+  groups: readonly FlowGroup[],
+  node: FlowNode,
+  param: string,
+): string => {
+  if (!isInstance(node)) return param;
+  const group = groupOf(groups, node);
+  const exposed = group
+    ? exposedParams
+        .execute(groups, group)
+        .find(({ id }) => id === param)
+    : undefined;
+  return exposed && group
+    ? exposedParamLabel(exposed, groups, group.nodes)
+    : param;
+};
 
 // `move.x`; a shift shows after it — `move.x +3`; a group's instance by its group's name and what the param
 // exposes — `group 1.rotate.angle`

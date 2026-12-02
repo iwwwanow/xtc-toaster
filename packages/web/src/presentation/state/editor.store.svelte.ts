@@ -15,7 +15,12 @@ import { toast2signac } from "@xtc-toaster/toasts";
 import {
   AddLinkedTrackUseCase,
   AnimatedParamsUseCase,
+  CreateInstanceUseCase,
+  ExposedParamsUseCase,
   FrameGraphUseCase,
+  GroupSelectionUseCase,
+  HoldsUseCase,
+  ParamBoundsOfUseCase,
   ParamOfUseCase,
   ParamValueUseCase,
   RemoveLayerUseCase,
@@ -23,15 +28,19 @@ import {
   RemoveTrackUseCase,
   SeedTrackUseCase,
   TrackParamUseCase,
+  UngroupUseCase,
+  WithoutUnexposedUseCase,
 } from "../../application";
-import { clampPlayhead, nextFrame } from "../hooks";
+import { clampPlayhead, nextFrame, nodeLabel } from "../hooks";
 import { base64ToBlob, outputFileName, saveBlob } from "../../infrastructure";
 import {
   canConnect,
   createNode,
   emptyFlow,
   fromToastFile,
+  groupOf,
   insertOnLink,
+  itemGroup,
   keepChain,
   leaveCopiesBehind,
   scopeOf,
@@ -46,20 +55,8 @@ import {
   type FlowNode,
   type FlowNodeOf,
   type Link,
-  type MenuNodeType,
-} from "../../application";
-import {
-  createInstance,
-  exposedParams,
-  groupOf,
-  groupSelection,
-  holds,
-  itemGroup,
-  nodeLabel,
-  paramBoundsOf,
-  ungroup,
-  withoutUnexposed,
   type MenuItem,
+  type MenuNodeType,
 } from "../../application";
 import { History } from "../../application";
 import {
@@ -73,6 +70,11 @@ import { uploadImage } from "../../infrastructure";
 // the animation rules the store calls; the stage-5 ports take over the instances
 const addLinkedTrack = new AddLinkedTrackUseCase();
 const animatedParams = new AnimatedParamsUseCase();
+const createInstance = new CreateInstanceUseCase();
+const exposedParams = new ExposedParamsUseCase();
+const groupSelection = new GroupSelectionUseCase();
+const holds = new HoldsUseCase();
+const paramBoundsOf = new ParamBoundsOfUseCase();
 const paramOf = new ParamOfUseCase();
 const paramValue = new ParamValueUseCase();
 const removeLayerUseCase = new RemoveLayerUseCase();
@@ -80,7 +82,9 @@ const removeRowEdges = new RemoveRowEdgesUseCase();
 const removeTrackUseCase = new RemoveTrackUseCase();
 const seedTrackUseCase = new SeedTrackUseCase();
 const trackParam = new TrackParamUseCase();
+const ungroupUseCase = new UngroupUseCase();
 const withoutAnimation = new FrameGraphUseCase();
+const withoutUnexposed = new WithoutUnexposedUseCase();
 
 // the editor as it was before the reload, else the default toast
 const initial = fromSaved(loadSaved()) ?? toFlow(toast2signac);
@@ -150,7 +154,7 @@ class Session {
     const groups = this.groups.map((group) =>
       group.id === edited.id ? edited : group,
     );
-    const pruned = withoutUnexposed({
+    const pruned = withoutUnexposed.execute({
       nodes: this.rootNodes,
       edges: this.rootEdges,
       groups,
@@ -370,7 +374,7 @@ class Session {
       edges: this.rootEdges,
       groups: this.groups,
     };
-    const result = groupSelection(root, selected, this.openGroup?.id ?? null);
+    const result = groupSelection.execute(root, selected, this.openGroup?.id ?? null);
     if ("error" in result) {
       this.groupError = result.error;
       return;
@@ -388,7 +392,7 @@ class Session {
       edges: this.rootEdges,
       groups: this.groups,
     };
-    const result = ungroup(root, instance, this.openGroup?.id ?? null);
+    const result = ungroupUseCase.execute(root, instance, this.openGroup?.id ?? null);
     if (!result) return;
     this.groups = result.groups;
     this.rootNodes = result.nodes;
@@ -408,7 +412,7 @@ class Session {
   // whether an instance of the group may go onto the level on screen — not into itself or a group it holds (19.11)
   canNest(group: string): boolean {
     const open = this.openGroup;
-    return !open || !holds(this.groups, group, open.id);
+    return !open || !holds.execute(this.groups, group, open.id);
   }
 
   // a group's name — its instances' legend, the breadcrumb, the left menu; empty keeps the old one
@@ -476,7 +480,7 @@ class Session {
     const group = itemGroup(item);
     if (group !== null)
       return this.canNest(group) && this.groups.some(({ id }) => id === group)
-        ? createInstance(group, position)
+        ? createInstance.execute(group, position)
         : null;
     if (item === "animation" && (this.animationNode || this.openGroup))
       return null;
@@ -578,7 +582,7 @@ class Session {
     const node = this.nodes.find(({ id }) => id === nodeId);
     const exposed =
       node?.type === "group"
-        ? exposedParams(this.groups, groupOf(this.groups, node)).find(
+        ? exposedParams.execute(this.groups, groupOf(this.groups, node)).find(
             ({ id }) => id === param,
           )
         : undefined;
@@ -685,7 +689,7 @@ class Session {
       param && paramValue.execute(this.nodes, param.node.id, param.param, this.groups);
     if (value === null) return;
     if (node.type === "value") return this.setNodeData(target, { value });
-    const bounds = paramBoundsOf(this.groups, param!.node, param!.param);
+    const bounds = paramBoundsOf.execute(this.groups, param!.node, param!.param);
     if (bounds)
       this.setNodeData(target, {
         factor: (value - bounds.min) / (bounds.max - bounds.min),

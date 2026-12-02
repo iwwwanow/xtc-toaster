@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
-  import { nodeLabel } from "../../../application";
+  import { nodeLabel } from "../../hooks";
   import { session, type ViewNodeOf } from "../../state";
 
   // node data is not used here — state lives in session

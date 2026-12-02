@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { toast2signac } from "@xtc-toaster/toasts";
-import { toFlow } from "../../application";
+import { TOAST_GRAPH_VERSION, type ToastGraph } from "@xtc-toaster/contract";
+import { toFlow, toGraph } from "../../application";
 import { fromSaved, toSaved } from "./local-storage-persist.repository";
 
 const IMAGE_ID = crypto.randomUUID();
@@ -69,5 +70,69 @@ describe("toSaved / fromSaved", () => {
         }),
       ),
     ).toBeNull();
+  });
+});
+
+// in → instance → out, the instance's exposed row driving a value; inside: group input → blur → group output
+const groupedToast = (): ToastGraph => ({
+  version: TOAST_GRAPH_VERSION,
+  nodes: [
+    { id: "in", type: "input", data: { imageId: null } },
+    { id: "inst", type: "group", data: { group: "g" } },
+    { id: "out", type: "output", data: {} },
+    { id: "v", type: "value", data: { value: 7 } },
+  ],
+  edges: [
+    { id: "1", source: "in", target: "inst" },
+    { id: "2", source: "inst", target: "out" },
+    { id: "3", source: "inst", sourceHandle: "row-1", target: "v" },
+  ],
+  groups: [
+    {
+      id: "g",
+      name: "group 1",
+      nodes: [
+        {
+          id: "gi",
+          type: "groupInput",
+          data: { rows: [{ id: "row-1" }] },
+        },
+        { id: "bl", type: "blur", data: { radius: 4 } },
+        { id: "go", type: "groupOutput", data: {} },
+      ],
+      edges: [
+        { id: "a", source: "gi", target: "bl" },
+        { id: "b", source: "bl", target: "go" },
+        {
+          id: "c",
+          source: "bl",
+          sourceHandle: "radius",
+          target: "gi",
+          targetHandle: "row-1",
+        },
+      ],
+    },
+  ],
+});
+
+describe("saved with groups", () => {
+  test("the groups and where their nodes stand survive a reload", () => {
+    const flow = toFlow(groupedToast());
+    const groups = flow.groups!.map((group) => ({
+      ...group,
+      nodes: group.nodes.map((node) =>
+        node.id === "bl" ? { ...node, position: { x: 123, y: 456 } } : node,
+      ),
+    }));
+    const restored = fromSaved(toSaved(flow.nodes, flow.edges, undefined, groups))!;
+    expect(restored.groups?.map(({ id, name }) => [id, name])).toEqual([
+      ["g", "group 1"],
+    ]);
+    expect(
+      restored.groups?.[0]?.nodes.find(({ id }) => id === "bl")?.position,
+    ).toEqual({ x: 123, y: 456 });
+    expect(
+      toGraph(restored.nodes, restored.edges, undefined, restored.groups),
+    ).toEqual(toGraph(flow.nodes, flow.edges, undefined, groups));
   });
 });

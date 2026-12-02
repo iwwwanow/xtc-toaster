@@ -1,8 +1,11 @@
 <script lang="ts">
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
-  import { exposedParams, stepOf } from "../../../application";
+  import { ExposedParamsUseCase } from "../../../application";
+  import { exposedParamLabel } from "../../hooks";
   import { session, type ViewNodeOf } from "../../state";
-  import { Slider } from "../controls";
+  import { Slider, stepOf } from "../controls";
+
+  const exposedParams = new ExposedParamsUseCase();
 
   // A group's instance: its group's inside stands behind it (expanded for the render), one pixel input and output, a
   // field per exposed param — this instance's own value, else the inner node's — wired out like any param. Every
@@ -10,7 +13,7 @@
   let { id, data }: NodeProps<ViewNodeOf<"group">> = $props();
 
   let group = $derived(session.groups.find(({ id }) => id === data.group));
-  let params = $derived(exposedParams(session.groups, group));
+  let params = $derived(exposedParams.execute(session.groups, group));
 
   const open = () => session.openView(data.group);
   // a double click on a field types into it — only the frame itself opens the group
@@ -25,9 +28,10 @@
 <fieldset class="frame" {ondblclick}>
   <legend><h6>{group?.name ?? "group"}</h6></legend>
   {#each params as param (param.id)}
+    {@const label = exposedParamLabel(param, session.groups, group?.nodes ?? [])}
     <Slider
-      label={param.name}
-      hint="{param.name} inside the group, this instance's own value"
+      {label}
+      hint="{label} inside the group, this instance's own value"
       node={id}
       param={param.id}
       bounds={param.bounds}

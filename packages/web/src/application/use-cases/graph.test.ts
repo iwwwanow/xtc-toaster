@@ -20,6 +20,7 @@ import {
   linksUnder,
   MENU_NODE_TYPES,
   NODE_CATEGORIES,
+  scopeOf,
   toFlow,
   toGraph,
   toToastFile,
@@ -1284,6 +1285,165 @@ describe("param links into a value", () => {
         target: factor.id,
         targetHandle: null,
       }),
+    ).toBe(false);
+  });
+});
+
+// in → instance → out; the group's inside: group input → blur → opacity → group output, its params exposed
+const grouped = () =>
+  toFlow({
+    version: TOAST_GRAPH_VERSION,
+    nodes: [
+      { id: "in", type: "input", data: { imageId: null } },
+      {
+        id: "inst",
+        type: "group",
+        data: { group: "g", params: { "row-1": 0.25 } },
+      },
+      { id: "out", type: "output", data: {} },
+      { id: "v", type: "value", data: { value: 7 } },
+    ],
+    edges: [
+      { id: "1", source: "in", target: "inst" },
+      { id: "2", source: "inst", target: "out" },
+      { id: "3", source: "inst", sourceHandle: "row-2", target: "v" },
+    ],
+    groups: [
+      {
+        id: "g",
+        name: "group 1",
+        nodes: [
+          {
+            id: "gi",
+            type: "groupInput",
+            data: { rows: [{ id: "row-1" }, { id: "row-2" }] },
+          },
+          { id: "bl", type: "blur", data: { radius: 4 } },
+          { id: "op", type: "opacity", data: { opacity: 0.5 } },
+          { id: "go", type: "groupOutput", data: {} },
+        ],
+        edges: [
+          { id: "gi-bl", source: "gi", target: "bl" },
+          { id: "bl-op", source: "bl", target: "op" },
+          { id: "op-go", source: "op", target: "go" },
+          {
+            id: "op-gi",
+            source: "op",
+            sourceHandle: "opacity",
+            target: "gi",
+            targetHandle: "row-1",
+          },
+          {
+            id: "bl-gi",
+            source: "bl",
+            sourceHandle: "radius",
+            target: "gi",
+            targetHandle: "row-2",
+          },
+        ],
+      },
+    ],
+  });
+
+describe("toFlow with groups", () => {
+  test("lays a group's inside out from its group input, the ends not deletable", () => {
+    const flow = grouped();
+    const inside = flow.groups![0]!.nodes;
+    const x = (id: string) => inside.find((node) => node.id === id)!.position.x;
+    expect(x("gi")).toBeLessThan(x("bl"));
+    expect(x("bl")).toBeLessThan(x("op"));
+    expect(x("op")).toBeLessThan(x("go"));
+    expect(
+      inside
+        .filter(({ deletable }) => deletable === false)
+        .map(({ id }) => id)
+        .sort(),
+    ).toEqual(["gi", "go"]);
+  });
+});
+
+describe("links inside a group", () => {
+  test("judged with every instance: a cycle inside refused, a link to the group output fine", () => {
+    const flow = grouped();
+    const definition = flow.groups![0]!;
+    const scope = scopeOf(flow, definition.id);
+    expect(
+      canConnect(
+        definition.nodes,
+        definition.edges,
+        { source: "op", target: "bl" },
+        scope,
+      ),
+    ).toBe(false);
+    expect(
+      canConnect(
+        definition.nodes,
+        definition.edges,
+        { source: "bl", target: "go" },
+        scope,
+      ),
+    ).toBe(true);
+    // the group output takes nothing out of it
+    expect(
+      canConnect(
+        definition.nodes,
+        definition.edges,
+        { source: "go", target: "bl" },
+        scope,
+      ),
+    ).toBe(false);
+  });
+
+  test("at the root, a link out of an instance's exposed param is a param link", () => {
+    const flow = grouped();
+    const scope = scopeOf(flow, null);
+    const edges = flow.edges.filter(({ target }) => target !== "v");
+    expect(
+      canConnect(
+        flow.nodes,
+        edges,
+        { source: "inst", sourceHandle: "row-2", target: "v" },
+        scope,
+      ),
+    ).toBe(true);
+    expect(
+      canConnect(
+        flow.nodes,
+        edges,
+        { source: "inst", sourceHandle: "row-3", target: "v" },
+        scope,
+      ),
+    ).toBe(false);
+  });
+
+  test("inside, a param wired into the group input's free row is exposed; into the group output — refused", () => {
+    const flow = grouped();
+    const definition = flow.groups![0]!;
+    const scope = scopeOf(flow, definition.id);
+    const expose = {
+      source: "op",
+      sourceHandle: "opacity",
+      target: "gi",
+      targetHandle: "row-1",
+    };
+    expect(canConnect(definition.nodes, definition.edges, expose, scope)).toBe(
+      true,
+    );
+    expect(
+      canConnect(
+        definition.nodes,
+        definition.edges,
+        { ...expose, targetHandle: "ghost" },
+        scope,
+      ),
+    ).toBe(false);
+    expect(
+      canConnect(
+        definition.nodes,
+        definition.edges,
+        { source: "op", sourceHandle: "opacity", target: "go" },
+        scope,
+      ),
     ).toBe(false);
   });
 });

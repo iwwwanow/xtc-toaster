@@ -11,7 +11,7 @@
     MoveKeysUseCase,
     MoveRowUseCase,
     NODE_LABELS,
-    paramBoundsOf,
+    ParamBoundsOfUseCase,
     RemoveKeyUseCase,
     SetKeyValueUseCase,
     SetTrackInterpolationUseCase,
@@ -43,6 +43,7 @@
   const moveKey = new MoveKeyUseCase();
   const moveRow = new MoveRowUseCase();
   const moveKeys = new MoveKeysUseCase();
+  const paramBoundsOf = new ParamBoundsOfUseCase();
   const removeKey = new RemoveKeyUseCase();
   const setKeyValue = new SetKeyValueUseCase();
   const setTrackInterpolation = new SetTrackInterpolationUseCase();
@@ -170,7 +171,7 @@
   // typed values stop at the bounds of the linked param; an unlinked track has none
   let selectedBounds = $derived.by(() => {
     const param = selectedTrack && trackParam.execute(session.nodes, session.edges, id, selectedTrack.id);
-    return param ? paramBoundsOf(session.groups, param.node, param.param) : null;
+    return param ? paramBoundsOf.execute(session.groups, param.node, param.param) : null;
   });
   const clampToParam = (value: number) =>
     selectedBounds ? Math.min(selectedBounds.max, Math.max(selectedBounds.min, value)) : value;

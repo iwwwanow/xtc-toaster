@@ -34,3 +34,8 @@ export const formatValue = (value: number, step: number) => {
 
 // where the value sits in the range, 0–100 — the field's fill
 export const fillPercent = (value: number, { min, max }: ParamBounds) => ((value - min) / (max - min)) * 100;
+
+// a slider's step for a param it knows only by its bounds (an exposed one): whole numbers over a wide integer range,
+// hundredths for the rest (opacity, scale, factor, value)
+export const stepOf = ({ min, max }: ParamBounds, type?: string): number =>
+  type !== "value" && Number.isInteger(min) && Number.isInteger(max) && max - min > 10 ? 1 : 0.01;
