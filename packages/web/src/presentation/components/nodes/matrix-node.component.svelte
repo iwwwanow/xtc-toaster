@@ -1,9 +1,9 @@
 <script lang="ts">
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
-  import { NODE_LABELS, type FlowNodeOf } from "../../../application";
-  import { session } from "../../state";
+  import { NODE_LABELS } from "../../../application";
+  import { session, type ViewNodeOf } from "../../state";
 
-  let { id, data }: NodeProps<FlowNodeOf<"matrix">> = $props();
+  let { id, data }: NodeProps<ViewNodeOf<"matrix">> = $props();
 
   // a field left empty or unparsable keeps the old number — the graph only takes finite numbers
   const onchange = (index: number, { currentTarget }: Event & { currentTarget: HTMLInputElement }) => {

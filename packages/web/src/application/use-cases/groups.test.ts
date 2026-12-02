@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { Edge } from "@xyflow/svelte";
+import type { FlowEdge, FlowGroup, FlowNode } from "../entities";
 import {
   expandGroups,
   TOAST_GRAPH_VERSION,
@@ -11,8 +11,6 @@ import {
   scopeOf,
   toFlow,
   toGraph,
-  type FlowGroup,
-  type FlowNode,
 } from "./graph";
 import {
   createInstance,
@@ -71,7 +69,7 @@ const ids = (prefix = "id") => {
   let n = 0;
   return () => `${prefix}${++n}`;
 };
-const links = (edges: readonly Edge[]) =>
+const links = (edges: readonly FlowEdge[]) =>
   edges
     .map(
       ({ source, sourceHandle, target, targetHandle }) =>
@@ -89,7 +87,7 @@ const whole = ({
   groups,
 }: {
   nodes: FlowNode[];
-  edges: Edge[];
+  edges: FlowEdge[];
   groups: FlowGroup[];
 }) => toGraph(nodes, edges, undefined, groups);
 
@@ -151,7 +149,7 @@ describe("groupSelection", () => {
       "out",
       "v",
     ]);
-    expect(links(expanded.edges as Edge[])).toEqual([
+    expect(links(expanded.edges as FlowEdge[])).toEqual([
       "id2/bl.radius>v",
       "id2/bl>id2/op",
       "id2/op.opacity>anim:t1",

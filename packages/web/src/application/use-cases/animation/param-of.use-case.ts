@@ -1,5 +1,4 @@
-import type { Edge } from "@xyflow/svelte";
-import type { FlowNode } from "../graph";
+import type { FlowEdge, FlowNode } from "../../entities";
 
 // The param behind a param output — itself, or through the delays on the way back: its node, name and the frames
 // the delays shift it by (contract's paramSources over the flow). Null — a delay row nothing is wired into
@@ -8,7 +7,7 @@ export type ParamOf = { node: FlowNode; param: string; shift: number };
 export class ParamOfUseCase {
   execute(
     nodes: readonly FlowNode[],
-    edges: readonly Edge[],
+    edges: readonly FlowEdge[],
     source: string,
     sourceHandle: string | null | undefined,
   ): ParamOf | null {

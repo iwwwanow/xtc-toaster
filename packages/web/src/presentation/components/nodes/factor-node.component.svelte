@@ -1,14 +1,14 @@
 <script lang="ts">
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import { PARAMS } from "@xtc-toaster/contract";
-  import { NODE_LABELS, type FlowNodeOf } from "../../../application";
-  import { session } from "../../state";
+  import { NODE_LABELS } from "../../../application";
+  import { session, type ViewNodeOf } from "../../state";
   import { Slider } from "../controls";
 
   // param → factor: every param wired into its one input takes this share of its own range, min + factor · (max − min)
   // (graphAtFrame). The share is a param itself — its handle on the right goes to a track (all of them move) or into a
   // value / factor
-  let { id, data }: NodeProps<FlowNodeOf<"factor">> = $props();
+  let { id, data }: NodeProps<ViewNodeOf<"factor">> = $props();
 </script>
 
 <Handle type="target" position={Position.Left} />

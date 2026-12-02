@@ -4,7 +4,6 @@ import {
   paramName,
   ParamOfUseCase,
   shiftLabel,
-  TrackParamUseCase,
   type FlowGroup,
   type FlowNode,
   type ParamOf,
@@ -13,10 +12,10 @@ import {
 // How a param and the track driving it read in the editor: `move.x`, a group's instance by its group's name.
 
 const paramOf = new ParamOfUseCase();
-const trackParam = new TrackParamUseCase();
 
 // `move.x`; a shift shows after it — `move.x +3`; a group's instance by its group's name and what the param
 // exposes — `group 1.rotate.angle`
+// TODO: is it track domain entity? value-object?
 export const paramLabel = (
   { node, param, shift }: ParamOf,
   groups: readonly FlowGroup[] = [],
@@ -28,18 +27,6 @@ export const paramRowLabel = (
   { node, param, shift }: ParamOf,
   groups: readonly FlowGroup[] = [],
 ): string => `${paramName(groups, node, param)}${shiftLabel(shift)}`;
-
-// the param's name from the link (`move.x`, through a delay `move.x +3`), no link — from the id (`track 3`)
-export const trackLabel = (
-  nodes: readonly FlowNode[],
-  edges: readonly Edge[],
-  nodeId: string,
-  trackId: string,
-  groups: readonly FlowGroup[] = [],
-): string => {
-  const param = trackParam.execute(nodes, edges, nodeId, trackId);
-  return param ? paramLabel(param, groups) : trackId.replaceAll("-", " ");
-};
 
 // what goes through a delay's row: the param wired into it (`move.x`, behind another delay `move.x +2`); free — a hint
 export const delayRowLabel = (

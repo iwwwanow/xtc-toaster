@@ -1,14 +1,13 @@
 <script lang="ts">
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
-  import type { FlowNodeOf } from "../../../application";
   import { exposedParams, stepOf } from "../../../application";
-  import { session } from "../../state";
+  import { session, type ViewNodeOf } from "../../state";
   import { Slider } from "../controls";
 
   // A group's instance: its group's inside stands behind it (expanded for the render), one pixel input and output, a
   // field per exposed param — this instance's own value, else the inner node's — wired out like any param. Every
   // instance shares the inside: double click or `open` goes into it
-  let { id, data }: NodeProps<FlowNodeOf<"group">> = $props();
+  let { id, data }: NodeProps<ViewNodeOf<"group">> = $props();
 
   let group = $derived(session.groups.find(({ id }) => id === data.group));
   let params = $derived(exposedParams(session.groups, group));

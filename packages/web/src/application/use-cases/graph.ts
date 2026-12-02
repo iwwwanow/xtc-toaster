@@ -1,4 +1,3 @@
-import type { Edge, Node, XYPosition } from "@xyflow/svelte";
 import {
   INITIAL_DATA,
   PARAMS,
@@ -12,14 +11,18 @@ import {
   type NodeId,
   type ToastGraph,
 } from "@xtc-toaster/contract";
-
-// svelte flow node per contract node type — data stays exactly the contract data
-export type FlowNodeOf<T extends GraphNode["type"]> = Node<Extract<GraphNode, { type: T }>["data"], T>;
-export type FlowNode = { [T in GraphNode["type"]]: FlowNodeOf<T> }[GraphNode["type"]];
+import type {
+  Flow,
+  FlowEdge,
+  FlowGroup,
+  FlowNode,
+  FlowPosition,
+  Link,
+  MenuNodeType,
+} from "../entities";
 
 // node types of the left menu: everything with params; input and output are fixed.
 // PARAMS — ranges (sliders), INITIAL_DATA — the rest (a select, a color, a matrix)
-export type MenuNodeType = keyof typeof PARAMS | keyof typeof INITIAL_DATA;
 export const MENU_NODE_TYPES = [...Object.keys(PARAMS), ...Object.keys(INITIAL_DATA)] as MenuNodeType[];
 const hasInitialData = (type: MenuNodeType): type is keyof typeof INITIAL_DATA => type in INITIAL_DATA;
 // drag & drop from the menu onto the canvas carries the node type under this mime
@@ -123,7 +126,7 @@ const columns = ({ nodes, edges }: Level): Map<NodeId, number> => {
 };
 
 // xyflow has a handle null on a node with one unnamed handle — the contract has no field then
-const toGraphEdge = ({ id, source, sourceHandle, target, targetHandle }: Edge | GraphEdge): GraphEdge => ({
+const toGraphEdge = ({ id, source, sourceHandle, target, targetHandle }: FlowEdge | GraphEdge): GraphEdge => ({
   id,
   source,
   target,
@@ -134,13 +137,6 @@ const toGraphEdge = ({ id, source, sourceHandle, target, targetHandle }: Edge | 
 // what the input reaches by columns, the rest in a row below everything. A node takes the row of what it
 // pulls when that cell is free — parallel chains (a layers node's rows) run straight, not crossing — else the
 // next free row below
-// a group's definition as xyflow takes its inside — opened, it is the level on screen
-export type FlowGroup = Omit<GroupDefinition, "nodes" | "edges"> & { nodes: FlowNode[]; edges: Edge[] };
-
-// the editor's whole state that a toast holds: the graph as xyflow takes it, the group definitions, the export
-// settings beside it
-export type Flow = { nodes: FlowNode[]; edges: Edge[]; groups?: FlowGroup[]; export?: AnimationExport };
-
 // group definitions as the toast keeps them: none — no field
 const groupsField = (groups: readonly (FlowGroup | GroupDefinition)[] | undefined) =>
   groups && groups.length > 0
@@ -177,7 +173,7 @@ const layout = (graph: Level): FlowNode[] => {
   // animates, so their wires run forward and don't loop back
   const offRowCount = graph.nodes.filter(({ id, type }) => !column.has(id) && type !== "animation").length;
   const animatedColumns = graph.edges.flatMap(({ source, sourceHandle }) => (sourceHandle ? [column.get(source) ?? 0] : []));
-  const place = ({ id, type }: GraphNode): XYPosition => {
+  const place = ({ id, type }: GraphNode): FlowPosition => {
     const x = column.get(id);
     if (x !== undefined) return { x: x * NODE_GAP_X, y: row.get(id)! * ROW_GAP_Y };
     if (type === "animation")
@@ -210,7 +206,7 @@ export const emptyFlow = (imageId: string | null) =>
     edges: [{ id: "in-out", source: "in", target: "out" }],
   });
 
-export const createNode =(type: MenuNodeType, position: XYPosition): FlowNode => {
+export const createNode =(type: MenuNodeType, position: FlowPosition): FlowNode => {
   const data = hasInitialData(type)
     ? structuredClone(INITIAL_DATA[type]) // a copy — the matrix array must not be shared between nodes
     : Object.fromEntries(Object.entries(PARAMS[type]).map(([name, { initial }]) => [name, initial]));
@@ -218,7 +214,7 @@ export const createNode =(type: MenuNodeType, position: XYPosition): FlowNode =>
 };
 
 // strips ui fields (position, selected, measured, …) — server does not depend on xyflow
-export const toGraph = (nodes: FlowNode[], edges: Edge[], settings?: AnimationExport, groups?: readonly FlowGroup[]): ToastGraph =>
+export const toGraph = (nodes: FlowNode[], edges: FlowEdge[], settings?: AnimationExport, groups?: readonly FlowGroup[]): ToastGraph =>
   parseToastGraph({
     version: TOAST_GRAPH_VERSION,
     nodes: nodes.map(toGraphNode),
@@ -244,18 +240,15 @@ export const scopeOf = (flow: Pick<Flow, "nodes" | "edges" | "groups">, group: s
   return (level) => ({ version: TOAST_GRAPH_VERSION, ...root, groups: [...definitions, { id, name, ...level }] });
 };
 
-export const levelOf = (nodes: readonly FlowNode[], edges: readonly (Edge | GraphEdge)[]): Level => ({
+export const levelOf = (nodes: readonly FlowNode[], edges: readonly (FlowEdge | GraphEdge)[]): Level => ({
   nodes: nodes.map(toGraphNode),
   edges: edges.map(toGraphEdge),
 });
 
-// a drawn link — xyflow's Connection or an Edge being moved
-export type Link = Pick<Edge, "source" | "sourceHandle" | "target" | "targetHandle">;
-
 // drops the link already in the connection's target handle (a node's input, a layers row, a track) and, for a param
 // link, the one that param already has (one track per param) — a new one replaces it, like blender; `keep` — the
 // link being moved there, it stays
-export const withoutTaken = (edges: Edge[], { source, sourceHandle, target, targetHandle }: Link, keep?: string): Edge[] =>
+export const withoutTaken = (edges: FlowEdge[], { source, sourceHandle, target, targetHandle }: Link, keep?: string): FlowEdge[] =>
   edges.filter((edge) => {
     if (edge.id === keep) return true;
     // a param into an unnamed input is a param into a value or a factor — its one input takes any number of them
@@ -275,7 +268,7 @@ const linkId = ({ source, sourceHandle, target, targetHandle }: Link) =>
 // what drove the param (a track, a delay, another value) drives the value. The new graph passes validateGraph like
 // any drawn link.
 // The edges with the node in the link, or null — it doesn't go there
-export const insertOnLink = (nodes: FlowNode[], edges: Edge[], nodeId: string, edgeId: string, scope = ROOT): Edge[] | null => {
+export const insertOnLink = (nodes: FlowNode[], edges: FlowEdge[], nodeId: string, edgeId: string, scope = ROOT): FlowEdge[] | null => {
   const node = nodes.find(({ id }) => id === nodeId);
   const link = edges.find(({ id }) => id === edgeId);
   if (!node || !link || link.source === nodeId || link.target === nodeId) return null;
@@ -290,7 +283,7 @@ export const insertOnLink = (nodes: FlowNode[], edges: Edge[], nodeId: string, e
 };
 
 // a pixel link → into the node's input (a layers node's top row), out of its output
-const throughPixels = (node: FlowNode, edges: Edge[], link: Edge): [Link, Link] | null => {
+const throughPixels = (node: FlowNode, edges: FlowEdge[], link: FlowEdge): [Link, Link] | null => {
   if (isFixed(node.type) || node.type === "animation" || node.type === "delay") return null;
   if (edges.some(({ source, sourceHandle, target }) => (source === node.id && !sourceHandle) || target === node.id)) return null;
   const into = node.type === "layers" ? node.data.layers[0]?.id : undefined;
@@ -302,7 +295,7 @@ const throughPixels = (node: FlowNode, edges: Edge[], link: Edge): [Link, Link] 
 };
 
 // a param link → into a delay's first row linked on neither side, out of the same row
-const throughDelay = (node: FlowNode, edges: Edge[], link: Edge): [Link, Link] | null => {
+const throughDelay = (node: FlowNode, edges: FlowEdge[], link: FlowEdge): [Link, Link] | null => {
   if (node.type !== "delay") return null;
   const linked = (row: string) =>
     edges.some((edge) => (edge.target === node.id && edge.targetHandle === row) || (edge.source === node.id && edge.sourceHandle === row));
@@ -315,7 +308,7 @@ const throughDelay = (node: FlowNode, edges: Edge[], link: Edge): [Link, Link] |
 };
 
 // a param link → into a value's one input, out of its own param; a value already linked either way stays out
-const throughValue = (node: FlowNode, edges: Edge[], link: Edge): [Link, Link] | null => {
+const throughValue = (node: FlowNode, edges: FlowEdge[], link: FlowEdge): [Link, Link] | null => {
   if (edges.some(({ source, target }) => source === node.id || target === node.id)) return null;
   return [
     { source: link.source, sourceHandle: link.sourceHandle, target: node.id },
@@ -361,7 +354,7 @@ export const linksUnder = (rect: Rect, paths: readonly { id: string; d: string }
 
 // the same rules the server applies (contract validateGraph), on the graph as it would be with the link
 // in place of the one it replaces; no zod parse — runs on every handle the dragged link passes
-export const canConnect = (nodes: FlowNode[], edges: Edge[], link: Link, scope = ROOT): boolean =>
+export const canConnect = (nodes: FlowNode[], edges: FlowEdge[], link: Link, scope = ROOT): boolean =>
   validateGraph(scope(levelOf(nodes, [...withoutTaken(edges, link), { ...link, id: "candidate" }]))) === null;
 
 // A pixel wire let go over a node's frame, not on a handle, goes into the node's input (30.10, done 10.11): no aiming at
@@ -371,7 +364,7 @@ export const canConnect = (nodes: FlowNode[], edges: Edge[], link: Link, scope =
 // count as taking a row. The link, or null — the same rules as a drawn link (canConnect)
 export const linkOntoNode = (
   nodes: FlowNode[],
-  edges: Edge[],
+  edges: FlowEdge[],
   source: string,
   nodeId: string,
   row: string | null,
@@ -394,7 +387,7 @@ export const linkOntoNode = (
 };
 
 // a link put in place of what its target had (withoutTaken); `keep` — the link being moved, it goes away
-export const withLink = (edges: Edge[], link: Link, keep?: string): Edge[] => [
+export const withLink = (edges: FlowEdge[], link: Link, keep?: string): FlowEdge[] => [
   ...withoutTaken(edges, link, keep).filter(({ id }) => id !== keep),
   { id: linkId(link), ...link },
 ];
@@ -406,10 +399,10 @@ export const withLink = (edges: Edge[], link: Link, keep?: string): Edge[] => [
 // `edges` — what is left after the delete; `removed` — the deleted nodes' ids and edges. The edges with the chain kept
 export const keepChain = (
   nodes: FlowNode[],
-  edges: Edge[],
-  removed: { nodes: readonly string[]; edges: readonly Edge[] },
+  edges: FlowEdge[],
+  removed: { nodes: readonly string[]; edges: readonly FlowEdge[] },
   scope = ROOT,
-): Edge[] => {
+): FlowEdge[] => {
   const gone = new Set(removed.nodes);
   const pixel = pixelLinks(removed.edges.map(toGraphEdge));
   const upstream = (id: string, seen = new Set<string>()): string | null => {
@@ -437,10 +430,10 @@ export const keepChain = (
 // instance is copied as another instance of the same group. The nodes and edges, or null — nothing to copy
 export const leaveCopiesBehind = (
   nodes: FlowNode[],
-  edges: Edge[],
+  edges: FlowEdge[],
   dragged: readonly string[],
   newId: () => string = () => crypto.randomUUID(),
-): { nodes: FlowNode[]; edges: Edge[] } | null => {
+): { nodes: FlowNode[]; edges: FlowEdge[] } | null => {
   const copied = new Map<string, string>();
   for (const { id, type } of nodes)
     if (dragged.includes(id) && !isFixed(type) && type !== "animation") copied.set(id, newId());
@@ -462,7 +455,7 @@ export const leaveCopiesBehind = (
 
 // toast file: the graph only, imageId: null — a toast is a preset, not a picture.
 // whether to save the picture too is open — docs/backlog/2026-10-13_toast-export-with-image.md
-export const toToastFile = (nodes: FlowNode[], edges: Edge[], settings?: AnimationExport, groups?: readonly FlowGroup[]): string => {
+export const toToastFile = (nodes: FlowNode[], edges: FlowEdge[], settings?: AnimationExport, groups?: readonly FlowGroup[]): string => {
   const graph = toGraph(nodes, edges, settings, groups);
   const withoutImage = graph.nodes.map((node) => (node.type === "input" ? { ...node, data: { imageId: null } } : node));
   return `${JSON.stringify({ ...graph, nodes: withoutImage }, null, 2)}\n`;

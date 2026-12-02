@@ -49,8 +49,9 @@
 `application/use-cases/animation/` — 18 юс-кейсов: класс с единственным публичным `execute`, файл
 `<name>.use-case.ts` и тест рядом. `add-linked-track` вобрал `getLinkedTrackIndex` (приватный метод),
 `frame-graph` — это `withoutAnimation`, `animated-params` — `hasAnimatedParams`. Хуки уехали в
-`presentation/hooks/`: `track-groups`, `labels`, `key-drag`, `timeline`, `timeline-view`; им же достались
-`trackLabel` (бывший `trackName`) и `delayRowLabel` (бывший `delayRowName`), строка группы — `paramRowLabel`.
+`presentation/hooks/`: `track-groups`, `labels`, `key-drag`, `timeline`, `timeline-view`; им же достался
+`delayRowLabel` (бывший `delayRowName`), строка группы — `paramRowLabel` (`trackLabel` — бывший
+`trackName` — удалён 02.12 на ревью: потребителей не было).
 `layerName` остался в `layers/`: `renameLayer` сравнивает имя с производным.
 
 `index.test.ts` (569 строк) распилен: 18 `<name>.use-case.test.ts`, 5 `<name>.hook.test.ts` и
@@ -71,7 +72,7 @@
   `set-key-value`, `move-key`, `seed-track`): три строки × пять файлов вместо общего модуля, который
   пришлось бы экспортировать из барреля юс-кейсов. Сворачивается в сущность трека на этапе 4–5.
 - Композиция юс-кейсов (`track-param` → `track-link` + `param-of`, `move-keys` → `move-key`,
-  `add-linked-track` → `track-param`) помечена `TODO: пересмотреть композицию — юс-кейс должен работать
+  `add-linked-track` → `track-param` + `add-track`) помечена `TODO: пересмотреть композицию — юс-кейс должен работать
   только с портом`: пока все они принимают массивы аргументами, порты — этап 5.
 - `param-of` vs `paramSources` (ресерч из «Не решено»): контрактный `paramSources` отдаёт `NodeId`, а
   подписям и `paramBoundsOf` нужен `FlowNode`, и граф пришлось бы собирать на каждый вызов. Сводить —
@@ -97,5 +98,9 @@
   `presentation` → `infrastructure`.
 - Этапы 6–7 — presentation/entrypoints, `composition-root.ts`, мелочи; в planning — перенос локальных
   правил и `no-extraneous-dependencies`.
-- Ревью этапа 3 — промпт подготовлен в сессии (`a51ece8..4f89ca0`, 70 файлов), замечаний ещё нет;
-  разобрать его до этапа 4, чтобы правки не наложились.
+- Ревью этапа 3 (`a51ece8..4f89ca0`, 70 файлов) разобрано 02.12. Правки: `AddLinkedTrackUseCase.execute`
+  возвращает готовый `AnimationTrack[]` (`getLinkedTrackIndex` — приватный), store зовёт один юс-кейс;
+  плоские `.ts` линтер разрешает только в корне `application/use-cases/` (иначе `animation/foo.ts`
+  проходил молча); в `labels.hook.ts` вернули TODO про доменную сущность трека, `paramRowLabel` получил
+  прямой тест. `trackLabel` удалён как мёртвый — тест про цепочку задержек остался у `delayRowLabel`.
+  `withKeys` ×5 и место `timeline-end` оставлены как решено — к сведению.

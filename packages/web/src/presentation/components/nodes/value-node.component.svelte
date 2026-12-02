@@ -1,13 +1,13 @@
 <script lang="ts">
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import { PARAMS } from "@xtc-toaster/contract";
-  import { NODE_LABELS, type FlowNodeOf } from "../../../application";
-  import { session } from "../../state";
+  import { NODE_LABELS } from "../../../application";
+  import { session, type ViewNodeOf } from "../../state";
   import { Slider } from "../controls";
 
   // param → value: every param wired into its one input takes the number, clamped to its own bounds (graphAtFrame).
   // The number is a param itself — its handle on the right goes to a track (all of them move) or another value
-  let { id, data }: NodeProps<FlowNodeOf<"value">> = $props();
+  let { id, data }: NodeProps<ViewNodeOf<"value">> = $props();
 </script>
 
 <Handle type="target" position={Position.Left} />

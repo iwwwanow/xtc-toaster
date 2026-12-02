@@ -1,10 +1,9 @@
 <script lang="ts">
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
-  import type { FlowNodeOf } from "../../../application";
-  import { session } from "../../state";
+  import { session, type ViewNodeOf } from "../../state";
 
   // node data is not used here — state lives in session
-  let {}: NodeProps<FlowNodeOf<"input">> = $props();
+  let {}: NodeProps<ViewNodeOf<"input">> = $props();
 
   const onchange = async ({ currentTarget }: Event & { currentTarget: HTMLInputElement }) => {
     const file = currentTarget.files?.[0];

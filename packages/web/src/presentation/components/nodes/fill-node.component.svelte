@@ -1,9 +1,9 @@
 <script lang="ts">
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
-  import { NODE_LABELS, type FlowNodeOf } from "../../../application";
-  import { session } from "../../state";
+  import { NODE_LABELS } from "../../../application";
+  import { session, type ViewNodeOf } from "../../state";
 
-  let { id, data }: NodeProps<FlowNodeOf<"fill">> = $props();
+  let { id, data }: NodeProps<ViewNodeOf<"fill">> = $props();
 </script>
 
 <Handle type="target" position={Position.Left} />

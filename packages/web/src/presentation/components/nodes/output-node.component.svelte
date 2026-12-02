@@ -1,11 +1,10 @@
 <script lang="ts">
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
-  import type { FlowNodeOf } from "../../../application";
   import { nodeLabel } from "../../../application";
-  import { session } from "../../state";
+  import { session, type ViewNodeOf } from "../../state";
 
   // node data is not used here — state lives in session
-  let {}: NodeProps<FlowNodeOf<"output">> = $props();
+  let {}: NodeProps<ViewNodeOf<"output">> = $props();
 
   // the node the error points at, by its label (an instance — its group's name) — a broken link is easier to find
   let errorNode = $derived.by(() => {

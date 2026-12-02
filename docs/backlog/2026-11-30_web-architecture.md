@@ -26,8 +26,8 @@
   `web/<layer>`, `private`, `type: module`, зависимости слоя), `entrypoints` импортирует по имени
   (`web/presentation`), имена резолвятся через `tsconfig.json` (`paths`). В CI lint не подключён;
 - этап 3 закрыт 01.12 (`ea24c72`): `animation` — 18 юс-кейсов классами, у каждого свой тест, и пять хуков
-  в `presentation/hooks/`; `index.test.ts` распилен, `trackName` / `delayRowName` уехали в `labels.hook.ts`,
-  `delay.ts` сократился до `withFreeRow`. Двери, открытые до следующих этапов: `application` компонует свои
+  в `presentation/hooks/`; `index.test.ts` распилен, `delayRowName` уехал в `labels.hook.ts` (`trackName`
+  удалён 02.12 — потребителей не было), `delay.ts` сократился до `withFreeRow`. Двери, открытые до следующих этапов: `application` компонует свои
   модули напрямую (этап 5), плоские `<name>.ts` в `application/use-cases/` у модулей этапа 4. Тем же днём
   снят `vite-tsconfig-paths`: dev-сервер не резолвил `web/presentation` из `.svelte`-файла (плагин не
   трогает `.svelte`-импортёров без `allowJs`), пути резолвит нативный Vite 8 (`resolve.tsconfigPaths`).
@@ -68,15 +68,16 @@
 
 ## Правила
 
-- Имена файлов — `kebab-case.scope.ext`: `.use-case.ts`, `.component.svelte`, `.layout.svelte`,
+- Имена файлов — `kebab-case.scope.ext`: `.entity.ts` (модель редактора в `application/entities/`),
+  `.use-case.ts`, `.component.svelte`, `.layout.svelte`,
   `.store.svelte.ts`, `.context.ts`, `.repository.ts`, `.hook.ts` / `.hook.svelte.ts`, `.util.ts`
   (чистый помощник представления, без рун), `.entrypoint.ts` / `.entrypoint.svelte` (точка входа:
   `main.ts` — скрипт из `index.html`, рядом `app.entrypoint.svelte` и `debug.entrypoint.ts`). Без
   скоупа — `index.ts` и файлы в корне слоя (`composition-root.ts`, `entrypoints/main.ts`).
   `TODO: уточнить слой для чистых помощников представления — .util.ts не окончательное решение`.
   С этапа 2 проверяется линтером: кебаб-кейс и соответствие скоупа дереву; в `application/use-cases/`
-  плоские `.ts` пока разрешены модулям этапа 4 (`layers`, `delay`, `history`, `graph`, `groups`) —
-  у `animation` с этапа 3 только `.use-case.ts` и `.use-case.test.ts`.
+  плоские `.ts` пока разрешены модулям этапа 4 (`history`, `graph`, `groups`) и только в его корне —
+  у `animation`, `layers` и `delay` лишь `.use-case.ts` и `.use-case.test.ts`.
 - Юс-кейс — класс с единственным публичным `execute`; связанные шаги — приватные методы; тест рядом
   (`<name>.use-case.test.ts`), один тест-файл на юс-кейс, порт подменяется фейком.
 - Запросы идут через порт так же, как команды: `param-of`, `track-param`, `param-value`, `key-value-at`,
@@ -121,12 +122,13 @@
 (граф без анимации — `withoutAnimation`), `animated-params` (`hasAnimatedParams`).
 
 Хуки представления — в `presentation/hooks/`: `track-groups.hook.ts` (группы каналов + сводные кадры),
-`labels.hook.ts` (подписи трека, параметра, строки группы, строки задержки), `key-drag.hook.ts` (занятые
+`labels.hook.ts` (подписи параметра, строки группы, строки задержки), `key-drag.hook.ts` (занятые
 кадры, кадр под курсором), `timeline.hook.ts` (playhead, переходы по кадрам), `timeline-view.hook.ts`
 (px, зум, линейка), плюс `arrange.hook.ts` и `row-drag.hook.svelte.ts`.
 
-`trackName` → `trackLabel` в `labels.hook.ts`, `delayRowName` → `delayRowLabel` там же; строка группы
-(`x +3`) — `paramRowLabel` оттуда же, имя группы — `nodeLabel` из `groups/`, так что дублирование ушло.
+`delayRowName` → `delayRowLabel` в `labels.hook.ts`; строка группы (`x +3`) — `paramRowLabel` оттуда же,
+имя группы — `nodeLabel` из `groups/`, так что дублирование ушло. `trackName` / `trackLabel` удалён:
+строку трека рисуют `paramRowLabel` плюс имя группы, отдельного потребителя у него не нашлось.
 `delay.ts` сократился до `withFreeRow`. `layerName` (`application/use-cases/layers.ts:27`) остался в `layers/`:
 `renameLayer` сравнивает имя с производным, а `application` хук импортировать не может — подпись и
 правило там одна функция.
@@ -176,10 +178,12 @@ packages/web/src/
       └─ panels/<name>-panel.component.svelte   ×7
 ```
 
-Дерево — целевое. На 01.12 в нём нет `composition-root.ts`, `entrypoints/debug.entrypoint.ts`,
-`application/entities/`, `application/repositories/`, подкаталогов `use-cases/*` кроме `animation/`,
-`in-memory-*` репозиториев, `editor.context.ts` и `flow-view.util.ts` (этапы 4–6). `presentation/hooks/`
-с этапа 3 держит все хуки animation. `composition-root.ts` в корне `src` появится на этапе 6.
+Дерево — целевое. На 02.12 в нём нет `composition-root.ts`, `entrypoints/debug.entrypoint.ts`,
+`application/repositories/`, `use-cases/{history,graph,groups}` и подкаталогов `use-cases/*` кроме
+`animation`, `layers`, `delay`; `in-memory-*` репозиториев (этап 5), `editor.context.ts` (этап 6);
+`presentation/hooks/` с этапа 3 держит все хуки animation, `flow-view.util.ts` появился на этапе 4
+(`ViewNodeOf` — узел в терминах xyflow для компонентов). `composition-root.ts` в корне `src` появится
+на этапе 6.
 
 ## Этапы
 
@@ -195,10 +199,17 @@ packages/web/src/
    вглубь директорий, все переведены на баррели (`../../state` — 32 файла, `../controls` — один).
    В CI пока не подключено.
 3. `animation`: юс-кейсы, хуки. Сделано 01.12 (`ea24c72`): 18 юс-кейсов классами, у каждого свой тест,
-   пять хуков в `presentation/hooks/`, `index.test.ts` распилен на них; `trackLabel` / `delayRowLabel` /
-   `paramRowLabel` — в `labels.hook.ts`, от `delay.ts` остался `withFreeRow`. Линтер: снят обход
-   `index.test.ts`, плоские `.ts` разрешены только модулям этапа 4. Побочно — снят `vite-tsconfig-paths`.
-4. `layers`, `delay`, `history`, `graph`, `groups`.
+   пять хуков в `presentation/hooks/`, `index.test.ts` распилен на них; `delayRowLabel` / `paramRowLabel` —
+   в `labels.hook.ts` (`trackLabel` удалён 02.12 как мёртвый), от `delay.ts` остался `withFreeRow`. Линтер:
+   снят обход `index.test.ts`, плоские `.ts` разрешены только модулям этапа 4. Побочно — снят
+   `vite-tsconfig-paths`.
+4. `layers`, `delay`, `history`, `graph`, `groups` + `application/entities`. Сделано 02.12: `entities/`
+   `*.entity.ts` без xyflow (`FlowNode`, `FlowEdge`, `FlowPosition`, `FlowGroup`, `Flow`, `Link`,
+   `MenuNodeType`/`MenuItem`); `use-cases/layers/` — 7 юс-кейсов классами, `use-cases/delay/` —
+   `WithFreeRowUseCase`; `application` больше не импортирует xyflow. Компоненты получают узел
+   в терминах xyflow через `ViewNodeOf` из `presentation/state/flow-view.util.ts`, двойной
+   `bind:nodes`/`bind:edges` пока на месте — этап 5. Осталось в этапе 4: `history`, `graph`, `groups`
+   (см. «Не решено»: состав `groups/`; `history` — состояние, ждёт порт).
 5. Store и порты: `EditorRepository`, DI в `main.ts` (до этапа 6 он и есть composition root),
    юс-кейсы поверх портов
    (`save-editor`, `load-editor`, `upload-image`, `render-frame`, `download-file`, `export-toast`),
@@ -269,7 +280,12 @@ xyflow пишет их через `bind:nodes` и `bind:edges`. Это **раз�
 
 ## Не решено
 
-- Состав `groups/`: подписи, экспонируемые параметры, инстансы, `groupSelection`/`ungroup`.
+- Состав `groups/`: подписи, экспонируемые параметры, инстансы, `groupSelection`/`ungroup`. Подпись —
+  хук (`presentation`), `groupSelection`/`ungroup` — юс-кейсы, экспонируемые параметры — правило тоста;
+  решается перед распилом `groups.ts`.
+- `history`: класс держит состояние (`past`/`future`), поэтому юс-кейсами `undo`/`redo`/`record-step`
+  станет только поверх порта — этап 5, вместе с `in-memory-history.repository.ts`. До тех пор
+  `use-cases/history.ts` остаётся как есть.
 - `param-of`: ресерч 01.12 — к контрактному `paramSources` сводится, но не один к одному: тот отдаёт
   `NodeId`, а подписям и `paramBoundsOf` нужен сам `FlowNode`, и граф пришлось бы собирать на каждый
   вызов (строка трека, строка задержки). Выгодно, когда граф уже держит репозиторий, — этап 5.

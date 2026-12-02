@@ -9,7 +9,7 @@
     KeyValueAtUseCase,
     MoveKeyUseCase,
     MoveKeysUseCase,
-    moveRow,
+    MoveRowUseCase,
     NODE_LABELS,
     paramBoundsOf,
     RemoveKeyUseCase,
@@ -18,9 +18,8 @@
     TimelineEndUseCase,
     TrackLinkUseCase,
     TrackParamUseCase,
-    type FlowNodeOf,
   } from "../../../application";
-  import { session } from "../../state";
+  import { session, type ViewNodeOf } from "../../state";
   import {
     blockedFrames,
     clampPlayhead,
@@ -42,6 +41,7 @@
   const addTrack = new AddTrackUseCase();
   const keyValueAt = new KeyValueAtUseCase();
   const moveKey = new MoveKeyUseCase();
+  const moveRow = new MoveRowUseCase();
   const moveKeys = new MoveKeysUseCase();
   const removeKey = new RemoveKeyUseCase();
   const setKeyValue = new SetKeyValueUseCase();
@@ -50,9 +50,9 @@
   const trackLink = new TrackLinkUseCase();
   const trackParam = new TrackParamUseCase();
 
-  let { id, data }: NodeProps<FlowNodeOf<"animation">> = $props();
+  let { id, data }: NodeProps<ViewNodeOf<"animation">> = $props();
 
-  type Data = FlowNodeOf<"animation">["data"];
+  type Data = ViewNodeOf<"animation">["data"];
   const setData = (next: Partial<Data>) => session.setNodeData(id, { ...data, ...next });
 
   // the handles are inside the rows — xyflow re-measures them once the rows change
@@ -75,7 +75,7 @@
   // a track is dragged inside its group only — across groups the order means nothing
   const drag = new RowDrag(
     "application/x-xtc-animation-track",
-    (from, to) => setTracks(moveRow(data.tracks, from, to)),
+    (from, to) => setTracks(moveRow.execute(data.tracks, from, to)),
     (from, to) => groupOf(from) === groupOf(to),
   );
 

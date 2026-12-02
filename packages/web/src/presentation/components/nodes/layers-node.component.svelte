@@ -1,28 +1,42 @@
 <script lang="ts">
   import { Handle, Position, useUpdateNodeInternals, type NodeProps } from "@xyflow/svelte";
   import { BLEND_MODES, LAYER_NAME_MAX, type BlendMode } from "@xtc-toaster/contract";
-  import { addLayer, layerName, moveRow, renameLayer, setBlendMode, toggleLayer } from "../../../application";
-  import { NODE_LABELS, type FlowNodeOf } from "../../../application";
-  import { session } from "../../state";
+  import {
+    AddLayerUseCase,
+    layerName,
+    MoveRowUseCase,
+    RenameLayerUseCase,
+    SetBlendModeUseCase,
+    ToggleLayerUseCase,
+  } from "../../../application";
+  import { NODE_LABELS } from "../../../application";
+  import { session, type ViewNodeOf } from "../../state";
   import { RowDrag } from "../../hooks";
 
-  let { id, data }: NodeProps<FlowNodeOf<"layers">> = $props();
+  // layers rules — the stage-5 ports take the instances over
+  const addLayer = new AddLayerUseCase();
+  const moveRow = new MoveRowUseCase();
+  const renameLayer = new RenameLayerUseCase();
+  const setBlendMode = new SetBlendModeUseCase();
+  const toggleLayer = new ToggleLayerUseCase();
+
+  let { id, data }: NodeProps<ViewNodeOf<"layers">> = $props();
 
   // the handles are inside the rows — xyflow re-measures them once the rows change
   const updateNodeInternals = useUpdateNodeInternals();
-  const setLayers = (layers: FlowNodeOf<"layers">["data"]["layers"]) => {
+  const setLayers = (layers: ViewNodeOf<"layers">["data"]["layers"]) => {
     session.setNodeData(id, { layers });
     queueMicrotask(() => updateNodeInternals(id));
   };
 
-  const drag = new RowDrag("application/x-xtc-layers-row", (from, to) => setLayers(moveRow(data.layers, from, to)));
+  const drag = new RowDrag("application/x-xtc-layers-row", (from, to) => setLayers(moveRow.execute(data.layers, from, to)));
 
   // rename in place: double-click the name → input; Enter / blur keeps, Esc drops
   let editing = $state<string | null>(null);
   const rename = (id: string, name: string) => {
     if (editing !== id) return; // Esc already closed it — the blur that follows changes nothing
     editing = null;
-    setLayers(renameLayer(data.layers, id, name));
+    setLayers(renameLayer.execute(data.layers, id, name));
   };
   const onrenamekey = (id: string) => (event: KeyboardEvent & { currentTarget: HTMLInputElement }) => {
     if (event.key === "Enter") rename(id, event.currentTarget.value);
@@ -37,7 +51,7 @@
     class="nodrag btn_ai-generated btn-sm_ai-generated btn-dashed_ai-generated"
     type="button"
     disabled={session.locked}
-    onclick={() => setLayers(addLayer(data.layers))}>+ layer</button
+    onclick={() => setLayers(addLayer.execute(data.layers))}>+ layer</button
   >
   <!-- the top row is the top layer -->
   {#each data.layers as layer, index (layer.id)}
@@ -75,7 +89,7 @@
           checked={layer.visible !== false}
           disabled={session.locked}
           title="show / hide the layer"
-          onchange={() => setLayers(toggleLayer(data.layers, layer.id))}
+          onchange={() => setLayers(toggleLayer.execute(data.layers, layer.id))}
         />
       </label>
       {#if editing === layer.id}
@@ -105,7 +119,7 @@
         value={layer.blendMode}
         disabled={session.locked || bottom}
         title={bottom ? "the bottom layer has nothing to blend with" : "blend mode"}
-        onchange={({ currentTarget }) => setLayers(setBlendMode(data.layers, layer.id, currentTarget.value as BlendMode))}
+        onchange={({ currentTarget }) => setLayers(setBlendMode.execute(data.layers, layer.id, currentTarget.value as BlendMode))}
       >
         {#each BLEND_MODES as mode (mode)}
           <option value={mode}>{mode}</option>

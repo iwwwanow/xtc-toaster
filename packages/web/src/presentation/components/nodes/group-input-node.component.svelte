@@ -1,21 +1,22 @@
 <script lang="ts">
   import { Handle, Position, useUpdateNodeInternals, type NodeProps } from "@xyflow/svelte";
-  import { withFreeRow } from "../../../application";
-  import type { FlowNodeOf } from "../../../application";
+  import { WithFreeRowUseCase } from "../../../application";
   import { delayRowLabel } from "../../hooks";
-  import { session } from "../../state";
+  import { session, type ViewNodeOf } from "../../state";
+
+  const withFreeRow = new WithFreeRowUseCase();
 
   // inside a group: where the pixels wired into its instance come in, and its exposed params — a row per param wired
   // into it (`node.param`), a field of that name on every instance; an unwired row exposes nothing. One per group,
   // never deleted (docs/sprints/sprint-5.spec.md, «node groups», 13.11)
-  let { id, data }: NodeProps<FlowNodeOf<"groupInput">> = $props();
+  let { id, data }: NodeProps<ViewNodeOf<"groupInput">> = $props();
 
   // the handles are inside the rows — xyflow re-measures them once the rows change
   const updateNodeInternals = useUpdateNodeInternals();
 
   // always a free row at the bottom, like a delay's: a param wired into it makes the next, in the same history step
   $effect(() => {
-    const rows = withFreeRow(data.rows, session.edges, id);
+    const rows = withFreeRow.execute(data.rows, session.edges, id);
     if (rows === data.rows) return;
     session.setNodeData(id, { ...data, rows: [...rows] });
     queueMicrotask(() => updateNodeInternals(id));

@@ -6,6 +6,7 @@ const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 // longest suffix first — `.repository.test.ts` before `.repository.ts`
 const SCOPES = [
+  { suffix: ".entity.ts", dirs: ["application/entities"] },
   { suffix: ".repository.test.ts", dirs: ["infrastructure/repositories"] },
   { suffix: ".repository.ts", dirs: ["infrastructure/repositories"] },
   { suffix: ".use-case.test.ts", dirs: ["application/use-cases"] },
@@ -29,8 +30,9 @@ const DIRECTORY_NAMES = {
   "presentation/components/panels": "-panel.component.svelte",
 };
 
-// TODO(stage 4): application/use-cases still has flat modules (layers, delay, history, graph, groups); animation is
-// split, the rest follow in stage 4. A plain `.ts` is allowed there until then.
+// TODO(stage 4): application/use-cases still has flat modules (history, graph, groups); animation, layers and delay
+// are split. A plain `.ts` is allowed in its root until then — a subdirectory has only `<name>.use-case.ts` and its
+// test.
 const PLAIN_USE_CASE_MODULE = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.test)?\.ts$/;
 
 const under = (dir, prefix) => dir === prefix || dir.startsWith(`${prefix}/`);
@@ -71,7 +73,7 @@ export default {
 
     const scope = SCOPES.find(({ suffix }) => name.endsWith(suffix));
     if (!scope) {
-      if (under(dir, "application/use-cases") && PLAIN_USE_CASE_MODULE.test(name)) return {};
+      if (dir === "application/use-cases" && PLAIN_USE_CASE_MODULE.test(name)) return {};
       report(
         context,
         `${name} needs a scope: ${SCOPES.map(({ suffix }) => suffix).join(", ")}`,

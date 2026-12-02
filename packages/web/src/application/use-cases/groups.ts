@@ -1,4 +1,3 @@
-import type { Edge, XYPosition } from "@xyflow/svelte";
 import {
   behindDelays,
   expandGroups,
@@ -10,16 +9,8 @@ import {
   type GroupParam,
   type ParamBounds,
 } from "@xtc-toaster/contract";
-import {
-  levelOf,
-  NODE_LABELS,
-  scopeOf,
-  toGraph,
-  type FlowGroup,
-  type FlowNode,
-  type FlowNodeOf,
-  type MenuNodeType,
-} from "./graph";
+import type { FlowEdge, FlowGroup, FlowNode, FlowNodeOf, FlowPosition, MenuItem, MenuNodeType } from "../entities";
+import { levelOf, NODE_LABELS, scopeOf, toGraph } from "./graph";
 
 // Node groups in the editor (docs/sprints/sprint-5.spec.md, «node groups»): a definition's inside is a level of its
 // own, an instance at the root stands for it. Pure — session applies the result
@@ -117,11 +108,11 @@ export const paramName = (
 // another group (19.11): a row unwired, the param it exposed is gone, and with it each instance's own value for it
 // and its links out of it — blender drops a socket's links with the socket. A link dropped inside a group may unwire
 // that group's row in turn, so it goes on until nothing changes. The same arrays back when nothing goes
-type Pruned = { nodes: FlowNode[]; edges: Edge[]; groups: FlowGroup[] };
+type Pruned = { nodes: FlowNode[]; edges: FlowEdge[]; groups: FlowGroup[] };
 export const withoutUnexposed = ({ nodes, edges, groups }: Pruned): Pruned => {
   const level = (
     nodes: FlowNode[],
-    edges: Edge[],
+    edges: FlowEdge[],
     exposed: Map<string, Set<string>>,
   ) => {
     const rowsOf = (id: string) => {
@@ -229,7 +220,6 @@ export const nextGroupName = (groups: readonly FlowGroup[]): string => {
 };
 
 // what the left menu drags out: a node type, or `group:<id>` — an instance of that group
-export type MenuItem = MenuNodeType | `group:${string}`;
 const GROUP_ITEM = "group:";
 export const groupItem = (group: string): MenuItem => `${GROUP_ITEM}${group}`;
 export const itemGroup = (item: string): string | null =>
@@ -237,7 +227,7 @@ export const itemGroup = (item: string): string | null =>
 
 export const createInstance = (
   group: string,
-  position: XYPosition,
+  position: FlowPosition,
   id: string = crypto.randomUUID(),
 ): Instance => ({
   id,
@@ -266,7 +256,7 @@ const boxOf = (nodes: readonly FlowNode[]) => {
   };
 };
 
-type Root = { nodes: FlowNode[]; edges: Edge[]; groups: FlowGroup[] };
+type Root = { nodes: FlowNode[]; edges: FlowEdge[]; groups: FlowGroup[] };
 export type Grouped = Root & { group: string; instance: string };
 
 // a level of the toast — the root (`level` null) or a group's inside — read and written back
@@ -279,7 +269,7 @@ const withLevel = (
   root: Root,
   level: string | null,
   nodes: FlowNode[],
-  edges: Edge[],
+  edges: FlowEdge[],
   groups = root.groups,
 ): Root =>
   level === null
@@ -427,7 +417,7 @@ export const groupSelection = (
     ],
   };
   const source = [...sources][0];
-  const levelEdges: Edge[] = [
+  const levelEdges: FlowEdge[] = [
     ...edges.filter(
       ({ source, target }) => !ids.has(source) && !ids.has(target),
     ),
@@ -515,5 +505,5 @@ export const ungroup = (
       ...(added.has(node.id) && { selected: true }),
     } as FlowNode;
   });
-  return withLevel(root, level, levelNodes, graph.edges as Edge[]);
+  return withLevel(root, level, levelNodes, graph.edges as FlowEdge[]);
 };

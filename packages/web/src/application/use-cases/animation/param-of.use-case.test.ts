@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { FlowNode } from "../graph";
+import type { FlowNode } from "../../entities";
 import { ParamOfUseCase } from "./param-of.use-case";
 
 const paramOf = new ParamOfUseCase();

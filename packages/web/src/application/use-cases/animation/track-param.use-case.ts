@@ -1,5 +1,4 @@
-import type { Edge } from "@xyflow/svelte";
-import type { FlowNode } from "../graph";
+import type { FlowEdge, FlowNode } from "../../entities";
 import { ParamOfUseCase, type ParamOf } from "./param-of.use-case";
 import { TrackLinkUseCase } from "./track-link.use-case";
 
@@ -12,7 +11,7 @@ export class TrackParamUseCase {
   // TODO: пересмотреть композицию — юс-кейс должен работать только с портом
   execute(
     nodes: readonly FlowNode[],
-    edges: readonly Edge[],
+    edges: readonly FlowEdge[],
     nodeId: string,
     trackId: string,
   ): ParamOf | null {

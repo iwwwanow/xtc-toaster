@@ -1,12 +1,12 @@
-import type { Edge } from "@xyflow/svelte";
+import type { FlowEdge } from "../../entities";
 
 // the link into an animation node that drives `trackId`
 export class TrackLinkUseCase {
   execute(
-    edges: readonly Edge[],
+    edges: readonly FlowEdge[],
     nodeId: string,
     trackId: string,
-  ): Edge | undefined {
+  ): FlowEdge | undefined {
     return edges.find(
       ({ target, targetHandle }) =>
         target === nodeId && targetHandle === trackId,

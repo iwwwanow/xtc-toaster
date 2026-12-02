@@ -1,18 +1,32 @@
-import type { Edge } from "@xyflow/svelte";
 import type { AnimationTrack } from "@xtc-toaster/contract";
-import type { FlowNode } from "../graph";
+import type { FlowEdge, FlowNode } from "../../entities";
+import { AddTrackUseCase } from "./add-track.use-case";
 import { TrackParamUseCase } from "./track-param.use-case";
 
+const addTrack = new AddTrackUseCase();
 const trackParam = new TrackParamUseCase();
 
 // TODO: is it use case or repository method?
-// where a track linked to a param of `source` (the node behind any delays) goes: on top of that node's group, so the
+// a track linked to a param of `source` (the node behind any delays) goes on top of that node's group, so the
 // group stays in place; the node has no track yet — on top of everything, as `+ track`
 export class AddLinkedTrackUseCase {
   // TODO: пересмотреть композицию — юс-кейс должен работать только с портом
   execute(
     nodes: readonly FlowNode[],
-    edges: readonly Edge[],
+    edges: readonly FlowEdge[],
+    nodeId: string,
+    tracks: readonly AnimationTrack[],
+    source: string,
+  ): AnimationTrack[] {
+    return addTrack.execute(
+      tracks,
+      this.getLinkedTrackIndex(nodes, edges, nodeId, tracks, source),
+    );
+  }
+
+  private getLinkedTrackIndex(
+    nodes: readonly FlowNode[],
+    edges: readonly FlowEdge[],
     nodeId: string,
     tracks: readonly AnimationTrack[],
     source: string,

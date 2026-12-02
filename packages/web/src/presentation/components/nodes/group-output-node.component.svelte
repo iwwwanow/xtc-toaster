@@ -1,10 +1,10 @@
 <script lang="ts">
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
-  import type { FlowNodeOf } from "../../../application";
+  import type { ViewNodeOf } from "../../state";
 
   // inside a group: the picture its instance gives out — pixels only, the exposed params are the group input's rows;
   // one per group, never deleted
-  let {}: NodeProps<FlowNodeOf<"groupOutput">> = $props();
+  let {}: NodeProps<ViewNodeOf<"groupOutput">> = $props();
 </script>
 
 <Handle type="target" position={Position.Left} />

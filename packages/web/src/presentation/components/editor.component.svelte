@@ -11,6 +11,7 @@
     useUpdateNodeInternals,
     type Connection,
     type Edge,
+    type Node,
     type OnConnectEnd,
     type Viewport,
   } from "@xyflow/svelte";
@@ -31,7 +32,7 @@
   import { ActionsPanel, ConnectionPanel, DragZones, GroupPanel, NodeMenu, SelectionToolbar, VersionPanel } from "./panels";
   import { session } from "../state";
 
-  const { screenToFlowPosition, deleteElements, fitView, getInternalNode, getViewport, setViewport } = useSvelteFlow<FlowNode, Edge>();
+  const { screenToFlowPosition, deleteElements, fitView, getInternalNode, getViewport, setViewport } = useSvelteFlow<Node, Edge>();
   const nodesInitialized = useNodesInitialized();
 
   // elk needs the real sizes and handle positions — only measured nodes have them; false — not all measured yet
@@ -131,13 +132,13 @@
   };
 
   // right click deletes; input / output are deletable: false, deleteElements skips them
-  const onnodecontextmenu = ({ node, event }: { node: FlowNode; event: MouseEvent }) => {
+  const onnodecontextmenu = ({ node, event }: { node: Node; event: MouseEvent }) => {
     event.preventDefault();
     void deleteElements({ nodes: [node] });
   };
   // a deleted node linked on both sides keeps the chain: A → node → B becomes A → B (keepChain). xyflow has already
   // dropped the nodes and their edges; the same tick — one history step with the delete
-  const ondelete = ({ nodes, edges }: { nodes: FlowNode[]; edges: Edge[] }) => {
+  const ondelete = ({ nodes, edges }: { nodes: Node[]; edges: Edge[] }) => {
     if (nodes.length > 0) session.keepChain(nodes.map(({ id }) => id), edges);
   };
   const onedgecontextmenu = ({ edge, event }: { edge: Edge; event: MouseEvent }) => {
@@ -155,7 +156,7 @@
       const id = link.dataset.id;
       return d && id ? [{ id, d }] : [];
     });
-  const linkUnder = (node: FlowNode | null, dragged: FlowNode[]): string | null => {
+  const linkUnder = (node: Node | null, dragged: readonly Node[]): string | null => {
     if (!node || dragged.length !== 1) return null;
     const internal = getInternalNode(node.id);
     const { width, height } = internal?.measured ?? {};
@@ -177,16 +178,16 @@
 
   // Alt held as the drag starts — a copy goes with the pointer, the original stays (leaveCopiesBehind); the drag, the
   // copy and a drop into a link are one step
-  const onnodedragstart = ({ event, nodes }: { event: MouseEvent | TouchEvent; nodes: FlowNode[] }) => {
+  const onnodedragstart = ({ event, nodes }: { event: MouseEvent | TouchEvent; nodes: Node[] }) => {
     session.dragging = true;
     zonesShown = nodes.some(({ deletable }) => deletable !== false);
     if (event.altKey) session.leaveCopiesBehind(nodes.map(({ id }) => id));
   };
-  const onnodedrag = ({ event, targetNode, nodes }: { event: MouseEvent | TouchEvent; targetNode: FlowNode | null; nodes: FlowNode[] }) => {
+  const onnodedrag = ({ event, targetNode, nodes }: { event: MouseEvent | TouchEvent; targetNode: Node | null; nodes: Node[] }) => {
     overZone = onZone(event);
     session.dropLink = overZone ? null : linkUnder(targetNode, nodes);
   };
-  const onnodedragstop = ({ event, targetNode, nodes }: { event: MouseEvent | TouchEvent; targetNode: FlowNode | null; nodes: FlowNode[] }) => {
+  const onnodedragstop = ({ event, targetNode, nodes }: { event: MouseEvent | TouchEvent; targetNode: Node | null; nodes: Node[] }) => {
     if (zonesShown && onZone(event)) void deleteElements({ nodes });
     else if (targetNode && session.dropLink) session.insertOnLink(targetNode.id, session.dropLink);
     session.dropLink = null;

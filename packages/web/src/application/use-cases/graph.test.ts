@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { toast2signac } from "@xtc-toaster/toasts";
 import { INITIAL_DATA, PARAMS } from "@xtc-toaster/contract";
-import type { Edge } from "@xyflow/svelte";
+import type { FlowEdge } from "../entities";
 import {
   TOAST_GRAPH_VERSION,
   validateGraph,
@@ -280,7 +280,7 @@ describe("drawing links", () => {
   });
 
   test("a new link frees its target handle — other rows keep theirs", () => {
-    const ids = (edges: Edge[]) => edges.map(({ id }) => id);
+    const ids = (edges: FlowEdge[]) => edges.map(({ id }) => id);
     expect(
       ids(withoutTaken(flow().edges, link("nz", "cmp", "bottom"))),
     ).toEqual(["in-nz", "nz-cmp", "cmp-out"]);
@@ -611,7 +611,7 @@ describe("insertOnLink", () => {
     });
     return { nodes, edges };
   };
-  const links = (edges: Edge[] | null) =>
+  const links = (edges: FlowEdge[] | null) =>
     edges
       ?.map(
         ({ source, target, targetHandle }) =>
@@ -736,7 +736,7 @@ describe("insertOnLink", () => {
         },
         { id: "v", type: "value", data: { value: 1 } },
       );
-    const paramLinks = (edges: Edge[] | null) =>
+    const paramLinks = (edges: FlowEdge[] | null) =>
       edges
         ?.filter(({ sourceHandle }) => sourceHandle)
         .map(
@@ -1023,14 +1023,14 @@ describe("leaveCopiesBehind", () => {
     let n = 0;
     return () => `c${++n}`;
   };
-  const links = (edges: Edge[]) =>
+  const links = (edges: FlowEdge[]) =>
     edges
       .map(
         ({ source, sourceHandle, target, targetHandle }) =>
           `${source}${sourceHandle ? `.${sourceHandle}` : ""}>${target}${targetHandle ? `:${targetHandle}` : ""}`,
       )
       .sort();
-  const valid = (nodes: Parameters<typeof toGraph>[0], edges: Edge[]) =>
+  const valid = (nodes: Parameters<typeof toGraph>[0], edges: FlowEdge[]) =>
     expect(validateGraph(toGraph(nodes, edges))).toBeNull();
 
   test("one node: the copy left behind takes every link, the dragged one goes bare", () => {
@@ -1095,7 +1095,7 @@ describe("leaveCopiesBehind", () => {
 describe("keepChain", () => {
   // what xyflow does on delete: the nodes and every edge touching them go, keepChain runs on the rest
   const remove = (
-    flow: { nodes: Parameters<typeof keepChain>[0]; edges: Edge[] },
+    flow: { nodes: Parameters<typeof keepChain>[0]; edges: FlowEdge[] },
     ids: string[],
   ) => {
     const removed = {
@@ -1108,7 +1108,7 @@ describe("keepChain", () => {
     const edges = flow.edges.filter((edge) => !removed.edges.includes(edge));
     return links(keepChain(nodes, edges, removed));
   };
-  const links = (edges: Edge[]) =>
+  const links = (edges: FlowEdge[]) =>
     edges
       .map(
         ({ source, target, targetHandle }) =>

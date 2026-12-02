@@ -1,10 +1,10 @@
 <script lang="ts">
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import { CHANNELS } from "@xtc-toaster/contract";
-  import { NODE_LABELS, type FlowNodeOf } from "../../../application";
-  import { session } from "../../state";
+  import { NODE_LABELS } from "../../../application";
+  import { session, type ViewNodeOf } from "../../state";
 
-  let { id, data }: NodeProps<FlowNodeOf<"channel">> = $props();
+  let { id, data }: NodeProps<ViewNodeOf<"channel">> = $props();
 
   const onchange = ({ currentTarget }: Event & { currentTarget: HTMLSelectElement }) =>
     session.setNodeData(id, { channel: currentTarget.value as (typeof CHANNELS)[number] });

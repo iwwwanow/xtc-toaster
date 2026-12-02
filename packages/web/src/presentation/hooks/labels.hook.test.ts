@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { FlowGroup, FlowNode } from "../../application";
-import { delayRowLabel, paramLabel, trackLabel } from "./labels.hook";
+import { delayRowLabel, paramLabel, paramRowLabel } from "./labels.hook";
 
 const moveNode = {
   id: "m",
@@ -8,21 +8,6 @@ const moveNode = {
   position: { x: 0, y: 0 },
   data: { x: 7, y: 0 },
 } as FlowNode;
-
-describe("trackLabel", () => {
-  test("the name: the param from the link, no link or a removed source — from the id", () => {
-    const link = {
-      id: "e",
-      source: "m",
-      sourceHandle: "x",
-      target: "a",
-      targetHandle: "track-3",
-    };
-    expect(trackLabel([moveNode], [link], "a", "track-3")).toBe("move.x");
-    expect(trackLabel([moveNode], [], "a", "track-3")).toBe("track 3");
-    expect(trackLabel([], [link], "a", "track-3")).toBe("track 3");
-  });
-});
 
 describe("a group's instance", () => {
   const instance = {
@@ -67,6 +52,13 @@ describe("a group's instance", () => {
       paramLabel({ node: instance, param: "row-2", shift: 0 }, groups),
     ).toBe("group 1.blur.radius");
   });
+
+  test("a group's row drops the node and keeps the shift", () => {
+    expect(
+      paramRowLabel({ node: instance, param: "row-2", shift: 0 }, groups),
+    ).toBe("blur.radius");
+    expect(paramRowLabel({ node: moveNode, param: "x", shift: 3 })).toBe("x +3");
+  });
 });
 
 describe("tracks behind a delay", () => {
@@ -87,20 +79,6 @@ describe("tracks behind a delay", () => {
   ] as unknown as FlowNode[];
   const edges = [
     {
-      id: "1",
-      source: "m",
-      sourceHandle: "x",
-      target: "d",
-      targetHandle: "r1",
-    },
-    {
-      id: "2",
-      source: "d",
-      sourceHandle: "r1",
-      target: "a",
-      targetHandle: "track-1",
-    },
-    {
       id: "3",
       source: "m",
       sourceHandle: "y",
@@ -115,10 +93,6 @@ describe("tracks behind a delay", () => {
       targetHandle: "r1",
     },
   ];
-
-  test("a track's name goes through the delays", () => {
-    expect(trackLabel(nodes, edges, "a", "track-1")).toBe("move.x +3");
-  });
 
   test("a row shows the param wired into it, a free one — a hint", () => {
     expect(delayRowLabel(nodes, edges, "d2", "r1")).toBe("move.y +3");

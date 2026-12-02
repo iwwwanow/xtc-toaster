@@ -1,15 +1,17 @@
 <script lang="ts">
   import { Handle, Position, useUpdateNodeInternals, type NodeProps } from "@xyflow/svelte";
   import { DELAY_FRAMES } from "@xtc-toaster/contract";
-  import { withFreeRow } from "../../../application";
-  import { NODE_LABELS, type FlowNodeOf } from "../../../application";
+  import { WithFreeRowUseCase } from "../../../application";
+  import { NODE_LABELS } from "../../../application";
   import { delayRowLabel } from "../../hooks";
-  import { session } from "../../state";
+  import { session, type ViewNodeOf } from "../../state";
   import { Slider } from "../controls";
+
+  const withFreeRow = new WithFreeRowUseCase();
 
   // param → a row → a track (a value, a factor): every param wired through plays `frames` later (graphAtFrame).
   // No pixels in or out
-  let { id, data }: NodeProps<FlowNodeOf<"delay">> = $props();
+  let { id, data }: NodeProps<ViewNodeOf<"delay">> = $props();
 
   // the handles are inside the rows — xyflow re-measures them once the rows change
   const updateNodeInternals = useUpdateNodeInternals();
@@ -17,7 +19,7 @@
   // always a free row at the bottom: a param wired into it makes the next. It lands in the same history step as the
   // link that asked for it — both settle within one save
   $effect(() => {
-    const rows = withFreeRow(data.rows, session.edges, id);
+    const rows = withFreeRow.execute(data.rows, session.edges, id);
     if (rows === data.rows) return;
     session.setNodeData(id, { ...data, rows: [...rows] });
     queueMicrotask(() => updateNodeInternals(id));

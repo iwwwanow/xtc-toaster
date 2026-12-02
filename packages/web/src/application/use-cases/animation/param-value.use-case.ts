@@ -1,5 +1,5 @@
 import { ownParamValue } from "../groups";
-import type { FlowGroup, FlowNode } from "../graph";
+import type { FlowGroup, FlowNode } from "../../entities";
 
 // the value a param has in the node's own data; an instance's exposed one — its own, else the inner node's
 export class ParamValueUseCase {

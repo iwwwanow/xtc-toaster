@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { FlowNode } from "../graph";
+import type { FlowNode } from "../../entities";
 import { TrackParamUseCase } from "./track-param.use-case";
 
 const trackParam = new TrackParamUseCase();

@@ -14,13 +14,12 @@ import {
 import { toast2signac } from "@xtc-toaster/toasts";
 import {
   AddLinkedTrackUseCase,
-  AddTrackUseCase,
   AnimatedParamsUseCase,
   FrameGraphUseCase,
   ParamOfUseCase,
   ParamValueUseCase,
-  removeLayer,
-  removeRowEdges,
+  RemoveLayerUseCase,
+  RemoveRowEdgesUseCase,
   RemoveTrackUseCase,
   SeedTrackUseCase,
   TrackParamUseCase,
@@ -73,10 +72,11 @@ import { uploadImage } from "../../infrastructure";
 
 // the animation rules the store calls; the stage-5 ports take over the instances
 const addLinkedTrack = new AddLinkedTrackUseCase();
-const addTrack = new AddTrackUseCase();
 const animatedParams = new AnimatedParamsUseCase();
 const paramOf = new ParamOfUseCase();
 const paramValue = new ParamValueUseCase();
+const removeLayerUseCase = new RemoveLayerUseCase();
+const removeRowEdges = new RemoveRowEdgesUseCase();
 const removeTrackUseCase = new RemoveTrackUseCase();
 const seedTrackUseCase = new SeedTrackUseCase();
 const trackParam = new TrackParamUseCase();
@@ -566,9 +566,9 @@ class Session {
         node.id === nodeId && node.type === "layers",
     );
     if (!node) return;
-    this.edges = removeRowEdges(this.edges, nodeId, layerId);
+    this.edges = removeRowEdges.execute(this.edges, nodeId, layerId);
     this.setNodeData(nodeId, {
-      layers: removeLayer(node.data.layers, layerId),
+      layers: removeLayerUseCase.execute(node.data.layers, layerId),
     });
   }
 
@@ -651,7 +651,7 @@ class Session {
   removeTrack(nodeId: string, trackId: string) {
     const node = this.animationNode;
     if (node?.id !== nodeId) return;
-    this.edges = removeRowEdges(this.edges, nodeId, trackId);
+    this.edges = removeRowEdges.execute(this.edges, nodeId, trackId);
     this.setNodeData(nodeId, {
       ...node.data,
       tracks: removeTrackUseCase.execute(node.data.tracks, trackId),
@@ -708,19 +708,22 @@ class Session {
       )
     )
       return null;
-    const at = addLinkedTrack.execute(
+    const tracks = addLinkedTrack.execute(
       this.nodes,
       this.edges,
       node.id,
       node.data.tracks,
       paramOf.execute(this.nodes, this.edges, source, sourceHandle)?.node.id ?? source,
     );
-    const tracks = addTrack.execute(node.data.tracks, at);
+    // the row the input did not have — the use case owns where it went
+    const added = tracks.find(
+      ({ id }) => !node.data.tracks.some((track) => track.id === id),
+    )!;
     const link = {
       source,
       sourceHandle,
       target: node.id,
-      targetHandle: tracks[at]!.id,
+      targetHandle: added.id,
     };
     const nodes = this.nodes.map((n) =>
       n.id === node.id

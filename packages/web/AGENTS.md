@@ -41,11 +41,14 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
 - один класс = один публичный `execute`; связанные шаги — приватные методы;
 - порт приходит в конструктор, тест подменяет его фейком;
 - тест рядом: `<name>.use-case.test.ts`, один файл на юс-кейс;
-- образец — `application/use-cases/animation/` (этап 3): 18 юс-кейсов, хуки рядом в `presentation/hooks/`.
+- образцы — `application/use-cases/animation/` (18 юс-кейсов), `use-cases/layers/` (7),
+  `use-cases/delay/` (`with-free-row`); модель редактора — `application/entities/*.entity.ts`, без
+  типов xyflow (компоненты берут `ViewNodeOf` из `presentation/state/flow-view.util.ts`).
 
 ## Имена файлов
 
-`kebab-case.scope.ext`: `.use-case.ts`, `.component.svelte`, `.layout.svelte`, `.store.svelte.ts`,
+`kebab-case.scope.ext`: `.entity.ts` (модель редактора в `application/entities/`), `.use-case.ts`,
+`.component.svelte`, `.layout.svelte`, `.store.svelte.ts`,
 `.context.ts`, `.repository.ts`, `.hook.ts` / `.hook.svelte.ts`, `.util.ts` (чистый помощник
 представления, без рун), `.entrypoint.ts` / `.entrypoint.svelte` (точка входа). Без скоупа —
 `index.ts` и файлы в корне слоя (`composition-root.ts`, `entrypoints/main.ts`).
@@ -66,13 +69,14 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
 `bun run --filter @xtc-toaster/web lint` — `packages/web/eslint.config.js`, проектные правила в
 `packages/web/eslint/rules/`. Проверяет:
 
-- kebab-case и скоуп по дереву (`<name>.<scope>.<ext>`): `*.use-case.ts` только в
-  `application/use-cases/`, `*.repository.ts` — в `infrastructure/repositories/`, `*.component.svelte` —
+- kebab-case и скоуп по дереву (`<name>.<scope>.<ext>`): `*.entity.ts` только в
+  `application/entities/`, `*.use-case.ts` — в `application/use-cases/`, `*.repository.ts` — в
+  `infrastructure/repositories/`, `*.component.svelte` —
   в `presentation/components/`, `nodes/*-node.component.svelte`, `panels/*-panel.component.svelte`;
 - импорт между слоями — через баррель слоя, внутри `presentation`/`infrastructure` — через баррель
   директории;
-- `application` импортирует только `@xtc-toaster/contract`; `@xyflow/svelte` — пока только `import type`
-  (этап 4–5);
+- `application` импортирует только `@xtc-toaster/contract`; xyflow в нём больше нет (с этапа 4) —
+  компоненты берут узел в терминах xyflow из `presentation/state/flow-view.util.ts`;
 - направление зависимостей — `eslint-plugin-boundaries` (`boundaries/dependencies`): `entrypoints` → все
   три слоя, `presentation` и `infrastructure` → `application`, `application` → только себя; тесты из
   правила исключены, резолвер — `eslint-import-resolver-typescript`.
@@ -84,7 +88,7 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
 `web/presentation` в `app.entrypoint.svelte`.
 
 Временно открыто, отмечено `TODO` в правилах: плоские модули в `application/use-cases/` без скоупа —
-только у модулей этапа 4 (`layers`, `delay`, `history`, `graph`, `groups`); прямые импорты внутри
+только у модулей этапа 4 (`history`, `graph`, `groups`); прямые импорты внутри
 `application` (этап 4–5), `presentation` → `infrastructure` у `editor.store.svelte.ts` и
 `workspace.layout.svelte` (этап 5–6). `import-x/no-extraneous-dependencies` — этап 7. В CI lint не
 подключён.

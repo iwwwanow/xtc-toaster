@@ -1,8 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { AnimationTrack } from "@xtc-toaster/contract";
-import type { FlowNode } from "../graph";
+import type { FlowNode } from "../../entities";
 import { AddLinkedTrackUseCase } from "./add-linked-track.use-case";
-import { AddTrackUseCase } from "./add-track.use-case";
 
 describe("a track made by a wire dropped on + track", () => {
   const tracks: AnimationTrack[] = [
@@ -34,13 +33,18 @@ describe("a track made by a wire dropped on + track", () => {
 
   test("goes on top of its node's group, so the group stays in place; a new node's — on top", () => {
     const addLinkedTrack = new AddLinkedTrackUseCase();
-    expect(addLinkedTrack.execute(nodes, edges, "a", tracks, "c")).toBe(2);
-    expect(addLinkedTrack.execute(nodes, edges, "a", tracks, "m")).toBe(0);
-    expect(addLinkedTrack.execute(nodes, edges, "a", tracks, "new")).toBe(0);
-    expect(
-      new AddTrackUseCase()
-        .execute(tracks, 2)
-        .map(({ id }) => id),
-    ).toEqual(["track-1", "track-2", "track-4", "track-3"]);
+    const ids = (list: AnimationTrack[]) => list.map(({ id }) => id);
+    expect(ids(addLinkedTrack.execute(nodes, edges, "a", tracks, "c"))).toEqual([
+      "track-1",
+      "track-2",
+      "track-4",
+      "track-3",
+    ]);
+    expect(ids(addLinkedTrack.execute(nodes, edges, "a", tracks, "m"))[0]).toBe(
+      "track-4",
+    );
+    expect(ids(addLinkedTrack.execute(nodes, edges, "a", tracks, "new"))[0]).toBe(
+      "track-4",
+    );
   });
 });
