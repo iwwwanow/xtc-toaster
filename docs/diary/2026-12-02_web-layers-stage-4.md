@@ -2,8 +2,8 @@
 
 Продолжение рефакторинга `web` по слоям (`docs/backlog/2026-11-30_web-architecture.md`). Сначала разобрано
 ревью этапа 3 (правки — в `2026-12-01_web-layers-refactor.md`), затем начат этап 4: `application/entities`
-и юс-кейсы для `layers` / `delay`, во второй половине — для `groups`. Коммиты `7fd464d` и `2f8d074` в
-ветке `refactor/architecture`, запушены.
+и юс-кейсы для `layers` / `delay`, во второй половине — для `groups`. Коммиты `7fd464d`, `2f8d074`
+и `5ed31ee` в ветке `refactor/architecture`, запушены.
 
 ## Первая половина: entities, layers, delay
 
@@ -81,7 +81,7 @@
 `application/entities/`: `FlowRoot`, `levelIn`/`withLevel` (`flow.entity.ts`), `isInstance`/`groupOf`
 (`flow-group.entity.ts`), `groupItem`/`itemGroup` (`menu-item.entity.ts`).
 
-## Решения
+### Решения
 
 - **`Exposed.name` больше нет.** Подпись поля инстанса собирает `exposedParamLabel` из данных: у `Exposed`
   теперь `behind` — узел, параметр и сдвиг за задержками (`{ node, param, shift }`), — а `type`, `endParam`,
@@ -96,7 +96,7 @@
   group output): это ровно то, что снимает этап 5, — в файле `TODO(stage 5)`. `ungroup` для угла берёт
   только позиции (`cornerOf`), `measured` ему не нужен.
 
-## Подводные камни
+### Подводные камни
 
 - **`Exposed` ломал тесты подписями.** В `groups.test.ts` имена проверялись вместе с данными; после распила
   тесты юс-кейсов проверяют `behind`/`path`/`endParam`, а имена — `labels.hook.test.ts` (там уже был
@@ -111,7 +111,7 @@
 - **`nodeLabel` и регулярка `groupInput`**: `groupInput` → `group input`, поэтому карта в отказе
   `groupSelection` повторяет именно эти пять строк, а не `type`.
 
-## Проверки
+### Проверки
 
 `packages/web`: `bun run lint` — 0, `bun run typecheck` (svelte-check) — 0, `bun test` — 259 pass
 (48 файлов; было 254/41 — `groups.test.ts` распилен), `vite build` — 0. Корневой `bun run typecheck` —
