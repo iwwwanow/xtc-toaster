@@ -76,8 +76,8 @@
   скоупа — `index.ts` и файлы в корне слоя (`composition-root.ts`, `entrypoints/main.ts`).
   `TODO: уточнить слой для чистых помощников представления — .util.ts не окончательное решение`.
   С этапа 2 проверяется линтером: кебаб-кейс и соответствие скоупа дереву; в `application/use-cases/`
-  плоские `.ts` пока разрешены модулям этапа 4 (`history`, `graph`, `groups`) и только в его корне —
-  у `animation`, `layers` и `delay` лишь `.use-case.ts` и `.use-case.test.ts`.
+  плоские `.ts` пока разрешены модулям этапа 4 (`history`, `graph`) и только в его корне —
+  у `animation`, `layers`, `delay` и `groups` лишь `.use-case.ts` и `.use-case.test.ts`.
 - Юс-кейс — класс с единственным публичным `execute`; связанные шаги — приватные методы; тест рядом
   (`<name>.use-case.test.ts`), один тест-файл на юс-кейс, порт подменяется фейком.
 - Запросы идут через порт так же, как команды: `param-of`, `track-param`, `param-value`, `key-value-at`,
@@ -127,11 +127,47 @@
 (px, зум, линейка), плюс `arrange.hook.ts` и `row-drag.hook.svelte.ts`.
 
 `delayRowName` → `delayRowLabel` в `labels.hook.ts`; строка группы (`x +3`) — `paramRowLabel` оттуда же,
-имя группы — `nodeLabel` из `groups/`, так что дублирование ушло. `trackName` / `trackLabel` удалён:
+имя группы — `nodeLabel` оттуда же (с 02.12), так что дублирование ушло. `trackName` / `trackLabel` удалён:
 строку трека рисуют `paramRowLabel` плюс имя группы, отдельного потребителя у него не нашлось.
-`delay.ts` сократился до `withFreeRow`. `layerName` (`application/use-cases/layers.ts:27`) остался в `layers/`:
+`delay.ts` сократился до `withFreeRow`. `layerName`
+(`application/use-cases/layers/rename-layer.use-case.ts`) остался в `layers/`:
 `renameLayer` сравнивает имя с производным, а `application` хук импортировать не может — подпись и
 правило там одна функция.
+
+## Раскладка groups
+
+Решено 02.12, перед распилом `groups.ts` (519 строк). Юс-кейсы — в `use-cases/groups/`, по образцу
+`animation`/`layers`: один класс — один `execute`, тест рядом. Проверка из «Границы ответственности»:
+меняет тост — `application`, только показывает — `presentation`.
+
+`use-cases/groups/`:
+
+- `group-selection.use-case.ts` — `GroupSelectionUseCase`: выделение в группу (Ctrl+G). Отказ — строкой, как
+  было; имя `group N` — приватный шаг;
+- `ungroup.use-case.ts` — `UngroupUseCase`: инстанс обратно в узлы;
+- `without-unexposed.use-case.ts` — `WithoutUnexposedUseCase`: что правка внутри группы отнимает у её
+  инстансов (свои значения и связи наружу);
+- `exposed-params.use-case.ts` — `ExposedParamsUseCase`: экспонируемые параметры **без подписи** — `id`,
+  `node`, `param`, `behind` (узел/параметр за задержками и сдвиг), `type`, `endParam`, `path`, `bounds`,
+  `value`;
+- `param-bounds-of.use-case.ts` — `ParamBoundsOfUseCase`: границы параметра узла, у инстанса — по
+  экспонируемому;
+- `own-param-value.use-case.ts` — `OwnParamValueUseCase`: значение в данных узла, у инстанса — своё, иначе
+  внутреннего;
+- `holds.use-case.ts` — `HoldsUseCase`: группа не держит себя ни на какой глубине;
+- `create-instance.use-case.ts` — `CreateInstanceUseCase`: узел-инстанс из левого меню и при `group`.
+
+Модель, а не правило (в `application/entities/`): `FlowRoot` и переходы по уровню `levelIn` / `withLevel` —
+`flow.entity.ts`; `isInstance`, `groupOf` — `flow-group.entity.ts`, фабрика инстанса — юс-кейс
+`CreateInstanceUseCase`; `groupItem` / `itemGroup` (пункт меню `group:<id>`) —
+`menu-item.entity.ts` рядом с `MenuItem`.
+
+Подписи — `presentation/hooks/labels.hook.ts`: `nodeLabel`, `paramName`, `shiftLabel`, плюс
+`exposedParamLabel` (имя поля инстанса — `blur.radius`, через задержку `… +2`, через вложенный инстанс
+`group 1.rotate.angle`). У `Exposed` больше нет поля `name` — его собирает хук. `stepOf` (шаг слайдера по
+границам) — `components/controls/slider.util.ts`. Отказ `groupSelection` по фиксированному узлу остаётся
+строкой в юс-кейсе: это пять фиксированных имён (`input`, `output`, `animation`, `group input`,
+`group output`), а не подпись тоста.
 
 ## Дерево
 
@@ -153,7 +189,8 @@ packages/web/src/
 │     ├─ delay/                                 with-free-row
 │     ├─ history/                               undo, redo, record-step
 │     ├─ graph/                                 правила связей, contract↔domain без полей xyflow (этап 4)
-│     └─ groups/                                правила групп (этап 4)
+│     └─ groups/                                group-selection, ungroup, without-unexposed, exposed-params,
+│                                               param-bounds-of, own-param-value, holds, create-instance
 ├─ infrastructure/
 │  └─ repositories/
 │     ├─ in-memory-editor.repository.svelte.ts  живое состояние редактора
@@ -179,9 +216,10 @@ packages/web/src/
 ```
 
 Дерево — целевое. На 02.12 в нём нет `composition-root.ts`, `entrypoints/debug.entrypoint.ts`,
-`application/repositories/`, `use-cases/{history,graph,groups}` и подкаталогов `use-cases/*` кроме
-`animation`, `layers`, `delay`; `in-memory-*` репозиториев (этап 5), `editor.context.ts` (этап 6);
-`presentation/hooks/` с этапа 3 держит все хуки animation, `flow-view.util.ts` появился на этапе 4
+`application/repositories/`, `use-cases/history` и подкаталога `use-cases/graph` (плоский `graph.ts` ещё
+не распилен), `in-memory-*` репозиториев (этап 5), `editor.context.ts` (этап 6); `use-cases/groups` есть
+с 02.12; `presentation/hooks/` с этапа 3 держит все хуки animation, а с этапа 4 — и подписи групп
+(`labels.hook.ts`), `flow-view.util.ts` появился на этапе 4
 (`ViewNodeOf` — узел в терминах xyflow для компонентов). `composition-root.ts` в корне `src` появится
 на этапе 6.
 
@@ -203,14 +241,17 @@ packages/web/src/
    в `labels.hook.ts` (`trackLabel` удалён 02.12 как мёртвый), от `delay.ts` остался `withFreeRow`. Линтер:
    снят обход `index.test.ts`, плоские `.ts` разрешены только модулям этапа 4. Побочно — снят
    `vite-tsconfig-paths`.
-4. `layers`, `delay`, `history`, `graph`, `groups` + `application/entities`. Сделано 02.12 (`7fd464d`):
-   `entities/`
+4. `layers`, `delay`, `history`, `graph`, `groups` + `application/entities`. Сделано 02.12 (`7fd464d`,
+   вторая половина — `2f8d074`): `entities/`
    `*.entity.ts` без xyflow (`FlowNode`, `FlowEdge`, `FlowPosition`, `FlowGroup`, `Flow`, `Link`,
-   `MenuNodeType`/`MenuItem`); `use-cases/layers/` — 7 юс-кейсов классами, `use-cases/delay/` —
-   `WithFreeRowUseCase`; `application` больше не импортирует xyflow. Компоненты получают узел
+   `MenuNodeType`/`MenuItem`, плюс модель `FlowRoot` / `levelIn` / `withLevel`, `isInstance` / `groupOf`,
+   `groupItem` / `itemGroup`); `use-cases/layers/` — 7 юс-кейсов классами, `use-cases/delay/` —
+   `WithFreeRowUseCase`, `use-cases/groups/` — 8 юс-кейсов, подписи групп ушли в
+   `presentation/hooks/labels.hook.ts`, `stepOf` — в `controls/slider.util.ts`; `application` больше не
+   импортирует xyflow. Компоненты получают узел
    в терминах xyflow через `ViewNodeOf` из `presentation/state/flow-view.util.ts`, двойной
-   `bind:nodes`/`bind:edges` пока на месте — этап 5. Осталось в этапе 4: `history`, `graph`, `groups`
-   (см. «Не решено»: состав `groups/`; `history` — состояние, ждёт порт).
+   `bind:nodes`/`bind:edges` пока на месте — этап 5. Осталось в этапе 4: `graph`, `history` поверх порта —
+   этап 5.
 5. Store и порты: `EditorRepository`, DI в `main.ts` (до этапа 6 он и есть composition root),
    юс-кейсы поверх портов
    (`save-editor`, `load-editor`, `upload-image`, `render-frame`, `download-file`, `export-toast`),
@@ -281,9 +322,9 @@ xyflow пишет их через `bind:nodes` и `bind:edges`. Это **раз�
 
 ## Не решено
 
-- Состав `groups/`: подписи, экспонируемые параметры, инстансы, `groupSelection`/`ungroup`. Подпись —
-  хук (`presentation`), `groupSelection`/`ungroup` — юс-кейсы, экспонируемые параметры — правило тоста;
-  решается перед распилом `groups.ts`.
+- **`groups/` решён 02.12** — состав в «Раскладка groups»: юс-кейсы `group-selection`, `ungroup`,
+  `without-unexposed`, `exposed-params`, `param-bounds-of`, `own-param-value`, `holds`, `create-instance`;
+  подписи — в `labels.hook.ts` (`Exposed` без `name`), `stepOf` — в `slider.util.ts`.
 - `history`: класс держит состояние (`past`/`future`), поэтому юс-кейсами `undo`/`redo`/`record-step`
   станет только поверх порта — этап 5, вместе с `in-memory-history.repository.ts`. До тех пор
   `use-cases/history.ts` остаётся как есть.
