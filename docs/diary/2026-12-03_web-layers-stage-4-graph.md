@@ -1,9 +1,9 @@
 # 2026-12-03 — веб-слои, этап 4: graph, правила связей
 
 Продолжение `2026-12-02_web-layers-stage-4.md` по плану `docs/backlog/2026-11-30_web-architecture.md`.
-Заход 1 — распил `graph.ts` (488 строк) на правила связей; `graph.test.ts` (1449 строк) разложен по
-тестам юс-кейсов. Toast-файл и `toFlow` / `emptyFlow` / `createNode` отложены на заход 2, меню и подписи —
-на отдельный механический коммит.
+Три захода: 1 — распил `graph.ts` (488 строк) на правила связей, `graph.test.ts` (1449 строк) разложен по
+тестам юс-кейсов; 2 — toast-файл, `emptyFlow` и `createNode`; 3 — механический перенос меню и подписей в
+`presentation`. Этап 4 закрыт; `history` остался этапу 5.
 
 ## Решения до распила
 
@@ -69,10 +69,54 @@ contract 276, lib 190, toasts 8, web 265, server 132.
 В браузере не гоняли: connect/reconnect, drop на связь, delete с `keepChain`, Alt + drag, клики по группам
 из прошлого захода — поведение не менялось, только раскладка кода и вызовы через `execute`.
 
+## Заход 2: toast-файл, emptyFlow, createNode
+
+Остаток `flow-graph.ts` разложен по юс-кейсам (коммит `15599cd`):
+
+- `to-toast-file.use-case.ts` — `ToToastFileUseCase`; `from-toast-file.use-case.ts` —
+  `FromToastFileUseCase` и `ToastFileError` рядом с ним;
+- `empty-flow.use-case.ts` — `EmptyFlowUseCase`;
+- `create-node.use-case.ts` — `CreateNodeUseCase` (`hasInitialData` и `structuredClone` переехали сюда,
+  как `CreateInstanceUseCase` у групп).
+
+**Решение:** toast-файл — классы, не функции: экспорт / импорт — правило тоста («нарушишь — изменится файл
+тоста»), а класс держит один публичный `execute`, как все юс-кейсы. `ToastFileError` живёт в файле
+`from-toast-file.use-case.ts` и реэкспортируется баррелем. В `flow-graph.ts` остались только отображения
+(`toFlow`, `toGraph`, `scopeOf`, `levelOf`, `ROOT` / `Scope`, `isFixed`) — их зовут группы и store.
+
+Store и `local-storage-persist.repository.ts` держат модульные константы (`createNode`, `emptyFlow`,
+`toToastFile`, `fromToastFile`) и зовут `execute`; `test-toasts.test.ts` — тоже через класс.
+
+Тесты: `graph.test.ts`-остатки разложены — `to-toast-file.use-case.test.ts` (экспорт, отсутствие `export`
+при `{}`, настройки экспорта), `from-toast-file.use-case.test.ts` (round trip, раскладка при импорте,
+таблица отказов, param links через файл), `empty-flow.use-case.test.ts`, `create-node.use-case.test.ts`
+(начальные параметры, копия матрицы). В `flow-graph.test.ts` остались `toFlow` / `toGraph` / строки
+раскладки / param links.
+
+## Заход 3: меню и подписи
+
+Механический перенос (коммит `addf847`): `MENU_NODE_TYPES`, `NODE_TYPE_MIME`, `NODE_HINTS`,
+`NODE_CATEGORIES`, `isMenuNodeType` — `presentation/hooks/node-menu.hook.ts`; `NODE_LABELS` — в
+`presentation/hooks/labels.hook.ts`, где уже живёт `nodeLabel`. 21 компонент узла и панель меню берут
+подписи из `../../hooks`, `editor.component.svelte` — `isMenuNodeType` и `NODE_TYPE_MIME` из `../hooks`.
+`application` о меню больше не знает; `MenuNodeType` остался типом в `entities`.
+
+Тесты меню переехали в `presentation/hooks/node-menu.hook.test.ts`: категории, полнота подписей и
+подсказок, `isMenuNodeType`, «каждый пункт меню, брошенный как есть, проходит контракт» (через
+`CreateNodeUseCase`). В `create-node.use-case.test.ts` остались только начальные параметры.
+
+**Подводный камень:** первая замена пути дала `../../../hooks` — из `components/nodes/` это `src/`, а не
+`presentation/`; svelte-check поймал 21 ошибку, исправлено на `../../hooks` (у панели — так же).
+
+## Проверки после заходов 2–3
+
+`packages/web`: `bun run lint` — 0, `bun run typecheck` (svelte-check) — 0, `bun test` — 269 pass
+(61 файл), `vite build` — 0. Корневой `bun run typecheck` — зелено; `bun run test` — contract 276,
+lib 190, toasts 8, web 269, server 132. В браузере не гоняли: меню, перетаскивание узлов из меню,
+экспорт / импорт тоста, clear graph — поведение не менялось.
+
 ## Остаток
 
-- **Этап 4, заход 2**: toast-файл (`toToastFile` / `fromToastFile` / `ToastFileError`) и
-  `toFlow` / `emptyFlow` / `createNode` из `flow-graph.ts`; меню и подписи — отдельным механическим
-  коммитом в `presentation`.
+- **Этап 4 закрыт.** `history` — этап 5, поверх порта.
 - **Этап 5**: `EditorRepository`, `in-memory-*`, DI в `main.ts`, A → C; `history` поверх порта.
-- Браузерная проверка групп и правил связей — руками.
+- Браузерная проверка групп, правил связей и меню — руками.
