@@ -9,7 +9,7 @@
     SetBlendModeUseCase,
     ToggleLayerUseCase,
   } from "../../../application";
-  import { NODE_LABELS } from "../../../application";
+  import { NODE_LABELS } from "../../hooks";
   import { session, type ViewNodeOf } from "../../state";
   import { RowDrag } from "../../hooks";
 

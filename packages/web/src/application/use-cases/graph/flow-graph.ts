@@ -1,6 +1,4 @@
 import {
-  INITIAL_DATA,
-  PARAMS,
   parseToastGraph,
   TOAST_GRAPH_VERSION,
   type AnimationExport,
@@ -10,87 +8,12 @@ import {
   type NodeId,
   type ToastGraph,
 } from "@xtc-toaster/contract";
-import type {
-  Flow,
-  FlowEdge,
-  FlowGroup,
-  FlowNode,
-  FlowPosition,
-  MenuNodeType,
-} from "../../entities";
+import type { Flow, FlowEdge, FlowGroup, FlowNode, FlowPosition } from "../../entities";
 import { pixelLinks } from "./link";
 
 // The editor's model ↔ the toast: positions xyflow draws by, the graph the server and the toast file take back
-// (decided 02.12 — not a use case, so it stays a shared module of graph/, not contract or entities).
-
-// node types of the left menu: everything with params; input and output are fixed.
-// PARAMS — ranges (sliders), INITIAL_DATA — the rest (a select, a color, a matrix)
-export const MENU_NODE_TYPES = [...Object.keys(PARAMS), ...Object.keys(INITIAL_DATA)] as MenuNodeType[];
-// drag & drop from the menu onto the canvas carries the node type under this mime
-export const NODE_TYPE_MIME = "application/x-xtc-node-type";
-// ui name of a node type — the menu item and the node's legend: the contract type in words (decided 01.11 —
-// one name in web, contract, server and lib; turn3d reads «3d turn»)
-export const NODE_LABELS = {
-  selectColor: "select color",
-  selectVivid: "select vivid",
-  selectBright: "select bright",
-  channel: "channel",
-  fill: "fill",
-  tint: "tint",
-  colorNoise: "color noise",
-  opacity: "opacity",
-  blur: "blur",
-  move: "move",
-  rotate: "rotate",
-  scale: "scale",
-  skew: "skew",
-  turn3d: "3d turn",
-  corners: "corners",
-  matrix: "matrix",
-  layers: "layers",
-  animation: "animation",
-  delay: "delay",
-  value: "value",
-  factor: "factor",
-} as const satisfies Record<MenuNodeType, string>;
-
-// one phrase «what the node does» — a tooltip on the menu item
-export const NODE_HINTS = {
-  selectColor: "keeps pixels of one color, the rest goes transparent",
-  selectVivid: "keeps vivid (or dull) pixels",
-  selectBright: "keeps light (or dark) pixels",
-  channel: "keeps one of red / green / blue / alpha",
-  fill: "paints the whole picture one color",
-  tint: "paints what's visible, keeps transparency",
-  colorNoise: "shifts every pixel's color at random",
-  opacity: "makes the picture see-through",
-  blur: "softens the picture",
-  move: "shifts the picture",
-  rotate: "turns the picture around its center",
-  scale: "makes the picture bigger or smaller",
-  skew: "leans the picture",
-  turn3d: "turns the picture like a card",
-  corners: "drags the four corners",
-  matrix: "a raw 3×3 transform, for experts",
-  layers: "stacks pictures with blend modes",
-  animation: "changes numeric params from frame to frame, one per graph",
-  delay: "plays the params wired through it some frames later",
-  value: "one number for every param wired into it",
-  factor: "one share 0–1 of each wired param's own range",
-} as const satisfies Record<MenuNodeType, string>;
-
-// the left menu, a rule between groups; every menu type in exactly one (flow-graph.test.ts)
-export const NODE_CATEGORIES = [
-  { name: "select", types: ["selectColor", "selectVivid", "selectBright", "channel"] },
-  { name: "color", types: ["fill", "tint", "colorNoise", "opacity"] },
-  { name: "effect", types: ["blur"] },
-  { name: "move", types: ["move", "rotate", "scale", "skew", "turn3d", "corners", "matrix"] },
-  { name: "layers", types: ["layers"] },
-  { name: "animation", types: ["animation", "delay"] },
-  // the params wired into them take a value's number or a factor's share of their range
-  { name: "value", types: ["value", "factor"] },
-] as const satisfies readonly { name: string; types: readonly MenuNodeType[] }[];
-export const isMenuNodeType = (type: string): type is MenuNodeType => (MENU_NODE_TYPES as string[]).includes(type);
+// (decided 02.12 — not a use case, so it stays a shared module of graph/, not contract or entities). The left menu
+// and the node labels are presentation (03.12).
 
 const NODE_GAP_X = 400;
 const ROW_GAP_Y = 400;

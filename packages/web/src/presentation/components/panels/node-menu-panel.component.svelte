@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Panel } from "@xyflow/svelte";
-  import { NODE_CATEGORIES, NODE_HINTS, NODE_LABELS, NODE_TYPE_MIME } from "../../../application";
   import { groupItem, type MenuItem } from "../../../application";
+  import { NODE_CATEGORIES, NODE_HINTS, NODE_LABELS, NODE_TYPE_MIME } from "../../hooks";
   import { session } from "../../state";
 
   // dropped or not — the drag is over, the link under it isn't highlighted any more

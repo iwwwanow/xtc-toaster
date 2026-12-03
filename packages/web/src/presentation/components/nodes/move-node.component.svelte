@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import { PARAMS } from "@xtc-toaster/contract";
-  import { NODE_LABELS } from "../../../application";
+  import { NODE_LABELS } from "../../hooks";
   import { session, type ViewNodeOf } from "../../state";
   import { Slider } from "../controls";
 

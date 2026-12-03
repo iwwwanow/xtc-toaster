@@ -16,13 +16,17 @@
     type Viewport,
   } from "@xyflow/svelte";
   import { tick, untrack } from "svelte";
-  import { arrange, type ArrangeHandle, type ArrangeNode } from "../hooks";
+  import {
+    arrange,
+    isMenuNodeType,
+    NODE_TYPE_MIME,
+    type ArrangeHandle,
+    type ArrangeNode,
+  } from "../hooks";
   import { LinkEdge } from "./edges";
   import {
-    isMenuNodeType,
     itemGroup,
     LinkOntoNodeUseCase,
-    NODE_TYPE_MIME,
     type FlowNode,
     type Link,
     type MenuItem,

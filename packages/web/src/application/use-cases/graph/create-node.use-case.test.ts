@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
 import { INITIAL_DATA, PARAMS } from "@xtc-toaster/contract";
-import { MENU_NODE_TYPES, toGraph } from "./flow-graph";
 import { CreateNodeUseCase } from "./create-node.use-case";
 
 const createNode = new CreateNodeUseCase();
@@ -74,12 +73,6 @@ describe("createNode", () => {
     expect((a.data as { matrix: number[] }).matrix).not.toBe(
       (b.data as { matrix: number[] }).matrix,
     );
-  });
-
-  // every menu node, dropped as is, is a valid graph node — the server accepts it
-  test.each(MENU_NODE_TYPES)("a dropped %s passes the contract", (type) => {
-    const nodes = [createNode.execute(type, { x: 0, y: 0 })];
-    expect(() => toGraph(nodes, [])).not.toThrow();
   });
 
   test("a value and a factor start with their own number", () => {

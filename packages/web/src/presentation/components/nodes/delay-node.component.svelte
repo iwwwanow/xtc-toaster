@@ -2,7 +2,7 @@
   import { Handle, Position, useUpdateNodeInternals, type NodeProps } from "@xyflow/svelte";
   import { DELAY_FRAMES } from "@xtc-toaster/contract";
   import { WithFreeRowUseCase } from "../../../application";
-  import { NODE_LABELS } from "../../../application";
+  import { NODE_LABELS } from "../../hooks";
   import { delayRowLabel } from "../../hooks";
   import { session, type ViewNodeOf } from "../../state";
   import { Slider } from "../controls";

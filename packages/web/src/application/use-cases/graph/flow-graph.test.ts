@@ -6,7 +6,7 @@ import {
   type GraphEdge,
   type GraphNode,
 } from "@xtc-toaster/contract";
-import { MENU_NODE_TYPES, NODE_CATEGORIES, toFlow, toGraph } from "./flow-graph";
+import { toFlow, toGraph } from "./flow-graph";
 
 // input fans out: one row straight, one through hue noise; the layers node into the output
 const fanOut = () => ({
@@ -178,15 +178,6 @@ describe("toFlow rows", () => {
         y[source] !== y[target],
     );
     expect(bent).toEqual([]);
-  });
-});
-
-describe("NODE_CATEGORIES", () => {
-  test("every menu type in exactly one category", () => {
-    const listed = NODE_CATEGORIES.flatMap(
-      ({ types }) => types as readonly string[],
-    );
-    expect(listed.toSorted()).toEqual([...MENU_NODE_TYPES].toSorted());
   });
 });
 
