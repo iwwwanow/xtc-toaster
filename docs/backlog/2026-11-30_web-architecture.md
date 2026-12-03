@@ -30,7 +30,12 @@
   удалён 02.12 — потребителей не было), `delay.ts` сократился до `withFreeRow`. Двери, открытые до следующих этапов: `application` компонует свои
   модули напрямую (этап 5), плоские `<name>.ts` в `application/use-cases/` у модулей этапа 4. Тем же днём
   снят `vite-tsconfig-paths`: dev-сервер не резолвил `web/presentation` из `.svelte`-файла (плагин не
-  трогает `.svelte`-импортёров без `allowJs`), пути резолвит нативный Vite 8 (`resolve.tsconfigPaths`).
+  трогает `.svelte`-импортёров без `allowJs`), пути резолвит нативный Vite 8 (`resolve.tsconfigPaths`);
+- этап 4 продолжен 03.12: правила связей из `graph.ts` распилены на семь юс-кейсов (`use-cases/graph/`),
+  общий `flow-graph.ts` (тост ↔ модель редактора) и `link.ts` остались модулями директории, `linksUnder`
+  ушёл в `presentation/components/links.util.ts`. `graph.test.ts` распилен на тесты юс-кейсов и
+  `flow-graph.test.ts`. Осталось в этапе 4: toast-файл и `toFlow`/`emptyFlow`/`createNode` (заход 2),
+  меню и подписи — отдельным механическим коммитом.
 
 ## Граница ответственности
 
@@ -76,8 +81,9 @@
   скоупа — `index.ts` и файлы в корне слоя (`composition-root.ts`, `entrypoints/main.ts`).
   `TODO: уточнить слой для чистых помощников представления — .util.ts не окончательное решение`.
   С этапа 2 проверяется линтером: кебаб-кейс и соответствие скоупа дереву; в `application/use-cases/`
-  плоские `.ts` пока разрешены модулям этапа 4 (`history`, `graph`) и только в его корне —
-  у `animation`, `layers`, `delay` и `groups` лишь `.use-case.ts` и `.use-case.test.ts`.
+  плоские `.ts` разрешены только `history` (этап 5) и корню `use-cases/graph/` — `flow-graph.ts` и
+  `link.ts` не юс-кейсы; у `animation`, `layers`, `delay`, `groups` и остальных файлов `graph/` лишь
+  `.use-case.ts` и `.use-case.test.ts`.
 - Юс-кейс — класс с единственным публичным `execute`; связанные шаги — приватные методы; тест рядом
   (`<name>.use-case.test.ts`), один тест-файл на юс-кейс, порт подменяется фейком.
 - Запросы идут через порт так же, как команды: `param-of`, `track-param`, `param-value`, `key-value-at`,
@@ -169,6 +175,34 @@
 строкой в юс-кейсе: это пять фиксированных имён (`input`, `output`, `animation`, `group input`,
 `group output`), а не подпись тоста.
 
+## Раскладка graph
+
+Решено 03.12, перед распилом `graph.ts` (488 строк). Общий модуль — `use-cases/graph/flow-graph.ts`:
+`toFlow`, `emptyFlow`, `createNode`, `toGraph`, `scopeOf`, `levelOf`, `ROOT` / `Scope`, `isFixed` и левое меню
+(`MENU_NODE_TYPES`, `NODE_LABELS`, `NODE_HINTS`, `NODE_CATEGORIES`, `isMenuNodeType`, `NODE_TYPE_MIME`).
+Это отображение модели редактора в тост и обратно, а не правило: в `contract` и `entities` не переезжает,
+use-case-скоупа не получает. `../graph` из `groups/*` теперь баррель директории.
+
+Юс-кейсы правил связей — по одному классу с `execute`, тест рядом:
+
+- `can-connect` (`CanConnectUseCase`) — те же правила, что у сервера, на графе с новой связью; `without-taken`
+  внутри — приватный шаг;
+- `without-taken` — снимает связь, занявшую таргет, и связь того же параметра;
+- `with-link` — связь на место занятой, id как у xyflow;
+- `insert-on-link` — узел в связь A → B (`throughPixels` / `throughDelay` / `throughValue` приватные);
+- `link-onto-node` — провод на рамку узла, у `layers` — по строке под курсором;
+- `keep-chain` — удаление узла с переподключением A → B, каждая новая связь через `canConnect`;
+- `leave-copies-behind` — Alt + drag, копии на месте оригинала.
+
+`linkId` и `pixelLinks` — общий `use-cases/graph/link.ts` (плоский `.ts` в корне `graph/` разрешён линтером).
+`isFixed` остаётся в `flow-graph.ts`: это правило тоста (кого нельзя удалить и копировать), его зовут раскладка,
+`insert-on-link`, `leave-copies-behind` и панель выделения.
+
+`linksUnder` / `parseBezier` (и тип `Rect`) — `presentation/components/links.util.ts`: геометрия по нарисованным
+путям, жест мыши; правило тоста из неё не выводится. `canConnect` зовут только store и `editor.component.svelte`,
+композиция юс-кейсов не понадобилась. Toast-файл, `toFlow` / `emptyFlow` / `createNode` — заход 2;
+меню и подписи — отдельным механическим коммитом в `presentation`.
+
 ## Дерево
 
 ```
@@ -188,7 +222,9 @@ packages/web/src/
 │     │                                         set-blend-mode, move-row, remove-row-edges
 │     ├─ delay/                                 with-free-row
 │     ├─ history/                               undo, redo, record-step
-│     ├─ graph/                                 правила связей, contract↔domain без полей xyflow (этап 4)
+│     ├─ graph/                                 flow-graph (тост ↔ модель), link (id), can-connect, without-taken,
+│     │                                         with-link, insert-on-link, link-onto-node, keep-chain,
+│     │                                         leave-copies-behind
 │     └─ groups/                                group-selection, ungroup, without-unexposed, exposed-params,
 │                                               param-bounds-of, own-param-value, holds, create-instance
 ├─ infrastructure/
@@ -209,18 +245,19 @@ packages/web/src/
    ├─ hooks/                                    см. «Раскладка animation»
    └─ components/
       ├─ editor.component.svelte
+      ├─ links.util.ts                          связи под рамкой узла (геометрия нарисованных путей)
       ├─ edges/wire.component.svelte
       ├─ nodes/<type>-node.component.svelte     ×26, nodeTypes в nodes/index.ts
       ├─ controls/slider.component.svelte + slider.util.ts
       └─ panels/<name>-panel.component.svelte   ×7
 ```
 
-Дерево — целевое. На 02.12 в нём нет `composition-root.ts`, `entrypoints/debug.entrypoint.ts`,
-`application/repositories/`, `use-cases/history` и подкаталога `use-cases/graph` (плоский `graph.ts` ещё
-не распилен), `in-memory-*` репозиториев (этап 5), `editor.context.ts` (этап 6); `use-cases/groups` есть
-с 02.12; `presentation/hooks/` с этапа 3 держит все хуки animation, а с этапа 4 — и подписи групп
-(`labels.hook.ts`), `flow-view.util.ts` появился на этапе 4
-(`ViewNodeOf` — узел в терминах xyflow для компонентов). `composition-root.ts` в корне `src` появится
+Дерево — целевое. На 03.12 в нём нет `composition-root.ts`, `entrypoints/debug.entrypoint.ts`,
+`application/repositories/`, `use-cases/history` (этап 5), `in-memory-*` репозиториев (этап 5),
+`editor.context.ts` (этап 6); `use-cases/groups` есть с 02.12, `use-cases/graph` — с 03.12 (без toast-файла);
+`presentation/hooks/` с этапа 3 держит все хуки animation, а с этапа 4 — и подписи групп (`labels.hook.ts`),
+`flow-view.util.ts` появился на этапе 4 (`ViewNodeOf` — узел в терминах xyflow для компонентов),
+`links.util.ts` — на этапе 4 (`linksUnder` из `graph.ts`). `composition-root.ts` в корне `src` появится
 на этапе 6.
 
 ## Этапы
@@ -250,8 +287,10 @@ packages/web/src/
    `presentation/hooks/labels.hook.ts`, `stepOf` — в `controls/slider.util.ts`; `application` больше не
    импортирует xyflow. Компоненты получают узел
    в терминах xyflow через `ViewNodeOf` из `presentation/state/flow-view.util.ts`, двойной
-   `bind:nodes`/`bind:edges` пока на месте — этап 5. Осталось в этапе 4: `graph`, `history` поверх порта —
-   этап 5.
+   `bind:nodes`/`bind:edges` пока на месте — этап 5. Продолжение 03.12: `use-cases/graph/` — семь
+   юс-кейсов связей, общий `flow-graph.ts` и `link.ts`, `linksUnder` → `presentation/components/links.util.ts`,
+   `graph.test.ts` распилен. Осталось в этапе 4: toast-файл и `toFlow`/`emptyFlow`/`createNode` (заход 2),
+   меню и подписи — механическим коммитом; `history` поверх порта — этап 5.
 5. Store и порты: `EditorRepository`, DI в `main.ts` (до этапа 6 он и есть composition root),
    юс-кейсы поверх портов
    (`save-editor`, `load-editor`, `upload-image`, `render-frame`, `download-file`, `export-toast`),
@@ -325,6 +364,11 @@ xyflow пишет их через `bind:nodes` и `bind:edges`. Это **раз�
 - **`groups/` решён 02.12** — состав в «Раскладка groups»: юс-кейсы `group-selection`, `ungroup`,
   `without-unexposed`, `exposed-params`, `param-bounds-of`, `own-param-value`, `holds`, `create-instance`;
   подписи — в `labels.hook.ts` (`Exposed` без `name`), `stepOf` — в `slider.util.ts`.
+- **`graph/`, правила связей решены 03.12** — состав в «Раскладка graph». Остаток: toast-файл
+  (`toToastFile` / `fromToastFile` / `ToastFileError`) — классы по общему правилу или функции, решается на
+  месте (зовут store и `local-storage-persist.repository.ts`); `toFlow` / `emptyFlow` / `createNode` — там
+  же; меню и подписи (`NODE_LABELS`, `NODE_HINTS`, `NODE_CATEGORIES`, `MENU_NODE_TYPES`,
+  `isMenuNodeType`, `NODE_TYPE_MIME`) — механический перенос в `presentation` отдельным коммитом.
 - `history`: класс держит состояние (`past`/`future`), поэтому юс-кейсами `undo`/`redo`/`record-step`
   станет только поверх порта — этап 5, вместе с `in-memory-history.repository.ts`. До тех пор
   `use-cases/history.ts` остаётся как есть.
