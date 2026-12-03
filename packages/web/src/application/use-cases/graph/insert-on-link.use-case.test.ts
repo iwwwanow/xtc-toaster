@@ -1,10 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { INITIAL_DATA, TOAST_GRAPH_VERSION, type GraphEdge, type GraphNode } from "@xtc-toaster/contract";
 import type { FlowEdge } from "../../entities";
-import { createNode, toFlow } from "./flow-graph";
+import { toFlow } from "./flow-graph";
+import { CreateNodeUseCase } from "./create-node.use-case";
 import { InsertOnLinkUseCase } from "./insert-on-link.use-case";
 
 const insertOnLink = new InsertOnLinkUseCase();
+const createNode = new CreateNodeUseCase();
 
 // in → out, a free blur below; ids as the tests name them
 const chain = (...extra: GraphNode[]) => {
@@ -65,7 +67,7 @@ describe("insertOnLink", () => {
 
   test("the link into a layers row keeps its row", () => {
     const { nodes, edges } = toFlow(fanOut());
-    const free = createNode("blur", { x: 0, y: 0 });
+    const free = createNode.execute("blur", { x: 0, y: 0 });
     const result = insertOnLink.execute([...nodes, free], edges, free.id, "nz-cmp");
     expect(links(result)).toContain(`${free.id}>cmp:top`);
     expect(links(result)).toContain(`nz>${free.id}`);
@@ -143,7 +145,7 @@ describe("insertOnLink", () => {
         targetHandle: "t",
       },
     ];
-    const move = createNode("move", { x: 0, y: 0 });
+    const move = createNode.execute("move", { x: 0, y: 0 });
     expect(insertOnLink.execute([...nodes, move], param, move.id, "p")).toBeNull();
     expect(insertOnLink.execute(nodes, edges, "bl", "missing")).toBeNull();
   });

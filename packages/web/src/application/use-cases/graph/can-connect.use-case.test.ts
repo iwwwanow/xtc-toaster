@@ -4,10 +4,12 @@ import {
   type GraphEdge,
   type GraphNode,
 } from "@xtc-toaster/contract";
-import { createNode, scopeOf, toFlow } from "./flow-graph";
+import { scopeOf, toFlow } from "./flow-graph";
+import { CreateNodeUseCase } from "./create-node.use-case";
 import { CanConnectUseCase } from "./can-connect.use-case";
 
 const canConnect = new CanConnectUseCase();
+const createNode = new CreateNodeUseCase();
 
 // input fans out: one row straight, one through hue noise; the layers node into the output
 const fanOut = () => ({
@@ -232,7 +234,7 @@ describe("param links into a value", () => {
 
   test("a factor takes params the same way: many in, no pixels", () => {
     const { nodes, edges } = values();
-    const factor = createNode("factor", { x: 0, y: 0 });
+    const factor = createNode.execute("factor", { x: 0, y: 0 });
     const all = [...nodes, factor];
     // move.x leaves the value for the factor — one place per param
     const joined = [

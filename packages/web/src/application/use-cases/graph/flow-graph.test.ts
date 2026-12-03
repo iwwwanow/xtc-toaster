@@ -1,22 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { toast2signac } from "@xtc-toaster/toasts";
-import { INITIAL_DATA, PARAMS } from "@xtc-toaster/contract";
 import {
+  INITIAL_DATA,
   TOAST_GRAPH_VERSION,
   type GraphEdge,
   type GraphNode,
 } from "@xtc-toaster/contract";
-import {
-  createNode,
-  emptyFlow,
-  fromToastFile,
-  MENU_NODE_TYPES,
-  NODE_CATEGORIES,
-  toFlow,
-  toGraph,
-  toToastFile,
-  ToastFileError,
-} from "./flow-graph";
+import { MENU_NODE_TYPES, NODE_CATEGORIES, toFlow, toGraph } from "./flow-graph";
 
 // input fans out: one row straight, one through hue noise; the layers node into the output
 const fanOut = () => ({
@@ -119,90 +109,6 @@ describe("toFlow", () => {
   });
 });
 
-describe("createNode", () => {
-  test("a uuid, the drop position and the initial params", () => {
-    const node = createNode("colorNoise", { x: 10, y: 20 });
-    expect(node.id).toMatch(/^[0-9a-f-]{36}$/);
-    expect(node.position).toEqual({ x: 10, y: 20 });
-    expect(node.data).toEqual({
-      deviationCoefficient: PARAMS.colorNoise.deviationCoefficient.initial,
-    });
-  });
-
-  test("a hue mask starts with every param at its initial", () => {
-    const { data } = createNode("selectColor", { x: 0, y: 0 });
-    expect(data).toEqual({
-      hue: PARAMS.selectColor.hue.initial,
-      tolerance: PARAMS.selectColor.tolerance.initial,
-    });
-  });
-
-  test("a y-rotation starts with every param at its initial", () => {
-    const { data } = createNode("turn3d", { x: 0, y: 0 });
-    expect(data).toEqual({
-      angle: PARAMS.turn3d.angle.initial,
-      focalLength: PARAMS.turn3d.focalLength.initial,
-    });
-  });
-
-  test.each([
-    "blur",
-    "selectVivid",
-    "selectBright",
-    "move",
-    "rotate",
-    "scale",
-    "skew",
-    "corners",
-    "opacity",
-  ] as const)("%s starts with every param at its initial", (type) => {
-    const initials = Object.fromEntries(
-      Object.entries(PARAMS[type]).map(([name, { initial }]) => [
-        name,
-        initial,
-      ]),
-    );
-    expect<unknown>(createNode(type, { x: 0, y: 0 }).data).toEqual(initials);
-  });
-
-  test("an isolate channel starts on red", () => {
-    expect(createNode("channel", { x: 0, y: 0 }).data).toEqual({
-      channel: "red",
-    });
-  });
-
-  test.each(["matrix", "fill", "tint"] as const)(
-    "%s starts with its INITIAL_DATA",
-    (type) => {
-      expect<unknown>(createNode(type, { x: 0, y: 0 }).data).toEqual(
-        INITIAL_DATA[type],
-      );
-    },
-  );
-
-  test("two homographies don't share one matrix array", () => {
-    const a = createNode("matrix", { x: 0, y: 0 });
-    const b = createNode("matrix", { x: 0, y: 0 });
-    expect((a.data as { matrix: number[] }).matrix).not.toBe(
-      (b.data as { matrix: number[] }).matrix,
-    );
-  });
-
-  // every menu node, dropped as is, is a valid graph node — the server accepts it
-  test.each(MENU_NODE_TYPES)("a dropped %s passes the contract", (type) => {
-    const nodes = [createNode(type, { x: 0, y: 0 })];
-    expect(() => toGraph(nodes, [])).not.toThrow();
-  });
-
-  test("value and factor are in the menu, in a group of their own", () => {
-    expect(NODE_CATEGORIES.find(({ name }) => name === "value")?.types).toEqual(
-      ["value", "factor"],
-    );
-    expect(createNode("value", { x: 0, y: 0 }).data).toEqual({ value: 0 });
-    expect(createNode("factor", { x: 0, y: 0 }).data).toEqual({ factor: 0.5 });
-  });
-});
-
 describe("toGraph", () => {
   test("round-trips a toast", () => {
     const { nodes, edges } = toFlow(toast2signac);
@@ -227,6 +133,11 @@ describe("toGraph", () => {
     });
     expect(graph.edges[0]).toEqual({ id: "in-nz", source: "in", target: "nz" });
   });
+
+  test("no export settings — no field", () => {
+    const { nodes, edges } = toFlow(toast2signac);
+    expect(toGraph(nodes, edges, {})).not.toHaveProperty("export");
+  });
 });
 
 describe("layersNode graph", () => {
@@ -247,118 +158,6 @@ describe("layersNode graph", () => {
       source: "in",
       target: "nz",
     });
-  });
-});
-
-describe("toast file", () => {
-  const IMAGE_ID = "3f6c1a52-8e0b-4c1d-9a7e-2b5f4d6e8a90";
-  const withImage = () => {
-    const { nodes, edges } = toFlow(toast2signac);
-    return {
-      nodes: nodes.map((node) =>
-        node.type === "input" ? { ...node, data: { imageId: IMAGE_ID } } : node,
-      ),
-      edges,
-    };
-  };
-  const inputData = (nodes: ReturnType<typeof toFlow>["nodes"]) =>
-    nodes.find((node) => node.type === "input")?.data;
-
-  test("export drops the picture and ui fields — the graph only", () => {
-    const { nodes, edges } = withImage();
-    const file = JSON.parse(toToastFile(nodes, edges));
-    expect(file).toEqual({ ...toast2signac });
-    expect(JSON.stringify(file)).not.toContain(IMAGE_ID);
-  });
-
-  test("export → import round trip keeps the graph, the current picture stays in the input", () => {
-    const { nodes, edges } = withImage();
-    const imported = fromToastFile(toToastFile(nodes, edges), IMAGE_ID);
-    expect(toGraph(imported.nodes, imported.edges)).toEqual(
-      toGraph(nodes, edges),
-    );
-    expect(inputData(imported.nodes)).toEqual({ imageId: IMAGE_ID });
-  });
-
-  test("import rebuilds the layout by chain order", () => {
-    const { nodes } = fromToastFile(JSON.stringify(toast2signac), null);
-    expect(nodes.map(({ position }) => position)).toEqual(
-      toFlow(toast2signac).nodes.map(({ position }) => position),
-    );
-  });
-
-  const onlyInput = toast2signac.nodes.filter(({ type }) => type === "input");
-  test.each([
-    ["not json", "{", "not a json file"],
-    ["another json", JSON.stringify({ hello: "world" }), "not a toast file"],
-    [
-      "a param out of range",
-      JSON.stringify({
-        ...toast2signac,
-        nodes: toast2signac.nodes.map((node) =>
-          node.type === "colorNoise"
-            ? { ...node, data: { deviationCoefficient: 2 } }
-            : node,
-        ),
-      }),
-      "not a toast file",
-    ],
-    [
-      "a newer version",
-      JSON.stringify({ ...toast2signac, version: 2 }),
-      "not a toast file",
-    ],
-    [
-      "no output",
-      JSON.stringify({ ...toast2signac, nodes: onlyInput, edges: [] }),
-      "a toast needs exactly one input and one output",
-    ],
-    [
-      "two inputs",
-      JSON.stringify({
-        ...toast2signac,
-        nodes: [...toast2signac.nodes, { ...onlyInput[0], id: "in2" }],
-      }),
-      "a toast needs exactly one input and one output",
-    ],
-    [
-      "a cycle",
-      JSON.stringify({
-        ...fanOut(),
-        edges: [
-          ...fanOut().edges.slice(1),
-          { id: "cmp-nz", source: "cmp", target: "nz" },
-        ],
-      }),
-      "the graph loops",
-    ],
-    [
-      "duplicate ids",
-      JSON.stringify({
-        ...toast2signac,
-        nodes: toast2signac.nodes.map((node) =>
-          node.type === "selectColor" ? { ...node, id: "nz" } : node,
-        ),
-      }),
-      "duplicate node id",
-    ],
-  ])("import rejects %s with a message for the ui", (_, text, message) => {
-    expect(() => fromToastFile(text, null)).toThrow(
-      new ToastFileError(message),
-    );
-  });
-});
-
-describe("emptyFlow", () => {
-  test("input → output, the picture kept, both undeletable", () => {
-    const { nodes, edges } = emptyFlow("img-1");
-    expect(
-      nodes.map(({ type, data, deletable }) => ({ type, data, deletable })),
-    ).toEqual([
-      { type: "input", data: { imageId: "img-1" }, deletable: false },
-      { type: "output", data: {}, deletable: false },
-    ]);
-    expect(edges).toEqual([{ id: "in-out", source: "in", target: "out" }]);
   });
 });
 
@@ -427,38 +226,6 @@ describe("param links", () => {
   test("survive toFlow → toGraph", () => {
     const { nodes, edges } = toFlow(animated());
     expect(toGraph(nodes, edges).edges).toEqual(animated().edges);
-  });
-
-  test("survive export → import, keys and the export settings too", () => {
-    const graph = {
-      ...animated(),
-      export: {
-        format: "mp4" as const,
-        loop: { seconds: 2.5, wholeCycles: false },
-      },
-    };
-    const node = graph.nodes.find(({ type }) => type === "animation")!;
-    if (node.type === "animation")
-      node.data.tracks[0]!.keys = [{ frame: 9, value: 3 }];
-    const flow = toFlow(graph);
-    expect(flow.export).toEqual(graph.export);
-    const imported = fromToastFile(
-      toToastFile(flow.nodes, flow.edges, flow.export),
-      null,
-    );
-    expect(toGraph(imported.nodes, imported.edges).edges).toEqual(graph.edges);
-    expect(imported.nodes.find(({ id }) => id === "a")!.data).toEqual(
-      node.data,
-    );
-    expect(imported.export).toEqual(graph.export);
-  });
-
-  test("no export settings — no field in the toast", () => {
-    const { nodes, edges } = toFlow(animated());
-    expect(JSON.parse(toToastFile(nodes, edges, {}))).not.toHaveProperty(
-      "export",
-    );
-    expect(toGraph(nodes, edges, {})).not.toHaveProperty("export");
   });
 
   test("don't move the chain, the animation node gets a row below it", () => {

@@ -3,7 +3,6 @@ import {
   PARAMS,
   parseToastGraph,
   TOAST_GRAPH_VERSION,
-  validateGraph,
   type AnimationExport,
   type GraphEdge,
   type GraphNode,
@@ -23,12 +22,10 @@ import { pixelLinks } from "./link";
 
 // The editor's model ↔ the toast: positions xyflow draws by, the graph the server and the toast file take back
 // (decided 02.12 — not a use case, so it stays a shared module of graph/, not contract or entities).
-// Export / import of the toast file lives here too for now (stage 4 remainder).
 
 // node types of the left menu: everything with params; input and output are fixed.
 // PARAMS — ranges (sliders), INITIAL_DATA — the rest (a select, a color, a matrix)
 export const MENU_NODE_TYPES = [...Object.keys(PARAMS), ...Object.keys(INITIAL_DATA)] as MenuNodeType[];
-const hasInitialData = (type: MenuNodeType): type is keyof typeof INITIAL_DATA => type in INITIAL_DATA;
 // drag & drop from the menu onto the canvas carries the node type under this mime
 export const NODE_TYPE_MIME = "application/x-xtc-node-type";
 // ui name of a node type — the menu item and the node's legend: the contract type in words (decided 01.11 —
@@ -196,24 +193,6 @@ export const toFlow = (graph: ToastGraph): Flow => ({
   ...exportField(graph.export),
 });
 
-// «clear graph»: input → output, the picture stays
-export const emptyFlow = (imageId: string | null) =>
-  toFlow({
-    version: TOAST_GRAPH_VERSION,
-    nodes: [
-      { id: "in", type: "input", data: { imageId } },
-      { id: "out", type: "output", data: {} },
-    ],
-    edges: [{ id: "in-out", source: "in", target: "out" }],
-  });
-
-export const createNode = (type: MenuNodeType, position: FlowPosition): FlowNode => {
-  const data = hasInitialData(type)
-    ? structuredClone(INITIAL_DATA[type]) // a copy — the matrix array must not be shared between nodes
-    : Object.fromEntries(Object.entries(PARAMS[type]).map(([name, { initial }]) => [name, initial]));
-  return { id: crypto.randomUUID(), type, position, data } as FlowNode;
-};
-
 // strips ui fields (position, selected, measured, …) — server does not depend on xyflow
 export const toGraph = (nodes: FlowNode[], edges: FlowEdge[], settings?: AnimationExport, groups?: readonly FlowGroup[]): ToastGraph =>
   parseToastGraph({
@@ -246,36 +225,4 @@ export const levelOf = (nodes: readonly FlowNode[], edges: readonly (FlowEdge | 
   edges: edges.map(toGraphEdge),
 });
 
-// toast file: the graph only, imageId: null — a toast is a preset, not a picture.
-// whether to save the picture too is open — docs/backlog/2026-10-13_toast-export-with-image.md
-export const toToastFile = (nodes: FlowNode[], edges: FlowEdge[], settings?: AnimationExport, groups?: readonly FlowGroup[]): string => {
-  const graph = toGraph(nodes, edges, settings, groups);
-  const withoutImage = graph.nodes.map((node) => (node.type === "input" ? { ...node, data: { imageId: null } } : node));
-  return `${JSON.stringify({ ...graph, nodes: withoutImage }, null, 2)}\n`;
-};
 
-// shown in the ui; the details go to console.error
-export class ToastFileError extends Error {}
-
-// same schema as ws messages, plus what the editor relies on: one input, one output, unique ids.
-// the picture stays — the current imageId goes into the input
-export const fromToastFile = (text: string, imageId: string | null): Flow => {
-  let graph: ToastGraph;
-  try {
-    graph = parseToastGraph(JSON.parse(text));
-  } catch (error) {
-    console.error("toast import failed", error);
-    throw new ToastFileError(error instanceof SyntaxError ? "not a json file" : "not a toast file");
-  }
-  const count = (type: GraphNode["type"]) => graph.nodes.filter((node) => node.type === type).length;
-  if (count("input") !== 1 || count("output") !== 1) {
-    throw new ToastFileError("a toast needs exactly one input and one output");
-  }
-  if (new Set(graph.nodes.map(({ id }) => id)).size !== graph.nodes.length) throw new ToastFileError("duplicate node id");
-  // links the editor would refuse (a cycle, two into one input, …)
-  const issue = validateGraph(graph);
-  if (issue) throw new ToastFileError(issue.message);
-
-  const nodes = graph.nodes.map((node) => (node.type === "input" ? { ...node, data: { imageId } } : node));
-  return toFlow({ ...graph, nodes });
-};

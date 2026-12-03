@@ -1,12 +1,14 @@
 import type { Edge, XYPosition } from "@xyflow/svelte";
 import type { AnimationExport } from "@xtc-toaster/contract";
 import {
-  fromToastFile,
+  FromToastFileUseCase,
   toGraph,
   type Flow,
   type FlowGroup,
   type FlowNode,
 } from "../../application";
+
+const fromToastFile = new FromToastFileUseCase();
 
 // the editor survives a page reload: the graph with its picture, groups and export settings, and where the nodes stand
 // (a group's inside — under `groupPositions`, by the group's id).
@@ -64,7 +66,7 @@ export const fromSaved = (text: string | null): Flow | null => {
     const { graph, positions, groupPositions } = JSON.parse(
       text,
     ) as Partial<Saved>;
-    const flow = fromToastFile(JSON.stringify(graph), imageIdOf(graph));
+    const flow = fromToastFile.execute(JSON.stringify(graph), imageIdOf(graph));
     const placed = (nodes: FlowNode[], at: Positions | undefined) =>
       nodes.map((node) => {
         const position = at?.[node.id];

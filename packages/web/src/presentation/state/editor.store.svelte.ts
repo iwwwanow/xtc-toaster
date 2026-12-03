@@ -17,8 +17,11 @@ import {
   AnimatedParamsUseCase,
   CanConnectUseCase,
   CreateInstanceUseCase,
+  CreateNodeUseCase,
+  EmptyFlowUseCase,
   ExposedParamsUseCase,
   FrameGraphUseCase,
+  FromToastFileUseCase,
   GroupSelectionUseCase,
   HoldsUseCase,
   InsertOnLinkUseCase,
@@ -31,6 +34,7 @@ import {
   RemoveRowEdgesUseCase,
   RemoveTrackUseCase,
   SeedTrackUseCase,
+  ToToastFileUseCase,
   TrackParamUseCase,
   UngroupUseCase,
   WithLinkUseCase,
@@ -40,15 +44,11 @@ import {
 import { clampPlayhead, nextFrame, nodeLabel } from "../hooks";
 import { base64ToBlob, outputFileName, saveBlob } from "../../infrastructure";
 import {
-  createNode,
-  emptyFlow,
-  fromToastFile,
   groupOf,
   itemGroup,
   scopeOf,
   toFlow,
   toGraph,
-  toToastFile,
   ToastFileError,
   type Flow,
   type FlowGroup,
@@ -72,7 +72,10 @@ const addLinkedTrack = new AddLinkedTrackUseCase();
 const animatedParams = new AnimatedParamsUseCase();
 const canConnectUseCase = new CanConnectUseCase();
 const createInstance = new CreateInstanceUseCase();
+const createNode = new CreateNodeUseCase();
+const emptyFlow = new EmptyFlowUseCase();
 const exposedParams = new ExposedParamsUseCase();
+const fromToastFile = new FromToastFileUseCase();
 const groupSelection = new GroupSelectionUseCase();
 const holds = new HoldsUseCase();
 const insertOnLinkUseCase = new InsertOnLinkUseCase();
@@ -85,6 +88,7 @@ const removeLayerUseCase = new RemoveLayerUseCase();
 const removeRowEdges = new RemoveRowEdgesUseCase();
 const removeTrackUseCase = new RemoveTrackUseCase();
 const seedTrackUseCase = new SeedTrackUseCase();
+const toToastFile = new ToToastFileUseCase();
 const trackParam = new TrackParamUseCase();
 const ungroupUseCase = new UngroupUseCase();
 const withLinkUseCase = new WithLinkUseCase();
@@ -490,7 +494,7 @@ class Session {
         : null;
     if (item === "animation" && (this.animationNode || this.openGroup))
       return null;
-    return createNode(item as MenuNodeType, position);
+    return createNode.execute(item as MenuNodeType, position);
   }
 
   // a group no instance uses goes from the left menu; one step
@@ -871,7 +875,7 @@ class Session {
   }
 
   exportToast() {
-    const file = toToastFile(
+    const file = toToastFile.execute(
       this.rootNodes,
       this.rootEdges,
       this.exportSettings,
@@ -886,7 +890,7 @@ class Session {
   // input → output, the picture stays
   clearGraph() {
     this.recordHistory(); // an edit still settling stays a step of its own
-    this.setFlow(emptyFlow(this.imageId));
+    this.setFlow(emptyFlow.execute(this.imageId));
     this.stop();
     this.playhead = 0;
     this.replaced++;
@@ -896,7 +900,7 @@ class Session {
   // true — the graph is replaced, the layout rebuilt; the uploaded picture stays
   async importToast(file: File): Promise<boolean> {
     try {
-      const flow = fromToastFile(await file.text(), this.imageId);
+      const flow = fromToastFile.execute(await file.text(), this.imageId);
       this.recordHistory();
       this.setFlow(flow);
       this.stop();
