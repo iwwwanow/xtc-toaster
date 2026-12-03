@@ -1,4 +1,4 @@
-import type { Edge, XYPosition } from "@xyflow/svelte";
+import type { XYPosition } from "@xyflow/svelte";
 import {
   drivenValues,
   expandGroups,
@@ -46,21 +46,26 @@ import { base64ToBlob, outputFileName, saveBlob } from "../../infrastructure";
 import {
   groupOf,
   itemGroup,
+  levelIn,
   scopeOf,
   toFlow,
   toGraph,
   ToastFileError,
+  type EditorRepository,
   type Flow,
+  type FlowEdge,
   type FlowGroup,
   type FlowNode,
   type FlowNodeOf,
   type Link,
   type MenuItem,
   type MenuNodeType,
+  type Scope,
 } from "../../application";
 import { History } from "../../application";
 import {
   fromSaved,
+  InMemoryEditorRepository,
   loadSaved,
   toSaved,
 } from "../../infrastructure";
@@ -99,6 +104,14 @@ const withoutUnexposed = new WithoutUnexposedUseCase();
 // the editor as it was before the reload, else the default toast
 const initial = fromSaved(loadSaved()) ?? toFlow(toast2signac);
 
+// the live toast; DI takes it over with the stage-5 ports (entrypoints/main.ts)
+const repository = new InMemoryEditorRepository({
+  nodes: initial.nodes,
+  edges: initial.edges,
+  groups: initial.groups ?? [],
+  export: initial.export ?? {},
+});
+
 const UPLOAD_ERRORS: Record<string, string> = {
   // the server checks megapixels and bytes; MP read like MB (the sister's test), so one number in MB: a photo
   // jpeg is ≈ 0.5 MB per MP — the pixel limit binds first. Approximate: a png of the same size passes at several MB
@@ -121,10 +134,26 @@ const keepUi = (next: FlowNode[], was: readonly FlowNode[]): FlowNode[] => {
 };
 
 class Session {
-  // the toast's root level and its group definitions (each one's inside a level of its own, with positions)
-  private rootNodes = $state.raw<FlowNode[]>(initial.nodes);
-  private rootEdges = $state.raw<Edge[]>(initial.edges);
-  groups = $state.raw<FlowGroup[]>(initial.groups ?? []);
+  // the toast's state is the repository's — the root level and the group definitions (each one's inside a level of
+  // its own, with positions); the store reads and writes it, a level at a time (levelIn / withLevel)
+  private get rootNodes() {
+    return this.repository.flow.nodes;
+  }
+  private set rootNodes(nodes: FlowNode[]) {
+    this.repository.write({ ...this.repository.flow, nodes });
+  }
+  private get rootEdges() {
+    return this.repository.flow.edges;
+  }
+  private set rootEdges(edges: FlowEdge[]) {
+    this.repository.write({ ...this.repository.flow, edges });
+  }
+  get groups(): FlowGroup[] {
+    return this.repository.flow.groups;
+  }
+  set groups(groups: FlowGroup[]) {
+    this.repository.write({ ...this.repository.flow, groups });
+  }
   // the levels opened, from the root down: empty — the root on screen, else the last group's inside (a group opened
   // inside another goes on the path, 19.11); ui state, not in the toast. A group gone (an undo before it was made) —
   // the path stops above it
@@ -142,17 +171,17 @@ class Session {
 
   // the level on screen, as SvelteFlow binds it — the root's nodes and links or the open group's
   get nodes(): FlowNode[] {
-    return this.openGroup?.nodes ?? this.rootNodes;
+    return levelIn(this.repository.flow, this.openGroup?.id ?? null).nodes;
   }
   set nodes(nodes: FlowNode[]) {
     const open = this.openGroup;
     if (open) this.setOpenGroup({ ...open, nodes });
     else this.rootNodes = nodes;
   }
-  get edges(): Edge[] {
-    return this.openGroup?.edges ?? this.rootEdges;
+  get edges(): FlowEdge[] {
+    return levelIn(this.repository.flow, this.openGroup?.id ?? null).edges;
   }
-  set edges(edges: Edge[]) {
+  set edges(edges: FlowEdge[]) {
     const open = this.openGroup;
     if (open) this.setOpenGroup({ ...open, edges });
     else this.rootEdges = edges;
@@ -161,25 +190,26 @@ class Session {
   // longer exposed — their own values for it and their links out of it (withoutUnexposed); the same edit, the same
   // history step
   private setOpenGroup(edited: FlowGroup) {
-    const groups = this.groups.map((group) =>
+    const root = this.repository.flow;
+    const groups = root.groups.map((group) =>
       group.id === edited.id ? edited : group,
     );
     const pruned = withoutUnexposed.execute({
-      nodes: this.rootNodes,
-      edges: this.rootEdges,
+      nodes: root.nodes,
+      edges: root.edges,
       groups,
     });
-    this.groups = pruned.groups;
-    if (pruned.nodes !== this.rootNodes) this.rootNodes = pruned.nodes;
-    if (pruned.edges !== this.rootEdges) this.rootEdges = pruned.edges;
+    this.repository.write({
+      ...root,
+      nodes: pruned.nodes,
+      edges: pruned.edges,
+      groups: pruned.groups,
+    });
   }
   // the level on screen inside the whole toast — every check of an edit (a link, a drop, a delete) sees what it touches
-  scope = $derived(
-    scopeOf(
-      { nodes: this.rootNodes, edges: this.rootEdges, groups: this.groups },
-      this.openGroup?.id ?? null,
-    ),
-  );
+  get scope(): Scope {
+    return scopeOf(this.repository.flow, this.openGroup?.id ?? null);
+  }
 
   connected = $state(false);
   // the socket closed (a deploy restarts the container, the network dropped) and is reconnecting —
@@ -200,9 +230,11 @@ class Session {
   importError = $state<string | null>(null);
 
   // undo / redo: snapshots of the editor, a step once an edit settles (App → recordHistory)
-  private history = new History(
-    toSaved(initial.nodes, initial.edges, initial.export, initial.groups),
-  );
+  private history: History;
+
+  constructor(private readonly repository: EditorRepository) {
+    this.history = new History(this.snapshot());
+  }
   canUndo = $state(false);
   canRedo = $state(false);
 
@@ -220,7 +252,12 @@ class Session {
   replaced = $state(0);
 
   // how render-animation writes the file (format, loop) — the toast's, saved with it; {} — the defaults
-  exportSettings = $state.raw<AnimationExport>(initial.export ?? {});
+  get exportSettings(): AnimationExport {
+    return this.repository.export;
+  }
+  set exportSettings(settings: AnimationExport) {
+    this.repository.writeExport(settings);
+  }
   exportFormat = $derived<AnimationFormat>(this.exportSettings.format ?? "gif");
 
   // a render-animation running: frames done of frames; null — no export
@@ -289,12 +326,8 @@ class Session {
 
   // the whole editor as persist saves it and the history steps through it — every level, not just the one on screen
   snapshot() {
-    return toSaved(
-      this.rootNodes,
-      this.rootEdges,
-      this.exportSettings,
-      this.groups,
-    );
+    const { nodes, edges, groups, export: settings } = this.repository.flow;
+    return toSaved(nodes, edges, settings, groups);
   }
 
   private syncHistory() {
@@ -347,17 +380,20 @@ class Session {
 
   // a whole flow in place of the editor's (import, clear, an undo); `keep` — the nodes keep what xyflow measured
   private setFlow(flow: Flow, keep = false) {
+    const root = this.repository.flow;
     const groups = flow.groups ?? [];
-    const was = new Map(this.groups.map((group) => [group.id, group.nodes]));
-    this.rootNodes = keep ? keepUi(flow.nodes, this.rootNodes) : flow.nodes;
-    this.rootEdges = flow.edges;
-    this.groups = keep
-      ? groups.map((group) => ({
-          ...group,
-          nodes: keepUi(group.nodes, was.get(group.id) ?? []),
-        }))
-      : groups;
-    this.exportSettings = flow.export ?? {};
+    const was = new Map(root.groups.map((group) => [group.id, group.nodes]));
+    this.repository.write({
+      nodes: keep ? keepUi(flow.nodes, root.nodes) : flow.nodes,
+      edges: flow.edges,
+      groups: keep
+        ? groups.map((group) => ({
+            ...group,
+            nodes: keepUi(group.nodes, was.get(group.id) ?? []),
+          }))
+        : groups,
+      export: flow.export ?? {},
+    });
     this.view = keep ? this.openPath.map(({ id }) => id) : [];
   }
 
@@ -525,7 +561,7 @@ class Session {
   }
 
   // after a delete: the deleted nodes' sources linked to what they fed (keepChain)
-  keepChain(nodes: string[], edges: Edge[]) {
+  keepChain(nodes: string[], edges: readonly FlowEdge[]) {
     const gone = new Set(nodes);
     const left = this.edges.filter(
       ({ source, target }) => !gone.has(source) && !gone.has(target),
@@ -955,4 +991,4 @@ class Session {
   }
 }
 
-export const session = new Session();
+export const session = new Session(repository);

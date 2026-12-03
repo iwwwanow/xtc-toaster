@@ -38,6 +38,11 @@
   подписи — в `presentation/hooks/` (`node-menu.hook.ts`, `NODE_LABELS` — в `labels.hook.ts`).
   `graph.test.ts` распилен по юс-кейсам и `flow-graph.test.ts`. `history` остаётся этапу 5 — только
   поверх порта.
+- этап 5 начат 03.12: `application/repositories/editor.repository.ts` — порт (`flow` / `write` / `export` /
+  `writeExport`), `infrastructure/repositories/in-memory-editor.repository.svelte.ts` — реализация на
+  `$state.raw`; store читает и пишет тост только через порт, уровень — по-прежнему `levelIn` /
+  `withLevel`. `bind:nodes` / `bind:edges` пока на месте: переход A → C и `HistoryRepository` —
+  следующие заходы, поведение не менялось.
 
 ## Граница ответственности
 
@@ -266,10 +271,11 @@ packages/web/src/
       └─ panels/<name>-panel.component.svelte   ×7
 ```
 
-Дерево — целевое. На 03.12 в нём нет `composition-root.ts`, `entrypoints/debug.entrypoint.ts`,
-`application/repositories/`, `use-cases/history` (этап 5), `in-memory-*` репозиториев (этап 5),
-`editor.context.ts` (этап 6). `use-cases/groups` есть с 02.12, `use-cases/graph` — с 03.12 (юс-кейсы,
-`flow-graph.ts`, `link.ts`); `presentation/hooks/` с этапа 3 держит все хуки animation, а с этапа 4 — ещё
+Дерево — целевое. На 03.12 в нём есть `application/repositories/` (`EditorRepository`) и оба
+`in-memory-*` (`InMemoryEditorRepository` — с этапа 5), а также `use-cases/groups` (02.12) и
+`use-cases/graph` (03.12). Нет `composition-root.ts`, `entrypoints/debug.entrypoint.ts`,
+`use-cases/history`, `in-memory-history.repository.ts` и `editor.context.ts` — этапы 5–6.
+`presentation/hooks/` с этапа 3 держит все хуки animation, а с этапа 4 — ещё
 подписи групп и узлов (`labels.hook.ts`) и меню (`node-menu.hook.ts`); `flow-view.util.ts` появился на
 этапе 4 (`ViewNodeOf` — узел в терминах xyflow для компонентов), `links.util.ts` — на этапе 4
 (`linksUnder` из `graph.ts`). `composition-root.ts` в корне `src` появится на этапе 6.
@@ -310,7 +316,9 @@ packages/web/src/
 5. Store и порты: `EditorRepository`, DI в `main.ts` (до этапа 6 он и есть composition root),
    юс-кейсы поверх портов
    (`save-editor`, `load-editor`, `upload-image`, `render-frame`, `download-file`, `export-toast`),
-   и переход A → C из раздела «Особо важный пункт».
+   и переход A → C из раздела «Особо важный пункт». Начат 03.12: порт и `InMemoryEditorRepository`,
+   store читает и пишет через репозиторий, `bind:nodes` / `bind:edges` пока остаются. Осталось:
+   `history` поверх `HistoryRepository`, DI в `main.ts`, юс-кейсы поверх портов и сам A → C.
 6. Presentation и entrypoints: `workspace.layout.svelte` получает зависимости пропсами; DI из `main.ts`
    переезжает в `composition-root.ts`, mount/connect/debug остаются в `entrypoints/`.
 7. Мелочи: prettier для svelte в conform, `<leader>in` убрать, ресерч `paramOf` vs `paramSources`,

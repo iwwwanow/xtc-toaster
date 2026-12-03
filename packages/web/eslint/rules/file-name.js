@@ -8,7 +8,14 @@ const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SCOPES = [
   { suffix: ".entity.ts", dirs: ["application/entities"] },
   { suffix: ".repository.test.ts", dirs: ["infrastructure/repositories"] },
-  { suffix: ".repository.ts", dirs: ["infrastructure/repositories"] },
+  {
+    suffix: ".repository.svelte.ts",
+    dirs: ["infrastructure/repositories"],
+  },
+  {
+    suffix: ".repository.ts",
+    dirs: ["application/repositories", "infrastructure/repositories"],
+  },
   { suffix: ".use-case.test.ts", dirs: ["application/use-cases"] },
   { suffix: ".use-case.ts", dirs: ["application/use-cases"] },
   { suffix: ".store.svelte.ts", dirs: ["presentation/state"] },
