@@ -21,19 +21,21 @@
   import {
     isMenuNodeType,
     itemGroup,
-    linkOntoNode,
-    linksUnder,
+    LinkOntoNodeUseCase,
     NODE_TYPE_MIME,
     type FlowNode,
     type Link,
     type MenuItem,
   } from "../../application";
   import { nodeTypes } from "./nodes";
+  import { linksUnder } from "./links.util";
   import { ActionsPanel, ConnectionPanel, DragZones, GroupPanel, NodeMenu, SelectionToolbar, VersionPanel } from "./panels";
   import { session } from "../state";
 
   const { screenToFlowPosition, deleteElements, fitView, getInternalNode, getViewport, setViewport } = useSvelteFlow<Node, Edge>();
   const nodesInitialized = useNodesInitialized();
+
+  const linkOntoNode = new LinkOntoNodeUseCase();
 
   // elk needs the real sizes and handle positions — only measured nodes have them; false — not all measured yet
   const arrangeNodes = async (): Promise<boolean> => {
@@ -218,7 +220,7 @@
     const node = top?.closest<HTMLElement>(".svelte-flow__node")?.dataset.id;
     if (!top || !node) return null;
     const row = top.closest<HTMLElement>("[data-row]")?.dataset.row ?? null;
-    const link = linkOntoNode(session.nodes, session.edges, source, node, row, keep, session.scope);
+    const link = linkOntoNode.execute(session.nodes, session.edges, source, node, row, keep, session.scope);
     return link && { node, link };
   };
 

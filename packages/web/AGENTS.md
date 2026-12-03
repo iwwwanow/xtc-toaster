@@ -42,9 +42,10 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
 - порт приходит в конструктор, тест подменяет его фейком;
 - тест рядом: `<name>.use-case.test.ts`, один файл на юс-кейс;
 - образцы — `application/use-cases/animation/` (18 юс-кейсов), `use-cases/layers/` (7),
-  `use-cases/groups/` (8), `use-cases/delay/` (`with-free-row`); подписи — `presentation/hooks/labels.hook.ts`;
-  модель редактора — `application/entities/*.entity.ts`, без
-  типов xyflow (компоненты берут `ViewNodeOf` из `presentation/state/flow-view.util.ts`).
+  `use-cases/groups/` (8), `use-cases/graph/` (7 правил связей), `use-cases/delay/` (`with-free-row`);
+  подписи — `presentation/hooks/labels.hook.ts`; модель редактора — `application/entities/*.entity.ts`,
+  без типов xyflow (компоненты берут `ViewNodeOf` из `presentation/state/flow-view.util.ts`);
+  геометрия нарисованных связей — `presentation/components/links.util.ts`.
 
 ## Имена файлов
 
@@ -89,7 +90,7 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
 `web/presentation` в `app.entrypoint.svelte`.
 
 Временно открыто, отмечено `TODO` в правилах: плоские модули в `application/use-cases/` без скоупа —
-только у модулей этапа 4 (`history`, `graph`); прямые импорты внутри
-`application` (этап 4–5), `presentation` → `infrastructure` у `editor.store.svelte.ts` и
+`history` (этап 5) и корень `use-cases/graph/` (`flow-graph.ts`, `link.ts` — не юс-кейсы); прямые импорты
+внутри `application` (этап 4–5), `presentation` → `infrastructure` у `editor.store.svelte.ts` и
 `workspace.layout.svelte` (этап 5–6). `import-x/no-extraneous-dependencies` — этап 7. В CI lint не
 подключён.

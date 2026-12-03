@@ -15,11 +15,15 @@ import { toast2signac } from "@xtc-toaster/toasts";
 import {
   AddLinkedTrackUseCase,
   AnimatedParamsUseCase,
+  CanConnectUseCase,
   CreateInstanceUseCase,
   ExposedParamsUseCase,
   FrameGraphUseCase,
   GroupSelectionUseCase,
   HoldsUseCase,
+  InsertOnLinkUseCase,
+  KeepChainUseCase,
+  LeaveCopiesBehindUseCase,
   ParamBoundsOfUseCase,
   ParamOfUseCase,
   ParamValueUseCase,
@@ -29,27 +33,23 @@ import {
   SeedTrackUseCase,
   TrackParamUseCase,
   UngroupUseCase,
+  WithLinkUseCase,
+  WithoutTakenUseCase,
   WithoutUnexposedUseCase,
 } from "../../application";
 import { clampPlayhead, nextFrame, nodeLabel } from "../hooks";
 import { base64ToBlob, outputFileName, saveBlob } from "../../infrastructure";
 import {
-  canConnect,
   createNode,
   emptyFlow,
   fromToastFile,
   groupOf,
-  insertOnLink,
   itemGroup,
-  keepChain,
-  leaveCopiesBehind,
   scopeOf,
   toFlow,
-  withLink,
   toGraph,
   toToastFile,
   ToastFileError,
-  withoutTaken,
   type Flow,
   type FlowGroup,
   type FlowNode,
@@ -67,13 +67,17 @@ import {
 import { connectSocket, wsUrl } from "../../infrastructure";
 import { uploadImage } from "../../infrastructure";
 
-// the animation rules the store calls; the stage-5 ports take over the instances
+// the rules the store calls; the stage-5 ports take over the instances
 const addLinkedTrack = new AddLinkedTrackUseCase();
 const animatedParams = new AnimatedParamsUseCase();
+const canConnectUseCase = new CanConnectUseCase();
 const createInstance = new CreateInstanceUseCase();
 const exposedParams = new ExposedParamsUseCase();
 const groupSelection = new GroupSelectionUseCase();
 const holds = new HoldsUseCase();
+const insertOnLinkUseCase = new InsertOnLinkUseCase();
+const keepChainUseCase = new KeepChainUseCase();
+const leaveCopiesBehindUseCase = new LeaveCopiesBehindUseCase();
 const paramBoundsOf = new ParamBoundsOfUseCase();
 const paramOf = new ParamOfUseCase();
 const paramValue = new ParamValueUseCase();
@@ -83,7 +87,9 @@ const removeTrackUseCase = new RemoveTrackUseCase();
 const seedTrackUseCase = new SeedTrackUseCase();
 const trackParam = new TrackParamUseCase();
 const ungroupUseCase = new UngroupUseCase();
+const withLinkUseCase = new WithLinkUseCase();
 const withoutAnimation = new FrameGraphUseCase();
+const withoutTakenUseCase = new WithoutTakenUseCase();
 const withoutUnexposed = new WithoutUnexposedUseCase();
 
 // the editor as it was before the reload, else the default toast
@@ -497,7 +503,7 @@ class Session {
   // number, as one wired in by hand (seedValue) — the field shows it, an unkeyed track changes nothing
   insertOnLink(nodeId: string, edgeId: string) {
     const link = this.edges.find(({ id }) => id === edgeId);
-    const edges = insertOnLink(
+    const edges = insertOnLinkUseCase.execute(
       this.nodes,
       this.edges,
       nodeId,
@@ -520,7 +526,7 @@ class Session {
     const left = this.edges.filter(
       ({ source, target }) => !gone.has(source) && !gone.has(target),
     );
-    this.edges = keepChain(
+    this.edges = keepChainUseCase.execute(
       this.nodes.filter(({ id }) => !gone.has(id)),
       left,
       { nodes, edges },
@@ -530,7 +536,7 @@ class Session {
 
   // Alt + drag: copies left where the dragged nodes stood, with their links; the dragged ones go on as the copies
   leaveCopiesBehind(dragged: string[]) {
-    const result = leaveCopiesBehind(this.nodes, this.edges, dragged);
+    const result = leaveCopiesBehindUseCase.execute(this.nodes, this.edges, dragged);
     if (!result) return;
     this.nodes = result.nodes;
     this.edges = result.edges;
@@ -542,7 +548,7 @@ class Session {
       const created = this.menuNode(node, { x: 0, y: 0 });
       return (
         created !== null &&
-        insertOnLink(
+        insertOnLinkUseCase.execute(
           [...this.nodes, created],
           this.edges,
           created.id,
@@ -552,7 +558,7 @@ class Session {
       );
     }
     return (
-      insertOnLink(this.nodes, this.edges, node, edgeId, this.scope) !== null
+      insertOnLinkUseCase.execute(this.nodes, this.edges, node, edgeId, this.scope) !== null
     );
   }
 
@@ -734,7 +740,7 @@ class Session {
         ? ({ ...n, data: { ...node.data, tracks } } as FlowNode)
         : n,
     );
-    if (!canConnect(nodes, this.edges, link, this.scope)) return null;
+    if (!canConnectUseCase.execute(nodes, this.edges, link, this.scope)) return null;
     this.nodes = nodes;
     return link;
   }
@@ -762,18 +768,18 @@ class Session {
 
   // xyflow asks while a link is dragged over a handle: a cycle, a link into the input, … are refused
   canConnect(connection: Link) {
-    return canConnect(this.nodes, this.edges, connection, this.scope);
+    return canConnectUseCase.execute(this.nodes, this.edges, connection, this.scope);
   }
 
   // a wire let go over a node's frame (linkOntoNode): in place of what that input had; `keep` — the link whose end
   // was moved there, it goes. One edges write — one step
   linkOntoNode(link: Link, keep?: string) {
-    this.edges = withLink(this.edges, link, keep);
+    this.edges = withLinkUseCase.execute(this.edges, link, keep);
   }
 
   // a link dropped on a taken input replaces the one there, like blender; `keep` — the link being moved
   freeTarget(connection: Link, keep?: string) {
-    this.edges = withoutTaken(this.edges, connection, keep);
+    this.edges = withoutTakenUseCase.execute(this.edges, connection, keep);
   }
 
   render() {
