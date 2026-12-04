@@ -12,6 +12,10 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
 
 - **Данные меняет только репозиторий.** Юс-кейс их не хранит и не мутирует: читает через порт,
   считает, просит записать. Запросы идут через порт так же, как команды.
+- xyflow получает узлы и связи односторонними пропами (`flowNodes` / `flowEdges`, `FlowView`), своего
+  массива у него нет: каждое его изменение приходит событием (`onnodedragstop`, `ondelete`, `onconnect`,
+  `onreconnectend`) и пишется юс-кейсом. Пока жест идёт, позиции живут только в копии xyflow — в
+  репозиторий не пишутся.
 - Состояние редактора (`nodes`, `edges`, `groups`, `export`) принадлежит `EditorRepository`.
   Store в `presentation` держит только UI-состояние (playhead, открытая группа, выделение, drag)
   и derived-данные.
@@ -42,8 +46,9 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
 - порт приходит в конструктор, тест подменяет его фейком;
 - тест рядом: `<name>.use-case.test.ts`, один файл на юс-кейс;
 - образцы — `application/use-cases/animation/` (18 юс-кейсов), `use-cases/layers/` (7),
-  `use-cases/groups/` (8), `use-cases/graph/` (11: правила связей, toast-файл, `empty-flow`,
-  `create-node`), `use-cases/delay/` (`with-free-row`); подписи и меню — `presentation/hooks/labels.hook.ts`
+  `use-cases/groups/` (8), `use-cases/graph/` (15: правила связей, toast-файл, `empty-flow`,
+  `create-node`, `move-nodes`, `delete-nodes`, `unlink`, `connect-link`), `use-cases/delay/`
+  (`with-free-row`); подписи и меню — `presentation/hooks/labels.hook.ts`
   и `node-menu.hook.ts`; модель редактора — `application/entities/*.entity.ts`,
   без типов xyflow (компоненты берут `ViewNodeOf` из `presentation/state/flow-view.util.ts`);
   геометрия нарисованных связей — `presentation/components/links.util.ts`.

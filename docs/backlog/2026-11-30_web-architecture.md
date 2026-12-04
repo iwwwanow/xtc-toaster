@@ -41,8 +41,16 @@
 - этап 5 начат 03.12: `application/repositories/editor.repository.ts` — порт (`flow` / `write` / `export` /
   `writeExport`), `infrastructure/repositories/in-memory-editor.repository.svelte.ts` — реализация на
   `$state.raw`; store читает и пишет тост только через порт, уровень — по-прежнему `levelIn` /
-  `withLevel`. `bind:nodes` / `bind:edges` пока на месте: переход A → C и `HistoryRepository` —
-  следующие заходы, поведение не менялось.
+  `withLevel`.
+- переход A → C закрыт 04.12 (`93100a6`, `0e80455`): `FlowNode` — `{ id, type, position, data }`, без
+  полей xyflow; `bind:nodes` / `bind:edges` заменены односторонними `flowNodes` / `flowEdges` из
+  `FlowView` (`presentation/state/flow-view.util.ts` — модель + карта выделения + `deletable` из
+  `isFixed`); `selected` — карта в store по ключу `(уровень, nodeId)`, `measured` не хранится,
+  `keepUi` удалён. Жесты — юс-кейсы поверх порта: `move-nodes`, `delete-nodes`, `unlink`,
+  `connect-link` (connect и reconnect одной записью). `onbeforeconnect` / `onbeforereconnect` только
+  проверяют.
+- остаток этапа 5: `history` поверх `HistoryRepository` и DI в `entrypoints/main.ts`; юс-кейсы поверх
+  портов у save / load / upload / render / download / export.
 
 ## Граница ответственности
 
@@ -118,8 +126,8 @@
   позже, этап 7.
 - `application` не импортирует ничего, кроме `@xtc-toaster/contract`; xyflow, elkjs, toasts и `node:*` —
   в `presentation`/`infrastructure`/тестах. Свои типы модели (`FlowNode`, `FlowEdge`, `FlowPosition`,
-  `FlowGroup`, `Link`, `MenuItem`) — в `application/entities/`, без полей и типов xyflow. До этапа 5
-  `FlowNode` временно несёт `measured` / `selected` / `dragging` — см. «Особо важный пункт».
+  `FlowGroup`, `Link`, `MenuItem`) — в `application/entities/`, без полей и типов xyflow (`FlowNode` —
+  `{ id, type, position, data }` с 04.12).
 - Id сущностей — именованные типы от сущности (`AnimationTrackId`, `LayerRowId`, `DelayRowId`,
   `GraphEdgeId`, `GroupId`). Бренд не вводим: id трека и есть id хендла xyflow (`targetHandle` — строка).
 - Правило «следующий свободный id» (`layer-N`, `row-N`, `track-N`) пока остаётся тремя копиями,
@@ -242,7 +250,8 @@ packages/web/src/
 │     ├─ graph/                                 flow-graph (тост ↔ модель), link (id), can-connect, without-taken,
 │     │                                         with-link, insert-on-link, link-onto-node, keep-chain,
 │     │                                         leave-copies-behind, to-toast-file, from-toast-file + ToastFileError,
-│     │                                         empty-flow, create-node
+│     │                                         empty-flow, create-node, move-nodes, delete-nodes, unlink,
+│     │                                         connect-link (connect и reconnect)
 │     └─ groups/                                group-selection, ungroup, without-unexposed, exposed-params,
 │                                               param-bounds-of, own-param-value, holds, create-instance
 ├─ infrastructure/
@@ -257,7 +266,7 @@ packages/web/src/
    ├─ state/
    │  ├─ editor.store.svelte.ts                 было session.svelte.ts
    │  ├─ editor.context.ts                      setContext/getContext для компонентов nodeTypes
-   │  └─ flow-view.util.ts                      домен + UI-карта → узел xyflow (deletable, selected)
+   │  └─ flow-view.util.ts                      домен + UI-карта → узлы и связи xyflow (FlowView; deletable, selected)
    ├─ layouts/workspace.layout.svelte           было common-workspace.layout.svelte
    ├─ styles/app.css
    ├─ hooks/                                    см. «Раскладка animation»; labels.hook.ts (NODE_LABELS),
@@ -271,14 +280,15 @@ packages/web/src/
       └─ panels/<name>-panel.component.svelte   ×7
 ```
 
-Дерево — целевое. На 03.12 в нём есть `application/repositories/` (`EditorRepository`) и оба
-`in-memory-*` (`InMemoryEditorRepository` — с этапа 5), а также `use-cases/groups` (02.12) и
-`use-cases/graph` (03.12). Нет `composition-root.ts`, `entrypoints/debug.entrypoint.ts`,
-`use-cases/history`, `in-memory-history.repository.ts` и `editor.context.ts` — этапы 5–6.
+Дерево — целевое. На 04.12 в нём есть `application/repositories/` (`EditorRepository`), оба
+`in-memory-*` (`InMemoryEditorRepository` — с этапа 5), `use-cases/groups` (02.12) и
+`use-cases/graph` (03.12; с 04.12 — ещё четыре жеста). Нет `composition-root.ts`,
+`entrypoints/debug.entrypoint.ts`, `use-cases/history`, `in-memory-history.repository.ts` и
+`editor.context.ts` — этапы 5–6.
 `presentation/hooks/` с этапа 3 держит все хуки animation, а с этапа 4 — ещё
 подписи групп и узлов (`labels.hook.ts`) и меню (`node-menu.hook.ts`); `flow-view.util.ts` появился на
-этапе 4 (`ViewNodeOf` — узел в терминах xyflow для компонентов), `links.util.ts` — на этапе 4
-(`linksUnder` из `graph.ts`). `composition-root.ts` в корне `src` появится на этапе 6.
+этапе 4 (`ViewNodeOf` — узел в терминах xyflow для компонентов), с 04.12 — `FlowView`: односторонние
+узлы и связи для SvelteFlow; `links.util.ts` — на этапе 4 (`linksUnder` из `graph.ts`).
 
 ## Этапы
 
@@ -316,9 +326,11 @@ packages/web/src/
 5. Store и порты: `EditorRepository`, DI в `main.ts` (до этапа 6 он и есть composition root),
    юс-кейсы поверх портов
    (`save-editor`, `load-editor`, `upload-image`, `render-frame`, `download-file`, `export-toast`),
-   и переход A → C из раздела «Особо важный пункт». Начат 03.12: порт и `InMemoryEditorRepository`,
-   store читает и пишет через репозиторий, `bind:nodes` / `bind:edges` пока остаются. Осталось:
-   `history` поверх `HistoryRepository`, DI в `main.ts`, юс-кейсы поверх портов и сам A → C.
+   и переход A → C из раздела «Особо важный пункт». Порт и `InMemoryEditorRepository` — 03.12,
+   A → C — 04.12 (`93100a6`, `0e80455`): односторонние `flowNodes` / `flowEdges` (`FlowView`),
+   выделение картой в store, `measured` из xyflow, `keepUi` удалён, жесты — `move-nodes`,
+   `delete-nodes`, `unlink`, `connect-link`. Осталось: `history` поверх `HistoryRepository`, DI в
+   `main.ts`, юс-кейсы поверх портов.
 6. Presentation и entrypoints: `workspace.layout.svelte` получает зависимости пропсами; DI из `main.ts`
    переезжает в `composition-root.ts`, mount/connect/debug остаются в `entrypoints/`.
 7. Мелочи: prettier для svelte в conform, `<leader>in` убрать, ресерч `paramOf` vs `paramSources`,
@@ -328,10 +340,13 @@ packages/web/src/
 
 ## Особо важный пункт: этап 5, переход A → C
 
-Сейчас агрегат репозитория держит `FlowNode` целиком, включая `measured` / `selected` / `dragging`, и
-xyflow пишет их через `bind:nodes` и `bind:edges`. Это **размывает ответственность слоёв и
-инкапсуляцию**: presentation пишет в агрегат мимо юс-кейсов, агрегат описан в терминах UI-фреймворка,
-`keepUi` переносит UI-поля при каждой замене уровня.
+**Закрыт 04.12** (`93100a6`, `0e80455`). Как было устроено и что именно снято — ниже, это запись решения;
+подводные камни и проверки — `docs/diary/2026-12-04_web-layers-stage-5-a-to-c.md`.
+
+Было: агрегат репозитория держал `FlowNode` целиком, включая `measured` / `selected` / `dragging`, и
+xyflow писал их через `bind:nodes` и `bind:edges`. Это **размывало ответственность слоёв и
+инкапсуляцию**: presentation писал в агрегат мимо юс-кейсов, агрегат был описан в терминах UI-фреймворка,
+`keepUi` переносил UI-поля при каждой замене уровня.
 
 На этапах 1–4 это осознанное временное состояние — иначе структуру не разложить. **Этап 5 обязан его
 закрыть**; механика сверена с исходниками `@xyflow/svelte` 1.7.0:
@@ -379,6 +394,14 @@ xyflow пишет их через `bind:nodes` и `bind:edges`. Это **раз�
 - выделение после undo удаления не восстанавливается: delete очищает выделение, undo его не воскрешает —
   текущее поведение сохраняем;
 - `keepUi` удаляется: `selected` берётся из карты store, `measured` — из xyflow.
+
+Сделано 04.12: `FlowNode` — `{ id, type, position, data }`; `flowNodes` / `flowEdges` собирает `FlowView`
+(модель + карта выделения + `deletable` из `isFixed`; объект узла переиспользуется, пока узел тот же);
+выделение — `Map<уровень | null, { nodes, edges }>` в store, из `onselectionchange`; `group-selection`
+принимает размеры из xyflow аргументом, `ungroup` отдаёт восстановленные id — store их выделяет;
+записи xyflow — юс-кейсы `move-nodes`, `delete-nodes`, `unlink`, `connect-link` (connect и reconnect
+одной записью, id ребра задаёт юс-кейс). Стрелки клавиатуры по-прежнему двигают только копию xyflow —
+`TODO(владелец)` в `editor.component.svelte`.
 
 Если этап 5 откладывается или теряется, запись в агрегат мимо юс-кейсов остаётся, и правило
 «данные меняет только репозиторий» не выполняется — вся модель слоёв держится на этом переходе.
