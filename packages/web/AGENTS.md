@@ -34,6 +34,11 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
 смотрим и чем управляем — store. UI-состояние может быть входом юс-кейса (кадр для `frame-graph`),
 но не хранится в нём.
 
+Второй порт — `application/repositories/history.repository.ts`: шаги undo / redo, каждый — целое состояние
+тоста (`FlowRoot`). Реализация — `infrastructure/repositories/in-memory-history.repository.ts` — хранит шаги
+строкой persist и решает, что состояние не изменилось (`record` → `false`); `settle` фиксирует применённое
+состояние текущим. Store зеркалит только `canUndo` / `canRedo` для кнопок.
+
 ## Юс-кейс или хук
 
 > **Юс-кейс** — правило тоста: нарушишь — изменится файл тоста или картинка.
@@ -47,11 +52,12 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
 - тест рядом: `<name>.use-case.test.ts`, один файл на юс-кейс;
 - образцы — `application/use-cases/animation/` (18 юс-кейсов), `use-cases/layers/` (7),
   `use-cases/groups/` (8), `use-cases/graph/` (15: правила связей, toast-файл, `empty-flow`,
-  `create-node`, `move-nodes`, `delete-nodes`, `unlink`, `connect-link`), `use-cases/delay/`
-  (`with-free-row`); подписи и меню — `presentation/hooks/labels.hook.ts`
-  и `node-menu.hook.ts`; модель редактора — `application/entities/*.entity.ts`,
-  без типов xyflow (компоненты берут `ViewNodeOf` из `presentation/state/flow-view.util.ts`);
-  геометрия нарисованных связей — `presentation/components/links.util.ts`.
+  `create-node`, `move-nodes`, `delete-nodes`, `unlink`, `connect-link`), `use-cases/history/`
+  (`undo`, `redo`, `record-step`), `use-cases/delay/` (`with-free-row`); подписи и меню —
+  `presentation/hooks/labels.hook.ts` и `node-menu.hook.ts`; модель редактора —
+  `application/entities/*.entity.ts`, без типов xyflow (компоненты берут `ViewNodeOf` из
+  `presentation/state/flow-view.util.ts`); геометрия нарисованных связей —
+  `presentation/components/links.util.ts`.
 
 ## Имена файлов
 
@@ -79,7 +85,7 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
 
 - kebab-case и скоуп по дереву (`<name>.<scope>.<ext>`): `*.entity.ts` только в
   `application/entities/`, `*.use-case.ts` — в `application/use-cases/`, `*.repository.ts` — в
-  `infrastructure/repositories/`, `*.component.svelte` —
+  `application/repositories/` и `infrastructure/repositories/`, `*.component.svelte` —
   в `presentation/components/`, `nodes/*-node.component.svelte`, `panels/*-panel.component.svelte`;
 - импорт между слоями — через баррель слоя, внутри `presentation`/`infrastructure` — через баррель
   директории;
@@ -95,8 +101,7 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
 пути из `.svelte`-файлов (импортёр `.svelte` поддерживается только с `allowJs`), и dev-сервер не находил
 `web/presentation` в `app.entrypoint.svelte`.
 
-Временно открыто, отмечено `TODO` в правилах: плоские модули в `application/use-cases/` без скоупа —
-`history` (этап 5) и корень `use-cases/graph/` (`flow-graph.ts`, `link.ts` — не юс-кейсы); прямые импорты
-внутри `application` (этап 4–5), `presentation` → `infrastructure` у `editor.store.svelte.ts` и
-`workspace.layout.svelte` (этап 5–6). `import-x/no-extraneous-dependencies` — этап 7. В CI lint не
-подключён.
+Временно открыто, отмечено `TODO` в правилах: плоские модули в корне `use-cases/graph/`
+(`flow-graph.ts`, `link.ts` — не юс-кейсы); прямые импорты внутри `application` (этап 4–5),
+`presentation` → `infrastructure` у `editor.store.svelte.ts` и `workspace.layout.svelte` (этап 5–6).
+`import-x/no-extraneous-dependencies` — этап 7. В CI lint не подключён.

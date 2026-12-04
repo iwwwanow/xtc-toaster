@@ -49,8 +49,14 @@
   `keepUi` удалён. Жесты — юс-кейсы поверх порта: `move-nodes`, `delete-nodes`, `unlink`,
   `connect-link` (connect и reconnect одной записью). `onbeforeconnect` / `onbeforereconnect` только
   проверяют.
-- остаток этапа 5: `history` поверх `HistoryRepository` и DI в `entrypoints/main.ts`; юс-кейсы поверх
-  портов у save / load / upload / render / download / export.
+- `history` поверх `HistoryRepository` закрыт 04.12: порт `application/repositories/history.repository.ts` —
+  шаг назад / вперёд целым состоянием тоста (`FlowRoot`; `record`, `undo`, `redo`, `settle`, `reset`,
+  `canUndo`, `canRedo`); `infrastructure/repositories/in-memory-history.repository.ts` — без рун, хранит
+  снимок строкой persist и сравнивает её; юс-кейсы `record-step` / `undo` / `redo` в `use-cases/history/`
+  пишут редактор сами, store зеркалит только `canUndo` / `canRedo` и держит выбор уровня при undo
+  (`keepLevels`); `setFlow` больше не знает про undo.
+- остаток этапа 5: DI в `entrypoints/main.ts`; юс-кейсы поверх портов у save / load / upload / render /
+  download / export.
 
 ## Граница ответственности
 
@@ -280,11 +286,10 @@ packages/web/src/
       └─ panels/<name>-panel.component.svelte   ×7
 ```
 
-Дерево — целевое. На 04.12 в нём есть `application/repositories/` (`EditorRepository`), оба
-`in-memory-*` (`InMemoryEditorRepository` — с этапа 5), `use-cases/groups` (02.12) и
-`use-cases/graph` (03.12; с 04.12 — ещё четыре жеста). Нет `composition-root.ts`,
-`entrypoints/debug.entrypoint.ts`, `use-cases/history`, `in-memory-history.repository.ts` и
-`editor.context.ts` — этапы 5–6.
+Дерево — целевое. На 04.12 в нём есть `application/repositories/` (`EditorRepository`, `HistoryRepository`),
+оба `in-memory-*` (`InMemoryEditorRepository` — с этапа 5, `InMemoryHistoryRepository` — 04.12),
+`use-cases/groups` (02.12), `use-cases/graph` (03.12; с 04.12 — ещё четыре жеста) и `use-cases/history`
+(04.12). Нет `composition-root.ts`, `entrypoints/debug.entrypoint.ts` и `editor.context.ts` — этапы 5–6.
 `presentation/hooks/` с этапа 3 держит все хуки animation, а с этапа 4 — ещё
 подписи групп и узлов (`labels.hook.ts`) и меню (`node-menu.hook.ts`); `flow-view.util.ts` появился на
 этапе 4 (`ViewNodeOf` — узел в терминах xyflow для компонентов), с 04.12 — `FlowView`: односторонние
@@ -329,8 +334,9 @@ packages/web/src/
    и переход A → C из раздела «Особо важный пункт». Порт и `InMemoryEditorRepository` — 03.12,
    A → C — 04.12 (`93100a6`, `0e80455`): односторонние `flowNodes` / `flowEdges` (`FlowView`),
    выделение картой в store, `measured` из xyflow, `keepUi` удалён, жесты — `move-nodes`,
-   `delete-nodes`, `unlink`, `connect-link`. Осталось: `history` поверх `HistoryRepository`, DI в
-   `main.ts`, юс-кейсы поверх портов.
+   `delete-nodes`, `unlink`, `connect-link`. `history` — 04.12: `HistoryRepository` +
+   `InMemoryHistoryRepository`, юс-кейсы `record-step` / `undo` / `redo`, snapshot по-прежнему из
+   `EditorRepository.flow`. Осталось: DI в `main.ts`, юс-кейсы поверх портов.
 6. Presentation и entrypoints: `workspace.layout.svelte` получает зависимости пропсами; DI из `main.ts`
    переезжает в `composition-root.ts`, mount/connect/debug остаются в `entrypoints/`.
 7. Мелочи: prettier для svelte в conform, `<leader>in` убрать, ресерч `paramOf` vs `paramSources`,
@@ -415,9 +421,11 @@ xyflow писал их через `bind:nodes` и `bind:edges`. Это **раз�
   классами (`ToToastFileUseCase` / `FromToastFileUseCase`, `ToastFileError`), `EmptyFlowUseCase`,
   `CreateNodeUseCase`; меню и подписи — `presentation/hooks/node-menu.hook.ts` и `labels.hook.ts`.
   `toFlow` / `toGraph` / `scopeOf` / `levelOf` остались общим модулем `flow-graph.ts`.
-- `history`: класс держит состояние (`past`/`future`), поэтому юс-кейсами `undo`/`redo`/`record-step`
-  станет только поверх порта — этап 5, вместе с `in-memory-history.repository.ts`. До тех пор
-  `use-cases/history.ts` остаётся как есть.
+- **`history` решён 04.12** — класс с состоянием ушёл из `application`: порт `HistoryRepository` держит
+  шаги целыми состояниями тоста (`record` / `undo` / `redo` / `settle` / `reset`, `canUndo` / `canRedo`),
+  формат снимка — дело адаптера (`in-memory-history.repository.ts` хранит строку persist), юс-кейсы
+  `undo` / `redo` / `record-step` пишут редактор. `settle` и `reset` остались методами порта, их зовёт
+  store (`amendHistory` — раскладка после import / clear, `restartHistory` — debug-тост / картинка).
 - `param-of`: ресерч 01.12 — к контрактному `paramSources` сводится, но не один к одному: тот отдаёт
   `NodeId`, а подписям и `paramBoundsOf` нужен сам `FlowNode`, и граф пришлось бы собирать на каждый
   вызов (строка трека, строка задержки). Выгодно, когда граф уже держит репозиторий, — этап 5.
