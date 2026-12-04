@@ -1,13 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { FromToastFileUseCase, ToastFileError } from "./graph";
+import { FromToastFileUseCase, ToastFileError } from "./from-toast-file.use-case";
 
 const fromToastFile = new FromToastFileUseCase();
 
 // test toasts (tests/toasts/, opened in dev with ?toast=<name>) stay importable as the contract moves;
 // broken-* ones are there to be refused
-const TOASTS_DIR = resolve(import.meta.dir, "../../../../../tests/toasts");
+const TOASTS_DIR = resolve(import.meta.dir, "../../../../../../tests/toasts");
 const files = readdirSync(TOASTS_DIR).filter((file) => file.endsWith(".json"));
 
 describe("test toasts", () => {

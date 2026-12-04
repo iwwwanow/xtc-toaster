@@ -26,7 +26,7 @@
     const text = session.snapshot();
     const timer = setTimeout(() => {
       save(text);
-      session.recordHistory(text);
+      session.recordHistory();
     }, SAVE_DELAY_MS);
     return () => clearTimeout(timer);
   });

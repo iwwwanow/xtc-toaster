@@ -37,12 +37,11 @@ const DIRECTORY_NAMES = {
   "presentation/components/panels": "-panel.component.svelte",
 };
 
-// TODO(stage 4–5): application/use-cases still has a flat module (history); animation, layers, delay, groups and
-// graph are split. A plain `.ts` is allowed in its root until then, and in graph/'s root — the shared editor-model ↔
-// toast mapping and the link id helper are not use cases. Any other subdirectory has only `<name>.use-case.ts` and
-// its test.
+// TODO(stage 5): graph/'s root keeps plain modules — the editor model ↔ toast mapping (flow-graph.ts), the link id
+// helper (link.ts) and their tests; they are not use cases. Any other use-cases subdirectory has only
+// `<name>.use-case.ts`, its test and the barrel.
 const PLAIN_USE_CASE_MODULE = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.test)?\.ts$/;
-const PLAIN_USE_CASE_DIRS = ["application/use-cases", "application/use-cases/graph"];
+const PLAIN_USE_CASE_DIRS = ["application/use-cases/graph"];
 
 const under = (dir, prefix) => dir === prefix || dir.startsWith(`${prefix}/`);
 const report = (context, message) =>

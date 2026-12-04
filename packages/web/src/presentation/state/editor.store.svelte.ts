@@ -32,12 +32,15 @@ import {
   ParamBoundsOfUseCase,
   ParamOfUseCase,
   ParamValueUseCase,
+  RecordStepUseCase,
+  RedoUseCase,
   RemoveLayerUseCase,
   RemoveRowEdgesUseCase,
   RemoveTrackUseCase,
   SeedTrackUseCase,
   ToToastFileUseCase,
   TrackParamUseCase,
+  UndoUseCase,
   UngroupUseCase,
   UnlinkUseCase,
   WithLinkUseCase,
@@ -60,16 +63,18 @@ import {
   type FlowNode,
   type FlowNodeOf,
   type FlowPosition,
+  type FlowRoot,
+  type HistoryRepository,
   type Link,
   type MenuItem,
   type MenuNodeType,
   type Scope,
 } from "../../application";
 import { FlowView, type LevelSelection } from "./flow-view.util";
-import { History } from "../../application";
 import {
   fromSaved,
   InMemoryEditorRepository,
+  InMemoryHistoryRepository,
   loadSaved,
   toSaved,
 } from "../../infrastructure";
@@ -107,12 +112,16 @@ const withoutUnexposed = new WithoutUnexposedUseCase();
 const initial = fromSaved(loadSaved()) ?? toFlow(toast2signac);
 
 // the live toast; DI takes it over with the stage-5 ports (entrypoints/main.ts)
-const repository = new InMemoryEditorRepository({
+const flow: FlowRoot = {
   nodes: initial.nodes,
   edges: initial.edges,
   groups: initial.groups ?? [],
   export: initial.export ?? {},
-});
+};
+const repository = new InMemoryEditorRepository(flow);
+
+// the undo history steps through the same toast — a state of it is what persist saves
+const historyRepository = new InMemoryHistoryRepository(flow);
 
 const UPLOAD_ERRORS: Record<string, string> = {
   // the server checks megapixels and bytes; MP read like MB (the sister's test), so one number in MB: a photo
@@ -292,20 +301,28 @@ class Session {
   // shown in the right panel under the import button
   importError = $state<string | null>(null);
 
-  // undo / redo: snapshots of the editor, a step once an edit settles (App → recordHistory)
-  private history: History;
+  // undo / redo: whole-toast states, a step once an edit settles (App → recordHistory)
+  private readonly recordStepUseCase: RecordStepUseCase;
+  private readonly undoUseCase: UndoUseCase;
+  private readonly redoUseCase: RedoUseCase;
   // the gestures of the level on screen — each one write of the repository (stage-5 ports)
   private readonly moveNodesUseCase: MoveNodesUseCase;
   private readonly deleteNodesUseCase: DeleteNodesUseCase;
   private readonly unlinkUseCase: UnlinkUseCase;
   private readonly connectLinkUseCase: ConnectLinkUseCase;
 
-  constructor(private readonly repository: EditorRepository) {
-    this.history = new History(this.snapshot());
+  constructor(
+    private readonly repository: EditorRepository,
+    private readonly history: HistoryRepository,
+  ) {
+    this.recordStepUseCase = new RecordStepUseCase(repository, history);
+    this.undoUseCase = new UndoUseCase(repository, history);
+    this.redoUseCase = new RedoUseCase(repository, history);
     this.moveNodesUseCase = new MoveNodesUseCase(repository);
     this.deleteNodesUseCase = new DeleteNodesUseCase(repository);
     this.unlinkUseCase = new UnlinkUseCase(repository);
     this.connectLinkUseCase = new ConnectLinkUseCase(repository);
+    this.syncHistory();
   }
   canUndo = $state(false);
   canRedo = $state(false);
@@ -409,63 +426,60 @@ class Session {
 
   // the history starts over from what's on screen — dev's debug toast / picture on open aren't edits to undo
   restartHistory() {
-    this.history = new History(this.snapshot());
+    this.history.reset(this.repository.flow);
     this.syncHistory();
   }
 
   // a replaced graph (import, clear) is one step: the arrange that follows it (Editor) goes into that step
   amendHistory() {
-    this.history.settle(this.snapshot());
+    this.history.settle(this.repository.flow);
   }
 
   // an edit has settled — a step back to before it
-  recordHistory(snapshot = this.snapshot()) {
-    if (this.history.record(snapshot)) this.syncHistory();
+  recordHistory() {
+    if (this.recordStepUseCase.execute()) this.syncHistory();
   }
 
   undo() {
-    this.step(() => this.history.undo());
+    this.step(this.undoUseCase);
   }
 
   redo() {
-    this.step(() => this.history.redo());
+    this.step(this.redoUseCase);
   }
 
   // not during an export or an upload — the editor is locked then. An edit still settling is a step of its own,
   // so an undo right after it takes back that edit, not the one before
-  private step(move: () => string | null) {
+  private step(move: UndoUseCase | RedoUseCase) {
     if (this.exporting !== null || this.uploading) return;
     this.recordHistory();
-    const text = move();
-    if (text === null) return;
-    const flow = fromSaved(text);
-    if (!flow) {
-      console.error("history step dropped — the snapshot doesn't parse");
-      this.syncHistory();
-      return;
-    }
-    // xyflow keeps what it measured; the selection stays as it was. The view stays — on the root if its group is gone
-    this.setFlow(flow, true);
-    this.history.settle(this.snapshot());
+    if (move.execute()) this.keepLevels();
     this.syncHistory();
   }
 
-  // a whole flow in place of the editor's (import, clear, an undo); `stay` — the view stays where it was (undo /
-  // redo), else the root. Sizes and selection are none of the flow's: xyflow measures the nodes it is given, the
-  // selection is kept for the levels that are still there; a replace (no `stay`) drops it
-  private setFlow(flow: Flow, stay = false) {
-    const groups = flow.groups ?? [];
+  // a whole flow in place of the editor's (import, clear) — the view goes to the root, the selection is dropped
+  private setFlow(flow: Flow) {
     this.repository.write({
       nodes: flow.nodes,
       edges: flow.edges,
-      groups,
+      groups: flow.groups ?? [],
       export: flow.export ?? {},
     });
-    const levels = new Set<string | null>([null, ...groups.map(({ id }) => id)]);
-    this.selection = stay
-      ? new Map([...this.selection].filter(([level]) => levels.has(level)))
-      : new Map();
-    this.view = stay ? this.openPath.map(({ id }) => id) : [];
+    this.selection = new Map();
+    this.view = [];
+  }
+
+  // an undo / redo wrote the whole toast: the selection is kept for the levels that are still there, the view stays on
+  // the root or a group still on the path
+  private keepLevels() {
+    const levels = new Set<string | null>([
+      null,
+      ...this.groups.map(({ id }) => id),
+    ]);
+    this.selection = new Map(
+      [...this.selection].filter(([level]) => levels.has(level)),
+    );
+    this.view = this.openPath.map(({ id }) => id);
   }
 
   // into a group's inside (double click, `open`) — one level down from the one on screen; back up to a group on the
@@ -1078,4 +1092,4 @@ class Session {
   }
 }
 
-export const session = new Session(repository);
+export const session = new Session(repository, historyRepository);
