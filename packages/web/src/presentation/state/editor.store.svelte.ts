@@ -16,8 +16,10 @@ import {
   AddLinkedTrackUseCase,
   AnimatedParamsUseCase,
   CanConnectUseCase,
+  ConnectLinkUseCase,
   CreateInstanceUseCase,
   CreateNodeUseCase,
+  DeleteNodesUseCase,
   EmptyFlowUseCase,
   ExposedParamsUseCase,
   FrameGraphUseCase,
@@ -25,8 +27,8 @@ import {
   GroupSelectionUseCase,
   HoldsUseCase,
   InsertOnLinkUseCase,
-  KeepChainUseCase,
   LeaveCopiesBehindUseCase,
+  MoveNodesUseCase,
   ParamBoundsOfUseCase,
   ParamOfUseCase,
   ParamValueUseCase,
@@ -37,8 +39,8 @@ import {
   ToToastFileUseCase,
   TrackParamUseCase,
   UngroupUseCase,
+  UnlinkUseCase,
   WithLinkUseCase,
-  WithoutTakenUseCase,
   WithoutUnexposedUseCase,
 } from "../../application";
 import { clampPlayhead, nextFrame, nodeLabel } from "../hooks";
@@ -86,7 +88,6 @@ const fromToastFile = new FromToastFileUseCase();
 const groupSelection = new GroupSelectionUseCase();
 const holds = new HoldsUseCase();
 const insertOnLinkUseCase = new InsertOnLinkUseCase();
-const keepChainUseCase = new KeepChainUseCase();
 const leaveCopiesBehindUseCase = new LeaveCopiesBehindUseCase();
 const paramBoundsOf = new ParamBoundsOfUseCase();
 const paramOf = new ParamOfUseCase();
@@ -100,7 +101,6 @@ const trackParam = new TrackParamUseCase();
 const ungroupUseCase = new UngroupUseCase();
 const withLinkUseCase = new WithLinkUseCase();
 const withoutAnimation = new FrameGraphUseCase();
-const withoutTakenUseCase = new WithoutTakenUseCase();
 const withoutUnexposed = new WithoutUnexposedUseCase();
 
 // the editor as it was before the reload, else the default toast
@@ -294,9 +294,18 @@ class Session {
 
   // undo / redo: snapshots of the editor, a step once an edit settles (App → recordHistory)
   private history: History;
+  // the gestures of the level on screen — each one write of the repository (stage-5 ports)
+  private readonly moveNodesUseCase: MoveNodesUseCase;
+  private readonly deleteNodesUseCase: DeleteNodesUseCase;
+  private readonly unlinkUseCase: UnlinkUseCase;
+  private readonly connectLinkUseCase: ConnectLinkUseCase;
 
   constructor(private readonly repository: EditorRepository) {
     this.history = new History(this.snapshot());
+    this.moveNodesUseCase = new MoveNodesUseCase(repository);
+    this.deleteNodesUseCase = new DeleteNodesUseCase(repository);
+    this.unlinkUseCase = new UnlinkUseCase(repository);
+    this.connectLinkUseCase = new ConnectLinkUseCase(repository);
   }
   canUndo = $state(false);
   canRedo = $state(false);
@@ -634,28 +643,9 @@ class Session {
 
   // deletions xyflow made: the nodes go with their links, their sources linked on to what they fed (keepChain) —
   // A → node → B becomes A → B; the links alone — they just go. The deleted nodes leave the selection; one step
-  remove({
-    nodes: removed,
-    edges: gone,
-  }: {
-    nodes: readonly string[];
-    edges: readonly FlowEdge[];
-  }) {
-    if (removed.length === 0) {
-      const ids = new Set(gone.map(({ id }) => id));
-      this.writeEdges(this.edges.filter(({ id }) => !ids.has(id)));
-      return;
-    }
-    const ids = new Set(removed);
-    const left = this.nodes.filter(({ id }) => !ids.has(id));
-    const kept = this.edges.filter(
-      ({ source, target }) => !ids.has(source) && !ids.has(target),
-    );
-    this.writeLevel(
-      left,
-      keepChainUseCase.execute(left, kept, { nodes: removed, edges: gone }, this.scope),
-    );
-    this.forgetSelection(removed);
+  remove(removed: { nodes: readonly string[]; edges: readonly FlowEdge[] }) {
+    this.deleteNodesUseCase.execute(this.level, removed);
+    this.forgetSelection(removed.nodes);
   }
 
   // Alt + drag: copies left where the dragged nodes stood, with their links; the dragged ones go on as the copies
@@ -697,14 +687,7 @@ class Session {
   // where a drag let the nodes go — xyflow's payload holds every node of the gesture, already at its final position.
   // Nothing is written while the gesture runs: a write would put the nodes back where they stood
   moveNodes(moved: readonly { id: string; position: FlowPosition }[]) {
-    if (moved.length === 0) return;
-    const at = new Map(moved.map(({ id, position }) => [id, position]));
-    this.writeNodes(
-      this.nodes.map((node) => {
-        const position = at.get(node.id);
-        return position ? { ...node, position } : node;
-      }),
-    );
+    this.moveNodesUseCase.execute(this.level, moved);
   }
 
   // a layers row goes away with its link
@@ -915,20 +898,15 @@ class Session {
     this.writeEdges(withLinkUseCase.execute(this.edges, link, keep));
   }
 
-  // a link dropped on a taken input replaces the one there, like blender; `keep` — the link being moved
-  freeTarget(connection: Link, keep?: string) {
-    this.writeEdges(withoutTakenUseCase.execute(this.edges, connection, keep));
-  }
-
-  // a wire xyflow let go — a new one, or a moved end (`keep` — the link it was moved from, it goes). In place of what
-  // the target had; one write
+  // a wire xyflow let go — a new one, or a moved end (`keep` — the link it was moved from, it goes). What it takes
+  // from the target and what it seeds, the link itself — one write
   connectLink(link: Link, keep?: string) {
-    this.writeEdges(withLinkUseCase.execute(this.edges, link, keep));
+    this.connectLinkUseCase.execute(this.level, link, this.frame, keep);
   }
 
   // a link end let go into empty space — the link goes
   unlink(edgeId: string) {
-    this.writeEdges(this.edges.filter(({ id }) => id !== edgeId));
+    this.unlinkUseCase.execute(this.level, edgeId);
   }
 
   render() {

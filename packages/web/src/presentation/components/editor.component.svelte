@@ -209,20 +209,12 @@
     overZone = false;
   };
 
-  // a link onto a taken input replaces the one there; refused links (a cycle, …) never get here — canConnect.
-  // A param linked into an empty track makes its first key, into a value nothing is wired into yet — its number
-  const onbeforeconnect = (connection: Connection) => {
-    session.freeTarget(connection);
-    session.seedTrack(connection);
-    session.seedValue(connection);
-    return connection;
-  };
-  const onbeforereconnect = (edge: Edge) => {
-    session.freeTarget(edge, edge.id);
-    session.seedTrack(edge);
-    session.seedValue(edge);
-    return edge;
-  };
+  // what xyflow would let go is checked here — a cycle, a link into the input, … are refused; the link itself, what it
+  // takes from the target and what it seeds are one write in onconnect / onreconnect
+  const onbeforeconnect = (connection: Connection) =>
+    session.canConnect(connection) ? connection : null;
+  const onbeforereconnect = (edge: Edge) =>
+    session.canConnect(edge) ? edge : null;
   // the link xyflow made in its own copy — the repository's is written here, with an id of its own (one step)
   const onconnect = (connection: Connection) => session.connectLink(connection);
   const onreconnect = (edge: Edge, connection: Connection) =>
