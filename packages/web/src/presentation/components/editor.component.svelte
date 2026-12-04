@@ -60,10 +60,12 @@
     }
     try {
       const at = await arrange(boxes, session.edges);
-      session.nodes = session.nodes.map((node) => {
-        const position = at.get(node.id);
-        return position ? { ...node, position } : node;
-      });
+      session.moveNodes(
+        session.nodes.flatMap((node) => {
+          const position = at.get(node.id);
+          return position ? [{ id: node.id, position }] : [];
+        }),
+      );
     } catch (error) {
       console.error("arrange failed", error); // the layout stays as it was
     }
@@ -142,10 +144,10 @@
     event.preventDefault();
     void deleteElements({ nodes: [node] });
   };
-  // a deleted node linked on both sides keeps the chain: A → node → B becomes A → B (keepChain). xyflow has already
-  // dropped the nodes and their edges; the same tick — one history step with the delete
+  // a deleted node linked on both sides keeps the chain: A → node → B becomes A → B (session.remove). xyflow has
+  // dropped the nodes and their edges from its own copy; the store writes the delete to the repository — one step
   const ondelete = ({ nodes, edges }: { nodes: Node[]; edges: Edge[] }) => {
-    if (nodes.length > 0) session.keepChain(nodes.map(({ id }) => id), edges);
+    session.remove({ nodes: nodes.map(({ id }) => id), edges });
   };
   const onedgecontextmenu = ({ edge, event }: { edge: Edge; event: MouseEvent }) => {
     event.preventDefault();
@@ -194,8 +196,13 @@
     session.dropLink = overZone ? null : linkUnder(targetNode, nodes);
   };
   const onnodedragstop = ({ event, targetNode, nodes }: { event: MouseEvent | TouchEvent; targetNode: Node | null; nodes: Node[] }) => {
-    if (zonesShown && onZone(event)) void deleteElements({ nodes });
-    else if (targetNode && session.dropLink) session.insertOnLink(targetNode.id, session.dropLink);
+    const deleted = zonesShown && onZone(event);
+    if (deleted) void deleteElements({ nodes });
+    else {
+      // xyflow moved the nodes in its own copy of the props — where it let them go is a write of its own
+      session.moveNodes(nodes.map(({ id, position }) => ({ id, position })));
+      if (targetNode && session.dropLink) session.insertOnLink(targetNode.id, session.dropLink);
+    }
     session.dropLink = null;
     session.dragging = false;
     zonesShown = false;
@@ -216,6 +223,10 @@
     session.seedValue(edge);
     return edge;
   };
+  // the link xyflow made in its own copy — the repository's is written here, with an id of its own (one step)
+  const onconnect = (connection: Connection) => session.connectLink(connection);
+  const onreconnect = (edge: Edge, connection: Connection) =>
+    session.connectLink(connection, edge.id);
 
   // A pixel wire let go over a node's frame, not on a handle, goes into its input (linkOntoNode); the node (and the
   // layers row) under the pointer — the topmost element there, so a panel over a node hides it
@@ -288,11 +299,14 @@
     const point = pointOf(event);
     const onto = point && !edge.sourceHandle ? pixelWireOnto(point.clientX, point.clientY, edge.source, edge.id) : null;
     if (onto) session.linkOntoNode(onto.link, edge.id);
-    else session.edges = session.edges.filter(({ id }) => id !== edge.id);
+    else session.unlink(edge.id);
   };
 </script>
 
-<!-- xyflow borders its built-in node types (input, output) by class name — ours share the names, the fieldset is the only frame -->
+<!-- xyflow borders its built-in node types (input, output) by class name — ours share the names, the fieldset is the only frame.
+     nodes / edges are one-way: xyflow writes to its own copy of the props, every change it makes comes back as an event
+     and is written through the store. Arrow keys still move nodes inside xyflow's copy only — the position is lost with
+     the next write to the repository. TODO(владелец): стрелки — через move-nodes -->
 <div
   style="position: fixed; inset: 0; --xy-node-border: none; --xy-node-border-selected: none"
   role="application"
@@ -301,8 +315,8 @@
   {ondrop}
 >
   <SvelteFlow
-    bind:nodes={session.nodes}
-    bind:edges={session.edges}
+    nodes={session.flowNodes}
+    edges={session.flowEdges}
     {nodeTypes}
     {edgeTypes}
     fitView
@@ -310,6 +324,8 @@
     minZoom={MIN_ZOOM}
     connectionRadius={40}
     deleteKey={["Delete", "Backspace"]}
+    onselectionchange={({ nodes, edges }) =>
+      session.select({ nodes: nodes.map(({ id }) => id), edges: edges.map(({ id }) => id) })}
     {onnodecontextmenu}
     {ondelete}
     {onnodedragstart}
@@ -319,6 +335,8 @@
     {onreconnectstart}
     {onreconnectend}
     {onconnectend}
+    {onconnect}
+    {onreconnect}
     isValidConnection={(connection) => session.canConnect(connection)}
     {onbeforeconnect}
     {onbeforereconnect}

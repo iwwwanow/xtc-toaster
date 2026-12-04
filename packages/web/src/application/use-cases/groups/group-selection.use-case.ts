@@ -26,17 +26,16 @@ export type Grouped = FlowRoot & { group: string; instance: string };
 
 const NODE_GAP_X = 400;
 
-// the box the nodes stand in — their positions, the size where measured
-// TODO(stage 5): `measured` leaves the aggregate — the sizes will come in from xyflow
-const boxOf = (nodes: readonly FlowNode[]) => {
+// the box the nodes stand in — their positions and the sizes xyflow measured them at (the store passes them in: the
+// aggregate holds no ui fields)
+type Size = { width?: number; height?: number };
+const boxOf = (nodes: readonly FlowNode[], sizes?: ReadonlyMap<string, Size>) => {
+  const width = ({ id }: FlowNode) => sizes?.get(id)?.width ?? 0;
+  const height = ({ id }: FlowNode) => sizes?.get(id)?.height ?? 0;
   const xs = nodes.map(({ position }) => position.x);
   const ys = nodes.map(({ position }) => position.y);
-  const rights = nodes.map(
-    ({ position, measured }) => position.x + (measured?.width ?? 0),
-  );
-  const bottoms = nodes.map(
-    ({ position, measured }) => position.y + (measured?.height ?? 0),
-  );
+  const rights = nodes.map((node) => node.position.x + width(node));
+  const bottoms = nodes.map((node) => node.position.y + height(node));
   return {
     left: Math.min(...xs),
     top: Math.min(...ys),
@@ -62,6 +61,7 @@ export class GroupSelectionUseCase {
     selected: readonly string[],
     level: string | null = null,
     newId: () => string = () => crypto.randomUUID(),
+    sizes?: ReadonlyMap<string, Size>,
   ): Grouped | { error: string } {
     const { groups } = root;
     const { nodes, edges } = levelIn(root, level);
@@ -112,7 +112,7 @@ export class GroupSelectionUseCase {
     const instance = newId();
     const input = newId();
     const output = newId();
-    const box = boxOf(inside);
+    const box = boxOf(inside, sizes);
     const middle = (box.top + box.bottom) / 2;
     const definition: FlowGroup = {
       id: group,
@@ -123,19 +123,13 @@ export class GroupSelectionUseCase {
           type: "groupInput",
           position: { x: box.left - NODE_GAP_X, y: middle },
           data: { rows },
-          deletable: false,
         },
-        ...inside.map((node) => ({
-          ...node,
-          selected: false,
-          dragging: false,
-        })),
+        ...inside,
         {
           id: output,
           type: "groupOutput",
           position: { x: box.right + NODE_GAP_X / 2, y: middle },
           data: {},
-          deletable: false,
         },
       ],
       edges: [
@@ -187,14 +181,7 @@ export class GroupSelectionUseCase {
     ];
     const levelNodes = [
       ...nodes.filter(({ id }) => !ids.has(id)),
-      {
-        ...this.createInstance.execute(
-          group,
-          { x: box.left, y: box.top },
-          instance,
-        ),
-        selected: true,
-      },
+      this.createInstance.execute(group, { x: box.left, y: box.top }, instance),
     ];
     const next = withLevel(root, level, levelNodes, levelEdges, [
       ...groups,

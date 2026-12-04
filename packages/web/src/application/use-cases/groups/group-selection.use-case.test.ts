@@ -109,7 +109,6 @@ describe("groupSelection", () => {
     expect(input.data).toEqual({
       rows: [{ id: "row-1" }, { id: "row-2" }, { id: "row-3" }],
     });
-    expect(input.deletable).toBe(false);
     expect(links(definition!.edges)).toEqual([
       "bl.radius>id3:row-2",
       "bl>op",

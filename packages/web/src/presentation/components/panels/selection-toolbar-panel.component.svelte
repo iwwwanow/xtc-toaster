@@ -1,15 +1,28 @@
 <script lang="ts">
-  import { NodeToolbar, Position } from "@xyflow/svelte";
+  import { NodeToolbar, Position, useSvelteFlow, type Node } from "@xyflow/svelte";
   import { untrack } from "svelte";
   import { isFixed } from "../../../application";
   import { session } from "../../state";
 
   // Over the selected nodes (10.11, agreed): `group` — the selection into a new group (inside a group — nested in it,
   // 19.11); one instance selected — `ungroup` and `open` too. Hidden while dragging. A refused `group` says why here
-  let selected = $derived(session.nodes.filter(({ selected }) => selected));
+  let selected = $derived(session.selectedNodes);
   let ids = $derived(selected.map(({ id }) => id));
   let instance = $derived(selected.length === 1 && selected[0]!.type === "group" ? selected[0] : undefined);
   let canGroup = $derived(selected.some(({ type }) => !isFixed(type)));
+
+  // the group makes its box from what xyflow measured the selected nodes at — the aggregate holds no sizes
+  const { getInternalNode } = useSvelteFlow<Node>();
+  const group = () =>
+    session.groupSelected(
+      ids,
+      new Map(
+        ids.map((id) => {
+          const { width, height } = getInternalNode(id)?.measured ?? {};
+          return [id, { width, height }];
+        }),
+      ),
+    );
 
   // the reason belongs to the selection it was refused for
   $effect(() => {
@@ -22,7 +35,7 @@
   <NodeToolbar nodeId={ids} isVisible position={Position.Top}>
     <div class="selection-toolbar">
       {#if canGroup}
-        <button class="btn_ai-generated btn-sm_ai-generated" title="the selected nodes into a group" onclick={() => session.groupSelected(ids)}
+        <button class="btn_ai-generated btn-sm_ai-generated" title="the selected nodes into a group" onclick={group}
           >group</button
         >
       {/if}
@@ -31,7 +44,8 @@
         <button class="btn_ai-generated btn-sm_ai-generated" title="the group's nodes back in its place" onclick={() => session.ungroup(id)}
           >ungroup</button
         >
-        <button class="btn_ai-generated btn-sm_ai-generated" title="into the group" onclick={() => session.openView(data.group)}>open</button>
+        <button class="btn_ai-generated btn-sm_ai-generated" title="into the group" onclick={() => session.openView(data.group)}>open</button
+        >
       {/if}
     </div>
     {#if session.groupError}

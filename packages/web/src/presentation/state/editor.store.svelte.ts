@@ -57,11 +57,13 @@ import {
   type FlowGroup,
   type FlowNode,
   type FlowNodeOf,
+  type FlowPosition,
   type Link,
   type MenuItem,
   type MenuNodeType,
   type Scope,
 } from "../../application";
+import { FlowView, type LevelSelection } from "./flow-view.util";
 import { History } from "../../application";
 import {
   fromSaved,
@@ -122,16 +124,9 @@ const UPLOAD_ERRORS: Record<string, string> = {
 // the file's extension from the url the server made — the format the file was rendered in
 const extensionOf = (url: string) => url.slice(url.lastIndexOf(".") + 1);
 
-// xyflow keeps what it measured and what is selected on the nodes it was given — a level put back (undo) keeps them
-const keepUi = (next: FlowNode[], was: readonly FlowNode[]): FlowNode[] => {
-  const current = new Map(was.map((node) => [node.id, node]));
-  return next.map((node) => {
-    const old = current.get(node.id);
-    return old
-      ? { ...node, measured: old.measured, selected: old.selected }
-      : node;
-  });
-};
+// the same ids, whatever their order
+const sameSelection = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((id) => b.includes(id));
 
 class Session {
   // the toast's state is the repository's — the root level and the group definitions (each one's inside a level of
@@ -169,23 +164,91 @@ class Session {
   });
   openGroup = $derived(this.openPath.at(-1));
 
-  // the level on screen, as SvelteFlow binds it — the root's nodes and links or the open group's
-  get nodes(): FlowNode[] {
-    return levelIn(this.repository.flow, this.openGroup?.id ?? null).nodes;
+  // the level on screen — the key the selection is kept by: the same node id may stand at the root and in group
+  // definitions
+  private get level(): string | null {
+    return this.openGroup?.id ?? null;
   }
-  set nodes(nodes: FlowNode[]) {
-    const open = this.openGroup;
-    if (open) this.setOpenGroup({ ...open, nodes });
-    else this.rootNodes = nodes;
+
+  // the level as the repository holds it — what every rule reads and the components' own data
+  get nodes(): FlowNode[] {
+    return levelIn(this.repository.flow, this.level).nodes;
   }
   get edges(): FlowEdge[] {
-    return levelIn(this.repository.flow, this.openGroup?.id ?? null).edges;
+    return levelIn(this.repository.flow, this.level).edges;
   }
-  set edges(edges: FlowEdge[]) {
+  // an edit of the level on screen written back through the repository; inside a group also what it takes from the
+  // group's instances (setOpenGroup)
+  private writeLevel(nodes: FlowNode[], edges: FlowEdge[]) {
     const open = this.openGroup;
-    if (open) this.setOpenGroup({ ...open, edges });
-    else this.rootEdges = edges;
+    if (open) return this.setOpenGroup({ ...open, nodes, edges });
+    this.repository.write({ ...this.repository.flow, nodes, edges });
   }
+  private writeNodes(nodes: FlowNode[]) {
+    this.writeLevel(nodes, this.edges);
+  }
+  private writeEdges(edges: FlowEdge[]) {
+    this.writeLevel(this.nodes, edges);
+  }
+
+  // What xyflow has selected, by level and id; UI state, not in the toast. Kept through undo / redo and switching
+  // levels, dropped with the level (import, clear, a group gone) and with the nodes (a delete). xyflow's
+  // onselectionchange is its only writer — the store hands the map back down as part of the view nodes
+  private selection = $state.raw(new Map<string | null, LevelSelection>());
+  private selectionOf(level: string | null): LevelSelection {
+    return this.selection.get(level) ?? { nodes: [], edges: [] };
+  }
+  select(selection: LevelSelection) {
+    const level = this.level;
+    const was = this.selectionOf(level);
+    if (
+      sameSelection(was.nodes, selection.nodes) &&
+      sameSelection(was.edges, selection.edges)
+    )
+      return;
+    this.selection = new Map(this.selection).set(level, {
+      nodes: [...selection.nodes],
+      edges: [...selection.edges],
+    });
+  }
+  // an edit that selects its own result (a new instance, ungrouped nodes)
+  private selectOnly(nodes: readonly string[]) {
+    this.selection = new Map(this.selection).set(this.level, {
+      nodes: [...nodes],
+      edges: [],
+    });
+  }
+  private forgetSelection(nodes: readonly string[]) {
+    if (nodes.length === 0) return;
+    const level = this.level;
+    const was = this.selectionOf(level);
+    const gone = new Set(nodes);
+    if (!was.nodes.some((id) => gone.has(id))) return;
+    this.selection = new Map(this.selection).set(level, {
+      nodes: was.nodes.filter((id) => !gone.has(id)),
+      edges: was.edges,
+    });
+  }
+  // the selected nodes of the level on screen — the selection's toolbar
+  selectedNodes = $derived.by(() => {
+    const ids = new Set(this.selectionOf(this.level).nodes);
+    return this.nodes.filter(({ id }) => ids.has(id));
+  });
+
+  // The level as xyflow draws it: the repository's nodes and links plus the store's selection, one-way. xyflow writes
+  // to its own copy of the props, so every change it makes comes back as an event and a write through the store
+  private flowView = new FlowView();
+  private levelView = $derived.by(() =>
+    this.flowView.view(
+      this.level,
+      this.nodes,
+      this.edges,
+      this.selectionOf(this.level),
+    ),
+  );
+  flowNodes = $derived(this.levelView.nodes);
+  flowEdges = $derived(this.levelView.edges);
+
   // an edit inside a group, and what it takes from its instances, at the root and inside other groups: a param no
   // longer exposed — their own values for it and their links out of it (withoutUnexposed); the same edit, the same
   // history step
@@ -208,7 +271,7 @@ class Session {
   }
   // the level on screen inside the whole toast — every check of an edit (a link, a drop, a delete) sees what it touches
   get scope(): Scope {
-    return scopeOf(this.repository.flow, this.openGroup?.id ?? null);
+    return scopeOf(this.repository.flow, this.level);
   }
 
   connected = $state(false);
@@ -315,7 +378,7 @@ class Session {
   private frameGraph = $derived(
     withoutAnimation.execute(graphAtFrame(this.expanded, this.frame)),
   );
-  // only what goes to the server — ui fields (position, measured, …) don't count as a graph change
+  // only what goes to the server — where the nodes stand and what is selected don't count as a graph change
   graphKey = $derived(JSON.stringify(this.frameGraph));
 
   // ids grow across renders and exports; requestId — the last render, exportId — the running export
@@ -378,23 +441,22 @@ class Session {
     this.syncHistory();
   }
 
-  // a whole flow in place of the editor's (import, clear, an undo); `keep` — the nodes keep what xyflow measured
-  private setFlow(flow: Flow, keep = false) {
-    const root = this.repository.flow;
+  // a whole flow in place of the editor's (import, clear, an undo); `stay` — the view stays where it was (undo /
+  // redo), else the root. Sizes and selection are none of the flow's: xyflow measures the nodes it is given, the
+  // selection is kept for the levels that are still there; a replace (no `stay`) drops it
+  private setFlow(flow: Flow, stay = false) {
     const groups = flow.groups ?? [];
-    const was = new Map(root.groups.map((group) => [group.id, group.nodes]));
     this.repository.write({
-      nodes: keep ? keepUi(flow.nodes, root.nodes) : flow.nodes,
+      nodes: flow.nodes,
       edges: flow.edges,
-      groups: keep
-        ? groups.map((group) => ({
-            ...group,
-            nodes: keepUi(group.nodes, was.get(group.id) ?? []),
-          }))
-        : groups,
+      groups,
       export: flow.export ?? {},
     });
-    this.view = keep ? this.openPath.map(({ id }) => id) : [];
+    const levels = new Set<string | null>([null, ...groups.map(({ id }) => id)]);
+    this.selection = stay
+      ? new Map([...this.selection].filter(([level]) => levels.has(level)))
+      : new Map();
+    this.view = stay ? this.openPath.map(({ id }) => id) : [];
   }
 
   // into a group's inside (double click, `open`) — one level down from the one on screen; back up to a group on the
@@ -413,14 +475,17 @@ class Session {
   groupError = $state<string | null>(null);
 
   // the selected nodes of the level on screen into a new group, an instance in their place (groupSelection) — inside
-  // a group it nests there; one step
-  groupSelected(selected: readonly string[]) {
+  // a group it nests there; one step. `sizes` — what xyflow measured the selected nodes at, for the box they stand in
+  groupSelected(
+    selected: readonly string[],
+    sizes?: ReadonlyMap<string, { width?: number; height?: number }>,
+  ) {
     const root = {
       nodes: this.rootNodes,
       edges: this.rootEdges,
       groups: this.groups,
     };
-    const result = groupSelection.execute(root, selected, this.openGroup?.id ?? null);
+    const result = groupSelection.execute(root, selected, this.level, undefined, sizes);
     if ("error" in result) {
       this.groupError = result.error;
       return;
@@ -429,6 +494,7 @@ class Session {
     this.groups = result.groups;
     this.rootNodes = result.nodes;
     this.rootEdges = result.edges;
+    this.selectOnly([result.instance]);
   }
 
   // an instance back into its nodes, selected; the group stays in the left menu; one step
@@ -438,11 +504,12 @@ class Session {
       edges: this.rootEdges,
       groups: this.groups,
     };
-    const result = ungroupUseCase.execute(root, instance, this.openGroup?.id ?? null);
+    const result = ungroupUseCase.execute(root, instance, this.level);
     if (!result) return;
     this.groups = result.groups;
     this.rootNodes = result.nodes;
     this.rootEdges = result.edges;
+    this.selectOnly(result.restored);
   }
 
   // how many instances of a group stand at the root and inside other groups
@@ -516,7 +583,7 @@ class Session {
   addNode(item: MenuItem, position: XYPosition, link?: string | null) {
     const node = this.menuNode(item, position);
     if (!node) return;
-    this.nodes = [...this.nodes, node];
+    this.writeNodes([...this.nodes, node]);
     if (link) this.insertOnLink(node.id, link);
   }
 
@@ -537,6 +604,11 @@ class Session {
   removeGroup(id: string) {
     if (this.instancesOf(id) > 0) return;
     this.groups = this.groups.filter((group) => group.id !== id);
+    if (this.selection.has(id)) {
+      const selection = new Map(this.selection);
+      selection.delete(id);
+      this.selection = selection;
+    }
   }
 
   // a node dragged onto a link and let go goes into it: A → node → B. A value onto a param link takes the param's
@@ -557,29 +629,40 @@ class Session {
         sourceHandle: link.sourceHandle,
         target: nodeId,
       });
-    this.edges = edges;
+    this.writeEdges(edges);
   }
 
-  // after a delete: the deleted nodes' sources linked to what they fed (keepChain)
-  keepChain(nodes: string[], edges: readonly FlowEdge[]) {
-    const gone = new Set(nodes);
-    const left = this.edges.filter(
-      ({ source, target }) => !gone.has(source) && !gone.has(target),
+  // deletions xyflow made: the nodes go with their links, their sources linked on to what they fed (keepChain) —
+  // A → node → B becomes A → B; the links alone — they just go. The deleted nodes leave the selection; one step
+  remove({
+    nodes: removed,
+    edges: gone,
+  }: {
+    nodes: readonly string[];
+    edges: readonly FlowEdge[];
+  }) {
+    if (removed.length === 0) {
+      const ids = new Set(gone.map(({ id }) => id));
+      this.writeEdges(this.edges.filter(({ id }) => !ids.has(id)));
+      return;
+    }
+    const ids = new Set(removed);
+    const left = this.nodes.filter(({ id }) => !ids.has(id));
+    const kept = this.edges.filter(
+      ({ source, target }) => !ids.has(source) && !ids.has(target),
     );
-    this.edges = keepChainUseCase.execute(
-      this.nodes.filter(({ id }) => !gone.has(id)),
+    this.writeLevel(
       left,
-      { nodes, edges },
-      this.scope,
+      keepChainUseCase.execute(left, kept, { nodes: removed, edges: gone }, this.scope),
     );
+    this.forgetSelection(removed);
   }
 
   // Alt + drag: copies left where the dragged nodes stood, with their links; the dragged ones go on as the copies
   leaveCopiesBehind(dragged: string[]) {
     const result = leaveCopiesBehindUseCase.execute(this.nodes, this.edges, dragged);
     if (!result) return;
-    this.nodes = result.nodes;
-    this.edges = result.edges;
+    this.writeLevel(result.nodes, result.edges);
   }
 
   // a link the node may go into — asked on every move of a drag; a menu item — one still in the menu
@@ -604,8 +687,23 @@ class Session {
 
   // a param change is a graph change → App sends a new render
   setNodeData(id: string, data: FlowNode["data"]) {
-    this.nodes = this.nodes.map((node) =>
-      node.id === id ? ({ ...node, data } as FlowNode) : node,
+    this.writeNodes(
+      this.nodes.map((node) =>
+        node.id === id ? ({ ...node, data } as FlowNode) : node,
+      ),
+    );
+  }
+
+  // where a drag let the nodes go — xyflow's payload holds every node of the gesture, already at its final position.
+  // Nothing is written while the gesture runs: a write would put the nodes back where they stood
+  moveNodes(moved: readonly { id: string; position: FlowPosition }[]) {
+    if (moved.length === 0) return;
+    const at = new Map(moved.map(({ id, position }) => [id, position]));
+    this.writeNodes(
+      this.nodes.map((node) => {
+        const position = at.get(node.id);
+        return position ? { ...node, position } : node;
+      }),
     );
   }
 
@@ -616,7 +714,7 @@ class Session {
         node.id === nodeId && node.type === "layers",
     );
     if (!node) return;
-    this.edges = removeRowEdges.execute(this.edges, nodeId, layerId);
+    this.writeEdges(removeRowEdges.execute(this.edges, nodeId, layerId));
     this.setNodeData(nodeId, {
       layers: removeLayerUseCase.execute(node.data.layers, layerId),
     });
@@ -701,7 +799,7 @@ class Session {
   removeTrack(nodeId: string, trackId: string) {
     const node = this.animationNode;
     if (node?.id !== nodeId) return;
-    this.edges = removeRowEdges.execute(this.edges, nodeId, trackId);
+    this.writeEdges(removeRowEdges.execute(this.edges, nodeId, trackId));
     this.setNodeData(nodeId, {
       ...node.data,
       tracks: removeTrackUseCase.execute(node.data.tracks, trackId),
@@ -781,20 +879,20 @@ class Session {
         : n,
     );
     if (!canConnectUseCase.execute(nodes, this.edges, link, this.scope)) return null;
-    this.nodes = nodes;
+    this.writeNodes(nodes);
     return link;
   }
 
   linkTrack(link: Link) {
     if (!this.canConnect(link)) return;
     const { source, sourceHandle, target, targetHandle } = link;
-    this.edges = [
+    this.writeEdges([
       ...this.edges,
       {
         id: `xy-edge__${source}${sourceHandle}-${target}${targetHandle}`,
         ...link,
       },
-    ];
+    ]);
     this.seedTrack(link);
   }
 
@@ -814,12 +912,23 @@ class Session {
   // a wire let go over a node's frame (linkOntoNode): in place of what that input had; `keep` — the link whose end
   // was moved there, it goes. One edges write — one step
   linkOntoNode(link: Link, keep?: string) {
-    this.edges = withLinkUseCase.execute(this.edges, link, keep);
+    this.writeEdges(withLinkUseCase.execute(this.edges, link, keep));
   }
 
   // a link dropped on a taken input replaces the one there, like blender; `keep` — the link being moved
   freeTarget(connection: Link, keep?: string) {
-    this.edges = withoutTakenUseCase.execute(this.edges, connection, keep);
+    this.writeEdges(withoutTakenUseCase.execute(this.edges, connection, keep));
+  }
+
+  // a wire xyflow let go — a new one, or a moved end (`keep` — the link it was moved from, it goes). In place of what
+  // the target had; one write
+  connectLink(link: Link, keep?: string) {
+    this.writeEdges(withLinkUseCase.execute(this.edges, link, keep));
+  }
+
+  // a link end let go into empty space — the link goes
+  unlink(edgeId: string) {
+    this.writeEdges(this.edges.filter(({ id }) => id !== edgeId));
   }
 
   render() {

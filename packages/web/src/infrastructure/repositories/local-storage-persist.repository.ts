@@ -1,9 +1,10 @@
-import type { Edge, XYPosition } from "@xyflow/svelte";
+import type { XYPosition } from "@xyflow/svelte";
 import type { AnimationExport } from "@xtc-toaster/contract";
 import {
   FromToastFileUseCase,
   toGraph,
   type Flow,
+  type FlowEdge,
   type FlowGroup,
   type FlowNode,
 } from "../../application";
@@ -27,7 +28,7 @@ const positionsOf = (nodes: readonly FlowNode[]): Positions =>
 
 export const toSaved = (
   nodes: FlowNode[],
-  edges: Edge[],
+  edges: FlowEdge[],
   settings?: AnimationExport,
   groups: readonly FlowGroup[] = [],
 ): string =>

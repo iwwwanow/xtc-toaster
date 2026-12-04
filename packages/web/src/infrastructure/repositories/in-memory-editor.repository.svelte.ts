@@ -8,8 +8,7 @@ import type {
 } from "../../application";
 
 // The editor's live state: the whole toast as the store reads and writes it. `$state.raw` — every write replaces an
-// array or the settings, never mutates them in place; xyflow still gets the arrays through its bindings until the
-// stage-5 A → C transition makes them one-way.
+// array or the settings, never mutates them in place; the store hands the level to xyflow as one-way props.
 export class InMemoryEditorRepository implements EditorRepository {
   private rootNodes = $state.raw<FlowNode[]>([]);
   private rootEdges = $state.raw<FlowEdge[]>([]);

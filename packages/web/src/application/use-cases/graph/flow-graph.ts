@@ -103,7 +103,7 @@ const layout = (graph: Level): FlowNode[] => {
   };
   return graph.nodes.map((node) => {
     const position = place(node);
-    return { ...node, position, ...(isFixed(node.type) && { deletable: false }) } as FlowNode;
+    return { ...node, position } as FlowNode;
   });
 };
 
@@ -116,7 +116,7 @@ export const toFlow = (graph: ToastGraph): Flow => ({
   ...exportField(graph.export),
 });
 
-// strips ui fields (position, selected, measured, …) — server does not depend on xyflow
+// strips what only the editor keeps (position, the ui fields) — server does not depend on xyflow
 export const toGraph = (nodes: FlowNode[], edges: FlowEdge[], settings?: AnimationExport, groups?: readonly FlowGroup[]): ToastGraph =>
   parseToastGraph({
     version: TOAST_GRAPH_VERSION,

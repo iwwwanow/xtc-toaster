@@ -6,7 +6,7 @@ import {
   type GraphEdge,
   type GraphNode,
 } from "@xtc-toaster/contract";
-import { toFlow, toGraph } from "./flow-graph";
+import { isFixed, toFlow, toGraph } from "./flow-graph";
 
 // input fans out: one row straight, one through hue noise; the layers node into the output
 const fanOut = () => ({
@@ -101,11 +101,10 @@ describe("toFlow", () => {
     );
   });
 
-  test("input and output can't be deleted, effects can", () => {
-    const deletable = Object.fromEntries(
-      toFlow(toast2signac).nodes.map(({ id, deletable }) => [id, deletable]),
-    );
-    expect(deletable).toEqual({ in: false, nz: undefined, out: false });
+  test("input and output are fixed — no deletion, no copying (isFixed)", () => {
+    expect(
+      toFlow(toast2signac).nodes.filter(({ type }) => isFixed(type)).map(({ id }) => id),
+    ).toEqual(["in", "out"]);
   });
 });
 
@@ -297,18 +296,12 @@ const grouped = () =>
   });
 
 describe("toFlow with groups", () => {
-  test("lays a group's inside out from its group input, the ends not deletable", () => {
+  test("lays a group's inside out from its group input", () => {
     const flow = grouped();
     const inside = flow.groups![0]!.nodes;
     const x = (id: string) => inside.find((node) => node.id === id)!.position.x;
     expect(x("gi")).toBeLessThan(x("bl"));
     expect(x("bl")).toBeLessThan(x("op"));
     expect(x("op")).toBeLessThan(x("go"));
-    expect(
-      inside
-        .filter(({ deletable }) => deletable === false)
-        .map(({ id }) => id)
-        .sort(),
-    ).toEqual(["gi", "go"]);
   });
 });

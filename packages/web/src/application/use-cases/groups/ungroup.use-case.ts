@@ -13,7 +13,9 @@ import { toGraph } from "../graph";
 // The instance back into its nodes (blender's Alt+G), in its level — the root or a group's inside: copies of its
 // group's inside under new ids — an inner instance stays an instance — its own param values written in, wired where
 // it stood (the contract's expandGroups for this one instance). The group stays — other instances and the left menu
-// keep it. Null — not an instance
+// keep it. `restored` — the ids the nodes came back under: the store selects them. Null — not an instance
+export type Ungrouped = FlowRoot & { restored: string[] };
+
 const cornerOf = (nodes: readonly FlowNode[]): FlowPosition => ({
   x: Math.min(...nodes.map(({ position }) => position.x)),
   y: Math.min(...nodes.map(({ position }) => position.y)),
@@ -25,7 +27,7 @@ export class UngroupUseCase {
     instanceId: string,
     level: string | null = null,
     newId: () => string = () => crypto.randomUUID(),
-  ): FlowRoot | null {
+  ): Ungrouped | null {
     const { groups } = root;
     const { nodes, edges } = levelIn(root, level);
     const instance = nodes.find(({ id }) => id === instanceId);
@@ -55,7 +57,6 @@ export class UngroupUseCase {
           x: instance.position.x + node.position.x - corner.x,
           y: instance.position.y + node.position.y - corner.y,
         },
-        selected: true,
       });
     const added = new Set(inner.map((node) => id(instanceId, node.id)));
     const levelNodes = graph.nodes.map((node) => {
@@ -64,9 +65,11 @@ export class UngroupUseCase {
         ...was,
         id: node.id,
         data: node.data,
-        ...(added.has(node.id) && { selected: true }),
       } as FlowNode;
     });
-    return withLevel(root, level, levelNodes, graph.edges as FlowEdge[]);
+    return {
+      ...withLevel(root, level, levelNodes, graph.edges as FlowEdge[]),
+      restored: [...added],
+    };
   }
 }

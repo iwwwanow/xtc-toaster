@@ -21,7 +21,7 @@ export class LeaveCopiesBehindUseCase {
     if (copied.size === 0) return null;
     const left = nodes.flatMap((node) => {
       const id = copied.get(node.id);
-      return id ? [{ ...node, id, data: structuredClone(node.data), selected: false, dragging: false } as FlowNode] : [];
+      return id ? [{ ...node, id, data: structuredClone(node.data) } as FlowNode] : [];
     });
     const behind = (id: string) => copied.get(id) ?? id;
     const next = edges.flatMap((edge) => {

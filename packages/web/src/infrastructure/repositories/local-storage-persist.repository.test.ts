@@ -32,10 +32,6 @@ describe("toSaved / fromSaved", () => {
     expect(restored!.nodes.find(({ type }) => type === "input")?.data).toEqual({
       imageId: IMAGE_ID,
     });
-    // input / output stay undeletable
-    expect(
-      restored!.nodes.find(({ type }) => type === "output")?.deletable,
-    ).toBe(false);
   });
 
   test("the export settings survive a reload", () => {

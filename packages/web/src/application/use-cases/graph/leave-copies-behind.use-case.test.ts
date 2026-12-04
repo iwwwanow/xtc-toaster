@@ -74,7 +74,6 @@ describe("leaveCopiesBehind", () => {
       type: "colorNoise",
       data: nz.data,
       position: nz.position,
-      selected: false,
     });
     expect(links(result.edges)).toEqual([
       "c1.deviationCoefficient>an:t",

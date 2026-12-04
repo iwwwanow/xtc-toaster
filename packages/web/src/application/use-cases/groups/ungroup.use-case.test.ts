@@ -99,10 +99,11 @@ describe("ungroup", () => {
     ]);
     expect(
       result.nodes
-        .filter(({ selected }) => selected)
+        .filter(({ id }) => result.restored.includes(id))
         .map(({ id }) => id)
         .sort(),
     ).toEqual(["n1", "n2"]);
+    expect(result.restored).toHaveLength(2);
     // the group stays — other instances, the menu
     expect(result.groups).toHaveLength(1);
     expect(validateGraph(toGraph(result.nodes, result.edges, undefined, result.groups))).toBeNull();
