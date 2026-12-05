@@ -120,7 +120,13 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
   компоненты берут узел в терминах xyflow из `presentation/state/flow-view.util.ts`;
 - направление зависимостей — `eslint-plugin-boundaries` (`boundaries/dependencies`): `entrypoints` → все
   три слоя, `presentation` и `infrastructure` → `application`, `application` → только себя; тесты из
-  правила исключены, резолвер — `eslint-import-resolver-typescript`.
+  правила исключены, резолвер — `eslint-import-resolver-typescript`;
+- пакеты — `import-x/no-extraneous-dependencies` по ближайшему `package.json`, то есть по
+  `src/<layer>/package.json`: слой импортирует только то, что объявил, включая type-only импорты
+  (`includeTypes`; xyflow ушёл из `application` на этапе 4). `devDependencies` слоя — тестовые
+  (`@xtc-toaster/toasts`-фикстуры): исходники их импортировать не могут, тесты могут. `web/*` —
+  внутренние (баррели слоёв из `tsconfig.json` `paths`), их направление проверяет
+  `boundaries/dependencies`.
 
 Слой — пакет: `src/<layer>/package.json` (`web/<layer>`, `private`, `type: module`, зависимости слоя).
 В `entrypoints` импорт по имени пакета (`web/presentation`), имена резолвятся через `tsconfig.json`
@@ -130,4 +136,4 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
 
 Временно открыто, отмечено `TODO` в правилах: плоские модули в корне `use-cases/graph/`
 (`flow-graph.ts`, `link.ts` — не юс-кейсы); прямые импорты внутри `application` (этап 4–5).
-`import-x/no-extraneous-dependencies` — этап 7. В CI lint не подключён.
+В CI lint не подключён.

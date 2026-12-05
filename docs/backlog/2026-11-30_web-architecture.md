@@ -391,6 +391,12 @@ render-frame, download-file, export-toast), `composition-root.ts`, `entrypoints/
    в `application` type-only — этапы 4–5); заменить локальные `xtc/file-name` / `xtc/import-boundaries`
    на community-плагины (`eslint-plugin-check-file`, boundaries entry points / `import-x/no-internal-modules`).
    Плюс стрелки клавиатуры через `move-nodes` (`editor.component.svelte`, `TODO(владелец)`) — отдельным заходом.
+   - `import-x/no-extraneous-dependencies` — 05.12: правило берёт ближайший `package.json`, поэтому слои
+     проверяются по своим `src/<layer>/package.json` без `packageDir`. Нарушений в коде не было: единственный
+     отчёт — `entrypoints` импортируют `web/presentation`, а это баррель слоя из `tsconfig.json` `paths`,
+     не npm-пакет; он объявлен внутренним (`import-x/internal-regex: "^web/"`), направление смотрит
+     `boundaries/dependencies`. `devDependencies` слоя — тестовые: в исходниках запрещены, в `*.test.ts`
+     разрешены вторым блоком конфига. `includeTypes` включён — xyflow ушёл из `application` ещё на этапе 4.
 
 ## Особо важный пункт: этап 5, переход A → C
 
