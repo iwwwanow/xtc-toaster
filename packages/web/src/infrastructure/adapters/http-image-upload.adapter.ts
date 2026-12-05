@@ -2,11 +2,11 @@ import {
   UploadErrorSchema,
   UploadResponseSchema,
 } from "@xtc-toaster/contract";
-import type { ImageUploadRepository } from "../../application";
+import type { ImageUploadPort } from "../../application";
 
 // POST /api/images — multipart, field "file"; throws with the response payload as `cause`. The picture's bytes, its
 // format and its size are checked on the server; the id it answers with is all the editor keeps
-export class HttpImageUploadRepository implements ImageUploadRepository {
+export class HttpImageUploadAdapter implements ImageUploadPort {
   async upload(file: File): Promise<string> {
     const body = new FormData();
     body.append("file", file);

@@ -58,7 +58,7 @@ import {
   toGraph,
   ToastFileError,
   type EditorRepository,
-  type FileDownloadRepository,
+  type FileDownloadPort,
   type Flow,
   type FlowEdge,
   type FlowGroup,
@@ -67,12 +67,12 @@ import {
   type FlowPosition,
   type FlowRoot,
   type HistoryRepository,
-  type ImageUploadRepository,
+  type ImageUploadPort,
   type Link,
   type MenuItem,
   type MenuNodeType,
   type PersistRepository,
-  type RenderSocketRepository,
+  type RenderSocketPort,
   type Scope,
 } from "../../application";
 import { FlowView, type LevelSelection } from "./flow-view.util";
@@ -124,9 +124,9 @@ export type SessionDependencies = {
   repository: EditorRepository;
   history: HistoryRepository;
   persist: PersistRepository;
-  upload: ImageUploadRepository;
-  socket: RenderSocketRepository;
-  download: FileDownloadRepository;
+  upload: ImageUploadPort;
+  socket: RenderSocketPort;
+  download: FileDownloadPort;
 };
 
 // the view model: the UI state of the editor on top of its repositories. One instance per page — composition-root.ts
@@ -315,7 +315,7 @@ export class Session {
   private readonly history: HistoryRepository;
   // the connection and the animation export go through the port from here: the store keeps what they show (connected,
   // serverUnavailable, progress) and the socket only carries the messages
-  private readonly socket: RenderSocketRepository;
+  private readonly socket: RenderSocketPort;
 
   constructor({
     repository,

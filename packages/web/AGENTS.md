@@ -6,14 +6,14 @@
 
 ```
 components → (store | use case)
-store      → use case | port
-use case   → port (application/repositories) → impl (infrastructure/repositories)
+store      → use case | repository | port
+use case   → repository | port (application) → repository | adapter (infrastructure)
 ```
 
 - **Данные меняет только репозиторий.** Юс-кейс их не хранит и не мутирует: читает через порт,
   считает, просит записать. Запросы идут через порт так же, как команды.
-- Store держит порт сам, когда правило — его UI-состояние: шаги истории (`settle` / `reset`), соединение с
-  сервером и прогресс экспорта анимации. Правило тоста (что попадает в файл) — за юс-кейсом; граф одного
+- Store держит репозиторий или порт сам, когда правило — его UI-состояние: шаги истории (`settle` / `reset`),
+  соединение с сервером и прогресс экспорта анимации. Правило тоста (что попадает в файл) — за юс-кейсом; граф одного
   кадра — derived store'а (`frameGraph`), `render-frame` его отправляет.
 - xyflow получает узлы и связи односторонними пропами (`flowNodes` / `flowEdges`, `FlowView`), своего
   массива у него нет: каждое его изменение приходит событием (`onnodedragstop`, `ondelete`, `onconnect`,
@@ -38,33 +38,33 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
 
 | | слой | что это | данные |
 |---|---|---|---|
-| `application/repositories/editor.repository.ts` | application | порт: интерфейс, объявленный под юс-кейсы | нет |
-| `infrastructure/repositories/in-memory-editor.repository.svelte.ts` | infrastructure | реализация порта, живое состояние тоста | да — тост |
+| `application/repositories/editor.repository.ts` | application | репозиторий: интерфейс, объявленный под юс-кейсы | нет |
+| `infrastructure/repositories/in-memory-editor.repository.svelte.ts` | infrastructure | реализация репозитория, живое состояние тоста | да — тост |
 | `presentation/state/editor.store.svelte.ts` | presentation | view model: UI-состояние и derived для рендера | да — UI |
 
 Правило выбора: попадает в файл тоста или в картинку — репозиторий; описывает только то, как сейчас
 смотрим и чем управляем — store. UI-состояние может быть входом юс-кейса (кадр для `frame-graph`),
 но не хранится в нём.
 
-Второй порт — `application/repositories/history.repository.ts`: шаги undo / redo, каждый — целое состояние
+Второй репозиторий — `application/repositories/history.repository.ts`: шаги undo / redo, каждый — целое состояние
 тоста (`FlowRoot`). Реализация — `infrastructure/repositories/in-memory-history.repository.ts` — хранит шаги
 строкой persist и решает, что состояние не изменилось (`record` → `false`); `settle` фиксирует применённое
 состояние текущим. Store зеркалит только `canUndo` / `canRedo` для кнопок.
 
-Третий — `application/repositories/persist.repository.ts`: редактор переживает перезагрузку. `load` отдаёт
+Третий репозиторий — `application/repositories/persist.repository.ts`: редактор переживает перезагрузку. `load` отдаёт
 целый тост (или `null` — открывать по умолчанию), `save` принимает целый тост; формат и хранилище —
 дело адаптера (`local-storage-persist.repository.ts`). Юс-кейсы — `save-editor` / `load-editor`; пауза
 300 мс перед записью — presentation (`workspace.layout.svelte`).
 
-Ещё три — то, что редактор берёт у сервера и у браузера, с адаптерами `http-image-upload.repository.ts`,
-`ws-render-socket.repository.ts`, `browser-file-download.repository.ts`:
+Ещё три — то, что редактор берёт у сервера и у браузера: порты `application/ports/*.port.ts` с адаптерами
+`http-image-upload.adapter.ts`, `ws-render-socket.adapter.ts`, `browser-file-download.adapter.ts`:
 
-- `image-upload.repository.ts` — `upload(file)` → id картинки на сервере. Юс-кейс `upload-image` пишет id в
+- `image-upload.port.ts` — `upload(file)` → id картинки на сервере. Юс-кейс `upload-image` пишет id в
   input-узел корня; отказ сервера — исключение, подпись для него — presentation (`UPLOAD_ERRORS` в store);
-- `render-socket.repository.ts` — `connect(handlers)` и два запроса, `render(graph)` / `renderAnimation(graph)`;
+- `render-socket.port.ts` — `connect(handlers)` и два запроса, `render(graph)` / `renderAnimation(graph)`;
   id запроса выдаёт адаптер, ответ приходит под тем же id. Кадр шлёт `render-frame`; соединение и экспорт
   анимации store ведёт сам — это его UI-состояние (`connected`, `serverUnavailable`, `exporting`);
-- `file-download.repository.ts` — `save(blob, extension)`; имя файла (`xtc-toaster_<YYYYMMDD-HHmmss>.<ext>`) —
+- `file-download.port.ts` — `save(blob, extension)`; имя файла (`xtc-toaster_<YYYYMMDD-HHmmss>.<ext>`) —
   дело адаптера. Юс-кейсы — `download-file` (png рендера, gif / mp4 экспорта) и `export-toast` (тост-файл).
 
 ## Юс-кейс или хук
@@ -76,7 +76,7 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
 ## Юс-кейс
 
 - один класс = один публичный `execute`; связанные шаги — приватные методы;
-- порт приходит в конструктор, тест подменяет его фейком;
+- репозиторий или порт приходит в конструктор, тест подменяет его фейком;
 - тест рядом: `<name>.use-case.test.ts`, один файл на юс-кейс;
 - образцы — `application/use-cases/animation/` (18 юс-кейсов), `use-cases/layers/` (7),
   `use-cases/groups/` (8), `use-cases/graph/` (15: правила связей, toast-файл, `empty-flow`,
@@ -93,7 +93,7 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
 
 `kebab-case.scope.ext`: `.entity.ts` (модель редактора в `application/entities/`), `.use-case.ts`,
 `.component.svelte`, `.layout.svelte`, `.store.svelte.ts`,
-`.context.ts`, `.repository.ts`, `.hook.ts` / `.hook.svelte.ts`, `.util.ts` (чистый помощник
+`.context.ts`, `.repository.ts`, `.port.ts`, `.adapter.ts`, `.hook.ts` / `.hook.svelte.ts`, `.util.ts` (чистый помощник
 представления, без рун), `.entrypoint.ts` / `.entrypoint.svelte` (точка входа). Без скоупа —
 `index.ts` и файлы в корне слоя (`composition-root.ts`, `entrypoints/main.ts`).
 `TODO: уточнить слой для чистых помощников представления — .util.ts не окончательное решение`.
@@ -120,7 +120,8 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
   новый плоский файл там — правка конфига, а не молчаливое разрешение);
   `check-file/folder-match-with-fex` — скоуп → директории: `*.entity.ts` только в
   `application/entities/`, `*.use-case.ts` — в `application/use-cases/`, `*.repository.ts` —
-  `application/repositories/` и `infrastructure/repositories/`, `*.component.svelte` —
+  `application/repositories/` и `infrastructure/repositories/`, `*.port.ts` — в `application/ports/`,
+  `*.adapter.ts` — в `infrastructure/adapters/`, `*.component.svelte` —
   в `presentation/components/`, `*.util.ts` — где угодно в `presentation/`, `main.ts` — в `entrypoints/`,
   `composition-root.ts` — в корне `src/`. Паттерны `check-file` матчатся на имя без последнего
   расширения (`add-key.use-case`), поэтому скоупы в конфиге без `.ts` / `.svelte`;

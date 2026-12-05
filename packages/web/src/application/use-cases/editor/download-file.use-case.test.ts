@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import type { FileDownloadRepository } from "../../../application";
+import type { FileDownloadPort } from "../../../application";
 import { DownloadFileUseCase } from "./download-file.use-case";
 
 const download = () => {
   const saved: { blob: Blob; extension: string }[] = [];
-  const repository: FileDownloadRepository = {
+  const repository: FileDownloadPort = {
     save(blob, extension) {
       saved.push({ blob, extension });
     },

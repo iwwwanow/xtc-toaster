@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { TOAST_GRAPH_VERSION, type ToastGraph } from "@xtc-toaster/contract";
-import type { RenderSocketRepository } from "../../../application";
+import type { RenderSocketPort } from "../../../application";
 import { RenderFrameUseCase } from "./render-frame.use-case";
 
 const graph = (): ToastGraph => ({
@@ -14,7 +14,7 @@ const graph = (): ToastGraph => ({
 
 const socket = (requestId = 7) => {
   const sent: ToastGraph[] = [];
-  const repository: RenderSocketRepository = {
+  const repository: RenderSocketPort = {
     connect() {},
     render(graph) {
       sent.push(graph);
@@ -36,12 +36,12 @@ describe("renderFrame", () => {
   });
 
   test("every frame is a request of its own — the id comes from the transport, not from the use case", () => {
-    const port = socket();
+    const fake = socket();
     let next = 10;
-    const repository: RenderSocketRepository = {
-      ...port.repository,
+    const repository: RenderSocketPort = {
+      ...fake.repository,
       render(graph) {
-        port.sent.push(graph);
+        fake.sent.push(graph);
         return ++next;
       },
     };

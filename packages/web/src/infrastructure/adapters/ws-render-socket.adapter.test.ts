@@ -6,10 +6,10 @@ import {
 } from "@xtc-toaster/contract";
 import {
   reconnectDelay,
-  WsRenderSocketRepository,
+  WsRenderSocketAdapter,
   wsUrl,
   type SocketFactory,
-} from "./ws-render-socket.repository";
+} from "./ws-render-socket.adapter";
 
 describe("reconnectDelay", () => {
   test("1 → 2 → 4 → … capped at 10 s", () => {
@@ -45,14 +45,14 @@ const fake = () => {
   return { socket, sent, factory };
 };
 
-describe("WsRenderSocketRepository", () => {
+describe("WsRenderSocketAdapter", () => {
   test("one id counter for renders and exports — an answer under an older id is stale", () => {
     const { sent, factory } = fake();
-    const repository = new WsRenderSocketRepository("ws://x", factory);
-    repository.connect({ open() {}, close() {}, message() {} });
+    const adapter = new WsRenderSocketAdapter("ws://x", factory);
+    adapter.connect({ open() {}, close() {}, message() {} });
 
-    expect(repository.render(graph())).toBe(1);
-    expect(repository.renderAnimation(graph())).toBe(2);
+    expect(adapter.render(graph())).toBe(1);
+    expect(adapter.renderAnimation(graph())).toBe(2);
     expect(sent).toEqual([
       { type: "render", requestId: 1, graph: graph() },
       { type: "render-animation", requestId: 2, graph: graph() },
@@ -62,8 +62,8 @@ describe("WsRenderSocketRepository", () => {
   test("a message is parsed and handed over as the contract has it", () => {
     const { socket, factory } = fake();
     const messages: ServerMessage[] = [];
-    const repository = new WsRenderSocketRepository("ws://x", factory);
-    repository.connect({
+    const adapter = new WsRenderSocketAdapter("ws://x", factory);
+    adapter.connect({
       open() {},
       close() {},
       message: (message) => messages.push(message),

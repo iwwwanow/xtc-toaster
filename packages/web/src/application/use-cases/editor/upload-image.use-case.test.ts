@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type {
   EditorRepository,
   FlowRoot,
-  ImageUploadRepository,
+  ImageUploadPort,
 } from "../../../application";
 import { UploadImageUseCase } from "./upload-image.use-case";
 
@@ -42,7 +42,7 @@ const editor = (initial: FlowRoot) => {
 
 const upload = (imageId: string) => {
   const files: File[] = [];
-  const repository: ImageUploadRepository = {
+  const repository: ImageUploadPort = {
     async upload(file) {
       files.push(file);
       return imageId;
@@ -81,7 +81,7 @@ describe("uploadImage", () => {
   test("a refused upload throws and writes nothing — the store shows the reason", async () => {
     const repository = editor(flow());
     const before = repository.flow;
-    const port: ImageUploadRepository = {
+    const port: ImageUploadPort = {
       async upload() {
         throw new Error("too-large");
       },

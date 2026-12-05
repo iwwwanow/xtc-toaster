@@ -73,6 +73,9 @@
   анимации — его UI-состояние), кадр идёт через `render-frame`. Временная политика линтера для store снята:
   `presentation` больше ничего не импортирует из `infrastructure`. Этап 5 закрыт. Подробности —
   `docs/diary/2026-12-05_web-layers-stage-5-ports.md`.
+- 05.12: интерфейсы разделены по природе — `image-upload` / `render-socket` / `file-download` переехали в
+  `application/ports/*.port.ts` + `infrastructure/adapters/*.adapter.ts` (`*Port` / `*Adapter`); `editor` /
+  `history` / `persist` остались репозиториями. Поведение не менялось.
 
 ## Граница ответственности
 
@@ -85,8 +88,9 @@
 Направление вызовов:
 
 - компонент → юс-кейс или store; store → юс-кейс;
-- юс-кейс → порт из `application/repositories/*`, само правило — приватный метод юс-кейса;
-- порт реализуется в `infrastructure/repositories/*`;
+- юс-кейс → репозиторий (`application/repositories/*`) или порт (`application/ports/*`), само правило —
+  приватный метод юс-кейса;
+- репозиторий реализуется в `infrastructure/repositories/*`, порт — адаптером в `infrastructure/adapters/*`;
 - **данные меняет только репозиторий**: юс-кейс их не хранит и не мутирует, он читает через порт,
   считает и просит записать;
 - состояние редактора (`nodes`, `edges`, `groups`, `export`) принадлежит `EditorRepository`;
@@ -100,8 +104,8 @@
 
 | | что это | данные | внутри |
 |---|---|---|---|
-| `application/repositories/editor.repository.ts` | порт | нет | методы чтения и записи, объявленные под юс-кейсы |
-| `infrastructure/repositories/in-memory-editor.repository.svelte.ts` | реализация порта | тост | `$state` nodes / edges / groups / export, снимок |
+| `application/repositories/editor.repository.ts` | репозиторий | нет | методы чтения и записи, объявленные под юс-кейсы |
+| `infrastructure/repositories/in-memory-editor.repository.svelte.ts` | реализация репозитория | тост | `$state` nodes / edges / groups / export, снимок |
 | `presentation/state/editor.store.svelte.ts` | view model | UI | playhead, открытая группа, выделение, drag, прогресс, ошибки, derived для рендера |
 
 Правило выбора: попадает в файл тоста или в картинку — репозиторий; описывает только то, как сейчас
@@ -263,8 +267,8 @@ packages/web/src/
 │  └─ debug.entrypoint.ts                       ?toast= и DEBUG_IMAGE
 ├─ application/
 │  ├─ entities/                                 FlowNode, FlowEdge, FlowPosition, FlowGroup, Link, MenuItem
-│  ├─ repositories/                             порты: editor, history, persist, render-socket,
-│  │                                            image-upload, file-download
+│  ├─ repositories/                             репозитории: editor, history, persist
+│  ├─ ports/                                    порты: render-socket, image-upload, file-download
 │  └─ use-cases/
 │     ├─ animation/                             18 юс-кейсов, плоско
 │     ├─ layers/                                add-layer, remove-layer, rename-layer, toggle-layer,
@@ -281,13 +285,14 @@ packages/web/src/
 │     └─ groups/                                group-selection, ungroup, without-unexposed, exposed-params,
 │                                               param-bounds-of, own-param-value, holds, create-instance
 ├─ infrastructure/
-│  └─ repositories/
-│     ├─ in-memory-editor.repository.svelte.ts  живое состояние редактора
-│     ├─ in-memory-history.repository.ts
-│     ├─ local-storage-persist.repository.ts    было persist.ts
-│     ├─ ws-render-socket.repository.ts         было socket.ts
-│     ├─ http-image-upload.repository.ts        было upload.ts
-│     └─ browser-file-download.repository.ts    было files.ts
+│  ├─ repositories/
+│  │  ├─ in-memory-editor.repository.svelte.ts  живое состояние редактора
+│  │  ├─ in-memory-history.repository.ts
+│  │  └─ local-storage-persist.repository.ts    было persist.ts
+│  └─ adapters/
+│     ├─ ws-render-socket.adapter.ts            было socket.ts
+│     ├─ http-image-upload.adapter.ts           было upload.ts
+│     └─ browser-file-download.adapter.ts       было files.ts
 └─ presentation/
    ├─ state/
    │  ├─ editor.store.svelte.ts                 было session.svelte.ts
@@ -308,10 +313,10 @@ packages/web/src/
 ```
 
 Дерево — целевое. На 05.12 в нём есть `application/repositories/` (`EditorRepository`, `HistoryRepository`,
-`PersistRepository`, `ImageUploadRepository`, `RenderSocketRepository`, `FileDownloadRepository`), оба
+`PersistRepository`), `application/ports/` (`ImageUploadPort`, `RenderSocketPort`, `FileDownloadPort`), оба
 `in-memory-*` (`InMemoryEditorRepository` — с этапа 5, `InMemoryHistoryRepository` — 04.12),
-`LocalStoragePersistRepository` (04.12), `HttpImageUploadRepository`, `WsRenderSocketRepository`,
-`BrowserFileDownloadRepository` (05.12), `use-cases/groups` (02.12), `use-cases/graph` (03.12; с 04.12 — ещё
+`LocalStoragePersistRepository` (04.12), `HttpImageUploadAdapter`, `WsRenderSocketAdapter`,
+`BrowserFileDownloadAdapter` (05.12), `use-cases/groups` (02.12), `use-cases/graph` (03.12; с 04.12 — ещё
 четыре жеста), `use-cases/history` и `use-cases/editor` (04.12 — save / load; 05.12 — upload-image,
 render-frame, download-file, export-toast), `composition-root.ts`, `entrypoints/debug.entrypoint.ts` и
 `editor.context.ts` (05.12, этап 6).

@@ -1,8 +1,6 @@
 import type { FlowNode } from "../../entities";
-import type {
-  EditorRepository,
-  ImageUploadRepository,
-} from "../../repositories";
+import type { ImageUploadPort } from "../../ports";
+import type { EditorRepository } from "../../repositories";
 
 // The picture of the toast: it goes to the server, and the root's input node keeps the id it came back under — the
 // picture is the input's data, not a new node, and only the root has an input. The editor's graph stays otherwise, so
@@ -10,7 +8,7 @@ import type {
 export class UploadImageUseCase {
   constructor(
     private readonly editor: EditorRepository,
-    private readonly upload: ImageUploadRepository,
+    private readonly upload: ImageUploadPort,
   ) {}
 
   async execute(file: File): Promise<void> {

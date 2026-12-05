@@ -6,7 +6,7 @@ import {
 } from "@xtc-toaster/contract";
 import type {
   RenderSocketHandlers,
-  RenderSocketRepository,
+  RenderSocketPort,
 } from "../../application";
 
 const RECONNECT_MAX_MS = 10_000;
@@ -24,7 +24,7 @@ export type SocketFactory = (url: string) => WebSocket;
 
 // The render socket: one connection that reconnects by itself, and one id counter for renders and exports alike — an
 // answer under an older id is told apart from the last request's by the caller
-export class WsRenderSocketRepository implements RenderSocketRepository {
+export class WsRenderSocketAdapter implements RenderSocketPort {
   private socket: WebSocket | null = null;
   private attempt = 0;
   private lastRequestId = 0;

@@ -1,4 +1,4 @@
-import type { FileDownloadRepository } from "../../application";
+import type { FileDownloadPort } from "../../application";
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
@@ -12,7 +12,7 @@ export const outputFileName = (ext: string, date = new Date()) => {
 };
 
 // The file the user keeps: an object url on a hidden anchor — the browser saves the bytes under the project's name
-export class BrowserFileDownloadRepository implements FileDownloadRepository {
+export class BrowserFileDownloadAdapter implements FileDownloadPort {
   save(blob: Blob, extension: string): void {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");

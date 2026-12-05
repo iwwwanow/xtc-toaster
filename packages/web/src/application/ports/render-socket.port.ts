@@ -13,7 +13,7 @@ export type RenderSocketHandlers = {
 
 // Every request carries an id that its answer comes back under. The ids grow with every request — a render and an
 // export alike — so the adapter hands one back with each send and the caller keeps the last one it asked for.
-export interface RenderSocketRepository {
+export interface RenderSocketPort {
   /** opens the connection and reports it through the handlers */
   connect(handlers: RenderSocketHandlers): void;
   /** one frame of the toast as it is drawn; returns the id its answer will carry */

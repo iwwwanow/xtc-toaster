@@ -3,12 +3,12 @@
 import { toast2signac } from "@xtc-toaster/toasts";
 import { LoadEditorUseCase, toFlow } from "./application";
 import {
-  BrowserFileDownloadRepository,
-  HttpImageUploadRepository,
+  BrowserFileDownloadAdapter,
+  HttpImageUploadAdapter,
   InMemoryEditorRepository,
   InMemoryHistoryRepository,
   LocalStoragePersistRepository,
-  WsRenderSocketRepository,
+  WsRenderSocketAdapter,
   wsUrl,
 } from "./infrastructure";
 import { Session } from "./presentation";
@@ -28,8 +28,8 @@ export function composeSession(): Session {
     repository: new InMemoryEditorRepository(flow),
     history: new InMemoryHistoryRepository(flow),
     persist,
-    upload: new HttpImageUploadRepository(),
-    socket: new WsRenderSocketRepository(wsUrl(location)),
-    download: new BrowserFileDownloadRepository(),
+    upload: new HttpImageUploadAdapter(),
+    socket: new WsRenderSocketAdapter(wsUrl(location)),
+    download: new BrowserFileDownloadAdapter(),
   });
 }

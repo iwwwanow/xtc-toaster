@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { outputFileName } from "./browser-file-download.repository";
+import { outputFileName } from "./browser-file-download.adapter";
 
 describe("outputFileName", () => {
   test("xtc-toaster_<YYYYMMDD-HHmmss>.<ext> in local time", () => {

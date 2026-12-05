@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type {
   EditorRepository,
-  FileDownloadRepository,
+  FileDownloadPort,
   FlowRoot,
 } from "../../../application";
 import { ExportToastUseCase } from "./export-toast.use-case";
@@ -34,7 +34,7 @@ const editor = (initial: FlowRoot): EditorRepository => ({
 
 const download = () => {
   const saved: { blob: Blob; extension: string }[] = [];
-  const repository: FileDownloadRepository = {
+  const repository: FileDownloadPort = {
     save(blob, extension) {
       saved.push({ blob, extension });
     },

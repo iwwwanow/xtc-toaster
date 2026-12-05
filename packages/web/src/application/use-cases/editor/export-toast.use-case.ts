@@ -1,7 +1,5 @@
-import type {
-  EditorRepository,
-  FileDownloadRepository,
-} from "../../repositories";
+import type { FileDownloadPort } from "../../ports";
+import type { EditorRepository } from "../../repositories";
 import { ToToastFileUseCase } from "../graph";
 
 const toToastFile = new ToToastFileUseCase();
@@ -11,7 +9,7 @@ const toToastFile = new ToToastFileUseCase();
 export class ExportToastUseCase {
   constructor(
     private readonly editor: EditorRepository,
-    private readonly download: FileDownloadRepository,
+    private readonly download: FileDownloadPort,
   ) {}
 
   execute(): void {
