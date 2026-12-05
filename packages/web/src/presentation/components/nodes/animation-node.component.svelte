@@ -18,7 +18,7 @@
     TrackLinkUseCase,
     TrackParamUseCase,
   } from "../../../application";
-  import { session, type ViewNodeOf } from "../../state";
+  import { getEditorSession, type ViewNodeOf } from "../../state";
   import {
     blockedFrames,
     clampPlayhead,
@@ -51,6 +51,8 @@
   const trackLink = new TrackLinkUseCase();
   const trackParam = new TrackParamUseCase();
 
+  // the store of the editor this node is drawn in (editor.context.ts)
+  const session = getEditorSession();
   let { id, data }: NodeProps<ViewNodeOf<"animation">> = $props();
 
   type Data = ViewNodeOf<"animation">["data"];

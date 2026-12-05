@@ -16,8 +16,9 @@
   контракт зелёный (`bun test` — 276 pass, из них 6 новых на пустой id), сервер и `lib` тоже;
 - этап 1 закрыт (`62fdbf5`) по дереву и именам, кроме того, что отдано следующим этапам: `application/entities/`,
   `application/repositories/` (этап 4–5), подкаталоги `use-cases/{layers,delay,history,graph,groups}` (этап 4),
-  `flow-view.util.ts` (этап 5). `session` пока глобальный, лежит в `presentation/state/editor.store.svelte.ts` —
-  уходит на этапе 5–6. `composition-root.ts` удалён: DI соберётся в `entrypoints/main.ts` на этапе 5;
+  `flow-view.util.ts` (этап 5). `session` — модульный binding в `presentation/state/editor.store.svelte.ts`,
+  инициализируется из `entrypoints/main.ts` (04.12), уходит на этапе 6. `composition-root.ts` удалён: DI собран
+  в `entrypoints/main.ts` на этапе 5, переедет в `composition-root.ts` на этапе 6;
 - этап 2 закрыт 01.12 (`475166e`, продолжение — `787b041`): `packages/web/eslint.config.js` (flat config),
   скрипт `lint`. Нейминг (kebab-case, скоуп по дереву), баррели (слой / директория) и запрет сторонних
   пакетов в `application` — проектные правила `packages/web/eslint/rules/`; направление зависимостей —
@@ -55,8 +56,21 @@
   снимок строкой persist и сравнивает её; юс-кейсы `record-step` / `undo` / `redo` в `use-cases/history/`
   пишут редактор сами, store зеркалит только `canUndo` / `canRedo` и держит выбор уровня при undo
   (`keepLevels`); `setFlow` больше не знает про undo.
-- остаток этапа 5: DI в `entrypoints/main.ts`; юс-кейсы поверх портов у save / load / upload / render /
-  download / export.
+- этап 5, DI: 04.12 сборка `InMemoryEditorRepository` / `InMemoryHistoryRepository` и начального состояния
+  (`fromSaved(loadSaved()) ?? toFlow(toast2signac)`) переехала из `editor.store.svelte.ts` в
+  `entrypoints/main.ts` — до этапа 6 он и есть composition root. Store больше не создаёт репозитории на уровне
+  модуля: `Session` собирает `initSession(...)`, а `session` остаётся модульным binding'ом,
+  который `main.ts` инициализирует до mount (проп до `WorkspaceLayout` потребовал бы сразу трогать все
+  компоненты — это этап 6). Проверено в headless-браузере: default-тост, `clear graph`, Ctrl+Z, кнопки
+  undo / redo.
+- этап 5, порты сервера и файлов — 05.12: `ImageUploadRepository` (`upload(file)` → id, `HttpImageUploadRepository`),
+  `RenderSocketRepository` (`connect` / `render` / `renderAnimation`, id запроса отдаёт адаптер,
+  `WsRenderSocketRepository` — бывшие `connectSocket` + `wsUrl`), `FileDownloadRepository`
+  (`save(blob, extension)`, `BrowserFileDownloadRepository`). Юс-кейсы `upload-image`, `render-frame`,
+  `download-file`, `export-toast` — в `use-cases/editor/`; store держит порт сокета сам (соединение, экспорт
+  анимации — его UI-состояние), кадр идёт через `render-frame`. Временная политика линтера для store снята:
+  `presentation` больше ничего не импортирует из `infrastructure`. Этап 5 закрыт. Подробности —
+  `docs/diary/2026-12-05_web-layers-stage-5-ports.md`.
 
 ## Граница ответственности
 
@@ -123,7 +137,7 @@
 - Направление зависимостей (с этапа 2, `boundaries/dependencies`): `entrypoints` → `presentation`,
   `infrastructure`, `application`; `presentation` → `application`; `infrastructure` → `application`;
   `application` — только себя. Запрещено: `application` → `presentation`/`infrastructure`,
-  `infrastructure` → `presentation`, `presentation` → `infrastructure` (кроме двух файлов до этапа 5–6),
+  `infrastructure` → `presentation`, `presentation` → `infrastructure` (с 05.12 — без исключений),
   любому → `entrypoints`. Тесты из правила исключены.
 - Слой — пакет: `src/<layer>/package.json` (`web/<layer>`, `private`, `type: module`, зависимости
   слоя). В `entrypoints` импорт по имени пакета (`web/presentation`); имена резолвятся через
@@ -252,6 +266,8 @@ packages/web/src/
 │     ├─ layers/                                add-layer, remove-layer, rename-layer, toggle-layer,
 │     │                                         set-blend-mode, move-row, remove-row-edges
 │     ├─ delay/                                 with-free-row
+│     ├─ editor/                                save-editor, load-editor, upload-image, render-frame,
+│     │                                         download-file, export-toast
 │     ├─ history/                               undo, redo, record-step
 │     ├─ graph/                                 flow-graph (тост ↔ модель), link (id), can-connect, without-taken,
 │     │                                         with-link, insert-on-link, link-onto-node, keep-chain,
@@ -272,7 +288,8 @@ packages/web/src/
    ├─ state/
    │  ├─ editor.store.svelte.ts                 было session.svelte.ts
    │  ├─ editor.context.ts                      setContext/getContext для компонентов nodeTypes
-   │  └─ flow-view.util.ts                      домен + UI-карта → узлы и связи xyflow (FlowView; deletable, selected)
+   │  ├─ flow-view.util.ts                      домен + UI-карта → узлы и связи xyflow (FlowView; deletable, selected)
+   │  └─ rendered.util.ts                       base64 png → blob для <img> и скачивания (с 05.12)
    ├─ layouts/workspace.layout.svelte           было common-workspace.layout.svelte
    ├─ styles/app.css
    ├─ hooks/                                    см. «Раскладка animation»; labels.hook.ts (NODE_LABELS),
@@ -286,14 +303,19 @@ packages/web/src/
       └─ panels/<name>-panel.component.svelte   ×7
 ```
 
-Дерево — целевое. На 04.12 в нём есть `application/repositories/` (`EditorRepository`, `HistoryRepository`),
-оба `in-memory-*` (`InMemoryEditorRepository` — с этапа 5, `InMemoryHistoryRepository` — 04.12),
-`use-cases/groups` (02.12), `use-cases/graph` (03.12; с 04.12 — ещё четыре жеста) и `use-cases/history`
-(04.12). Нет `composition-root.ts`, `entrypoints/debug.entrypoint.ts` и `editor.context.ts` — этапы 5–6.
+Дерево — целевое. На 05.12 в нём есть `application/repositories/` (`EditorRepository`, `HistoryRepository`,
+`PersistRepository`, `ImageUploadRepository`, `RenderSocketRepository`, `FileDownloadRepository`), оба
+`in-memory-*` (`InMemoryEditorRepository` — с этапа 5, `InMemoryHistoryRepository` — 04.12),
+`LocalStoragePersistRepository` (04.12), `HttpImageUploadRepository`, `WsRenderSocketRepository`,
+`BrowserFileDownloadRepository` (05.12), `use-cases/groups` (02.12), `use-cases/graph` (03.12; с 04.12 — ещё
+четыре жеста), `use-cases/history` и `use-cases/editor` (04.12 — save / load; 05.12 — upload-image,
+render-frame, download-file, export-toast), `composition-root.ts`, `entrypoints/debug.entrypoint.ts` и
+`editor.context.ts` (05.12, этап 6).
 `presentation/hooks/` с этапа 3 держит все хуки animation, а с этапа 4 — ещё
 подписи групп и узлов (`labels.hook.ts`) и меню (`node-menu.hook.ts`); `flow-view.util.ts` появился на
 этапе 4 (`ViewNodeOf` — узел в терминах xyflow для компонентов), с 04.12 — `FlowView`: односторонние
-узлы и связи для SvelteFlow; `links.util.ts` — на этапе 4 (`linksUnder` из `graph.ts`).
+узлы и связи для SvelteFlow; `links.util.ts` — на этапе 4 (`linksUnder` из `graph.ts`);
+`rendered.util.ts` — 05.12 (`base64ToBlob` переехал из infrastructure: декодирование png для `<img>`).
 
 ## Этапы
 
@@ -336,13 +358,39 @@ packages/web/src/
    выделение картой в store, `measured` из xyflow, `keepUi` удалён, жесты — `move-nodes`,
    `delete-nodes`, `unlink`, `connect-link`. `history` — 04.12: `HistoryRepository` +
    `InMemoryHistoryRepository`, юс-кейсы `record-step` / `undo` / `redo`, snapshot по-прежнему из
-   `EditorRepository.flow`. Осталось: DI в `main.ts`, юс-кейсы поверх портов.
+   `EditorRepository.flow`. DI — 04.12: сборка репозиториев и начального состояния в `entrypoints/main.ts`;
+   `session` — модульный binding до этапа 6.
+   `save-editor` / `load-editor` — 04.12: порт `PersistRepository` (`load` / `save` целым тостом),
+   `LocalStoragePersistRepository` — его реализация, формат и хранилище внутри адаптера; `toSaved` / `fromSaved`
+   остались в нём как формат шага истории, `loadSaved` / `save` ушли в методы адаптера. `main.ts` открывает тост
+   через `LoadEditorUseCase`, store пишет через `SaveEditorUseCase`, пауза 300 мс — в `workspace.layout.svelte`
+   (`session.save()` заодно пишет шаг истории). Подводные камни и проверки —
+   `docs/diary/2026-12-04_web-layers-stage-5-persist.md`.
+   Порты upload / render / файлов — 05.12: `ImageUploadRepository`, `RenderSocketRepository`,
+   `FileDownloadRepository` с адаптерами `HttpImageUploadRepository`, `WsRenderSocketRepository`,
+   `BrowserFileDownloadRepository`; юс-кейсы `upload-image`, `render-frame`, `download-file`, `export-toast`
+   в `use-cases/editor/`. Store держит порт сокета сам (соединение, экспорт анимации), кадр шлёт
+   `RenderFrameUseCase`; `initSession` принимает объект зависимостей. `base64ToBlob` переехал в
+   `presentation/state/rendered.util.ts`. Этап 5 закрыт; подробности — `docs/diary/2026-12-05_web-layers-stage-5-ports.md`.
+- этап 6 — 05.12: сборка (адаптеры + начальный тост + `Session`) переехала из `entrypoints/main.ts`
+   в `src/composition-root.ts` (`composeSession()`); `main.ts` монтирует страницу, зовёт `connect()` и
+   `applyDebug()`, debug-биты (`?toast=`, `DEBUG_IMAGE`) — в `entrypoints/debug.entrypoint.ts`. Глобального
+   `session` / `initSession` больше нет: `main.ts` монтирует `app.entrypoint.svelte` с пропом `session`, дальше
+   `<WorkspaceLayout {session}>` → `<Editor {session}>`; компоненты, которые инстанцирует xyflow (`nodeTypes`,
+   `edgeTypes`), а также `Slider` берут store из `presentation/state/editor.context.ts`
+   (`setEditorSession` в Editor, `getEditorSession` в компонентах), панели — пропсами. Подробности —
+   `docs/diary/2026-12-05_web-layers-stage-6-presentation.md`.
 6. Presentation и entrypoints: `workspace.layout.svelte` получает зависимости пропсами; DI из `main.ts`
-   переезжает в `composition-root.ts`, mount/connect/debug остаются в `entrypoints/`.
+   переезжает в `composition-root.ts`, mount/connect/debug остаются в `entrypoints/`. Сделано 05.12:
+   `composition-root.ts` (`composeSession()` — адаптеры портов, начальный тост, store), `entrypoints/main.ts` —
+   mount + `connect()` + `applyDebug()`, `entrypoints/debug.entrypoint.ts` — `?toast=` и `DEBUG_IMAGE`;
+   `session` идёт пропсами (`app.entrypoint.svelte` → `WorkspaceLayout` → `Editor`), в поддереве xyflow —
+   `editor.context.ts`; глобального `session` больше нет.
 7. Мелочи: prettier для svelte в conform, `<leader>in` убрать, ресерч `paramOf` vs `paramSources`,
    `import-x/no-extraneous-dependencies` по `package.json` слоёв (`includeTypes` не включать, пока xyflow
    в `application` type-only — этапы 4–5); заменить локальные `xtc/file-name` / `xtc/import-boundaries`
    на community-плагины (`eslint-plugin-check-file`, boundaries entry points / `import-x/no-internal-modules`).
+   Плюс стрелки клавиатуры через `move-nodes` (`editor.component.svelte`, `TODO(владелец)`) — отдельным заходом.
 
 ## Особо важный пункт: этап 5, переход A → C
 

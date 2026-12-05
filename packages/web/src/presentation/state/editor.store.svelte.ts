@@ -11,7 +11,6 @@ import {
   type RenderErrorMessage,
   type ServerMessage,
 } from "@xtc-toaster/contract";
-import { toast2signac } from "@xtc-toaster/toasts";
 import {
   AddLinkedTrackUseCase,
   AnimatedParamsUseCase,
@@ -20,8 +19,10 @@ import {
   CreateInstanceUseCase,
   CreateNodeUseCase,
   DeleteNodesUseCase,
+  DownloadFileUseCase,
   EmptyFlowUseCase,
   ExposedParamsUseCase,
+  ExportToastUseCase,
   FrameGraphUseCase,
   FromToastFileUseCase,
   GroupSelectionUseCase,
@@ -37,26 +38,27 @@ import {
   RemoveLayerUseCase,
   RemoveRowEdgesUseCase,
   RemoveTrackUseCase,
+  RenderFrameUseCase,
+  SaveEditorUseCase,
   SeedTrackUseCase,
-  ToToastFileUseCase,
   TrackParamUseCase,
   UndoUseCase,
   UngroupUseCase,
   UnlinkUseCase,
+  UploadImageUseCase,
   WithLinkUseCase,
   WithoutUnexposedUseCase,
 } from "../../application";
 import { clampPlayhead, nextFrame, nodeLabel } from "../hooks";
-import { base64ToBlob, outputFileName, saveBlob } from "../../infrastructure";
 import {
   groupOf,
   itemGroup,
   levelIn,
   scopeOf,
-  toFlow,
   toGraph,
   ToastFileError,
   type EditorRepository,
+  type FileDownloadRepository,
   type Flow,
   type FlowEdge,
   type FlowGroup,
@@ -65,21 +67,16 @@ import {
   type FlowPosition,
   type FlowRoot,
   type HistoryRepository,
+  type ImageUploadRepository,
   type Link,
   type MenuItem,
   type MenuNodeType,
+  type PersistRepository,
+  type RenderSocketRepository,
   type Scope,
 } from "../../application";
 import { FlowView, type LevelSelection } from "./flow-view.util";
-import {
-  fromSaved,
-  InMemoryEditorRepository,
-  InMemoryHistoryRepository,
-  loadSaved,
-  toSaved,
-} from "../../infrastructure";
-import { connectSocket, wsUrl } from "../../infrastructure";
-import { uploadImage } from "../../infrastructure";
+import { base64ToBlob } from "./rendered.util";
 
 // the rules the store calls; the stage-5 ports take over the instances
 const addLinkedTrack = new AddLinkedTrackUseCase();
@@ -101,27 +98,11 @@ const removeLayerUseCase = new RemoveLayerUseCase();
 const removeRowEdges = new RemoveRowEdgesUseCase();
 const removeTrackUseCase = new RemoveTrackUseCase();
 const seedTrackUseCase = new SeedTrackUseCase();
-const toToastFile = new ToToastFileUseCase();
 const trackParam = new TrackParamUseCase();
 const ungroupUseCase = new UngroupUseCase();
 const withLinkUseCase = new WithLinkUseCase();
 const withoutAnimation = new FrameGraphUseCase();
 const withoutUnexposed = new WithoutUnexposedUseCase();
-
-// the editor as it was before the reload, else the default toast
-const initial = fromSaved(loadSaved()) ?? toFlow(toast2signac);
-
-// the live toast; DI takes it over with the stage-5 ports (entrypoints/main.ts)
-const flow: FlowRoot = {
-  nodes: initial.nodes,
-  edges: initial.edges,
-  groups: initial.groups ?? [],
-  export: initial.export ?? {},
-};
-const repository = new InMemoryEditorRepository(flow);
-
-// the undo history steps through the same toast — a state of it is what persist saves
-const historyRepository = new InMemoryHistoryRepository(flow);
 
 const UPLOAD_ERRORS: Record<string, string> = {
   // the server checks megapixels and bytes; MP read like MB (the sister's test), so one number in MB: a photo
@@ -137,7 +118,20 @@ const extensionOf = (url: string) => url.slice(url.lastIndexOf(".") + 1);
 const sameSelection = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((id) => b.includes(id));
 
-class Session {
+// what the store is built with — composed in composition-root.ts: the editor's repositories and the ports of the server
+// and the browser
+export type SessionDependencies = {
+  repository: EditorRepository;
+  history: HistoryRepository;
+  persist: PersistRepository;
+  upload: ImageUploadRepository;
+  socket: RenderSocketRepository;
+  download: FileDownloadRepository;
+};
+
+// the view model: the UI state of the editor on top of its repositories. One instance per page — composition-root.ts
+// builds it, the tree gets it as a prop down to Editor, and Editor hands it down as context (editor.context.ts)
+export class Session {
   // the toast's state is the repository's — the root level and the group definitions (each one's inside a level of
   // its own, with positions); the store reads and writes it, a level at a time (levelIn / withLevel)
   private get rootNodes() {
@@ -310,11 +304,30 @@ class Session {
   private readonly deleteNodesUseCase: DeleteNodesUseCase;
   private readonly unlinkUseCase: UnlinkUseCase;
   private readonly connectLinkUseCase: ConnectLinkUseCase;
+  // the toast's files and the server (stage-5 ports): saved, uploaded, drawn, downloaded
+  private readonly saveEditorUseCase: SaveEditorUseCase;
+  private readonly uploadImageUseCase: UploadImageUseCase;
+  private readonly renderFrameUseCase: RenderFrameUseCase;
+  private readonly downloadFileUseCase: DownloadFileUseCase;
+  private readonly exportToastUseCase: ExportToastUseCase;
 
-  constructor(
-    private readonly repository: EditorRepository,
-    private readonly history: HistoryRepository,
-  ) {
+  private readonly repository: EditorRepository;
+  private readonly history: HistoryRepository;
+  // the connection and the animation export go through the port from here: the store keeps what they show (connected,
+  // serverUnavailable, progress) and the socket only carries the messages
+  private readonly socket: RenderSocketRepository;
+
+  constructor({
+    repository,
+    history,
+    persist,
+    upload,
+    socket,
+    download,
+  }: SessionDependencies) {
+    this.repository = repository;
+    this.history = history;
+    this.socket = socket;
     this.recordStepUseCase = new RecordStepUseCase(repository, history);
     this.undoUseCase = new UndoUseCase(repository, history);
     this.redoUseCase = new RedoUseCase(repository, history);
@@ -322,6 +335,11 @@ class Session {
     this.deleteNodesUseCase = new DeleteNodesUseCase(repository);
     this.unlinkUseCase = new UnlinkUseCase(repository);
     this.connectLinkUseCase = new ConnectLinkUseCase(repository);
+    this.saveEditorUseCase = new SaveEditorUseCase(repository, persist);
+    this.uploadImageUseCase = new UploadImageUseCase(repository, upload);
+    this.renderFrameUseCase = new RenderFrameUseCase(socket);
+    this.downloadFileUseCase = new DownloadFileUseCase(download);
+    this.exportToastUseCase = new ExportToastUseCase(repository, download);
     this.syncHistory();
   }
   canUndo = $state(false);
@@ -407,16 +425,21 @@ class Session {
   // only what goes to the server — where the nodes stand and what is selected don't count as a graph change
   graphKey = $derived(JSON.stringify(this.frameGraph));
 
-  // ids grow across renders and exports; requestId — the last render, exportId — the running export
-  private lastRequestId = 0;
+  // the ids the port handed back: requestId — the last render, exportId — the running export. An answer under an older
+  // id is stale — a newer request was sent
   private requestId = 0;
   private exportId: number | null = null;
-  private socket: ReturnType<typeof connectSocket> | null = null;
 
-  // the whole editor as persist saves it and the history steps through it — every level, not just the one on screen
-  snapshot() {
-    const { nodes, edges, groups, export: settings } = this.repository.flow;
-    return toSaved(nodes, edges, settings, groups);
+  // the whole editor as persist saves it and the history steps through it — every level, not just the one on screen;
+  // the effect that saves watches it (a read subscribes it to the repository)
+  snapshot(): FlowRoot {
+    return this.repository.flow;
+  }
+
+  // the editor survives a reload: what is on screen is saved, and the same settled moment is a step of undo history
+  save() {
+    this.saveEditorUseCase.execute();
+    this.recordHistory();
   }
 
   private syncHistory() {
@@ -561,13 +584,13 @@ class Session {
   }
 
   connect() {
-    this.socket = connectSocket(wsUrl(location), {
-      onOpen: () => {
+    this.socket.connect({
+      open: () => {
         this.connected = true;
         this.serverUnavailable = false;
       },
-      onClose: (event) => {
-        console.error("ws disconnected", event);
+      close: () => {
+        console.error("ws disconnected");
         this.connected = false;
         this.serverUnavailable = true;
         // an in-flight response is lost — the graph is re-sent after reconnect
@@ -576,7 +599,7 @@ class Session {
         if (this.exporting)
           this.endExport("connection lost — render the animation again");
       },
-      onMessage: (message) => this.receive(message),
+      message: (message) => this.receive(message),
     });
   }
 
@@ -584,10 +607,7 @@ class Session {
   async upload(file: File): Promise<boolean> {
     this.uploading = true;
     try {
-      const { imageId } = await uploadImage(file);
-      this.rootNodes = this.rootNodes.map((node) =>
-        node.type === "input" ? { ...node, data: { imageId } } : node,
-      );
+      await this.uploadImageUseCase.execute(file);
       this.uploadError = null;
       return true;
     } catch (error) {
@@ -924,13 +944,8 @@ class Session {
   }
 
   render() {
-    this.requestId = ++this.lastRequestId;
     this.rendering = true;
-    this.socket?.send({
-      type: "render",
-      requestId: this.requestId,
-      graph: this.frameGraph,
-    });
+    this.requestId = this.renderFrameUseCase.execute(this.frameGraph);
   }
 
   // the button: a picture to render and keys that move something
@@ -953,14 +968,9 @@ class Session {
     const node = this.animationNode;
     if (!this.canExport || !node) return;
     this.stop();
-    this.exportId = ++this.lastRequestId;
     this.exporting = { frame: 0, frames: node.data.frames };
     this.exportError = null;
-    this.socket?.send({
-      type: "render-animation",
-      requestId: this.exportId,
-      graph: this.graph,
-    });
+    this.exportId = this.socket.renderAnimation(this.graph);
   }
 
   private async receiveExport(message: ServerMessage) {
@@ -973,9 +983,9 @@ class Session {
           const response = await fetch(message.url);
           if (!response.ok)
             throw new Error(`GET ${message.url}: ${response.status}`);
-          saveBlob(
+          this.downloadFileUseCase.execute(
             await response.blob(),
-            outputFileName(extensionOf(message.url)),
+            extensionOf(message.url),
           );
           this.endExport(null);
         } catch (error) {
@@ -1008,20 +1018,11 @@ class Session {
   }
 
   download() {
-    if (this.rendered) saveBlob(this.rendered.blob, outputFileName("png"));
+    if (this.rendered) this.downloadFileUseCase.execute(this.rendered.blob, "png");
   }
 
   exportToast() {
-    const file = toToastFile.execute(
-      this.rootNodes,
-      this.rootEdges,
-      this.exportSettings,
-      this.groups,
-    );
-    saveBlob(
-      new Blob([file], { type: "application/json" }),
-      outputFileName("json"),
-    );
+    this.exportToastUseCase.execute();
   }
 
   // input → output, the picture stays
@@ -1092,4 +1093,3 @@ class Session {
   }
 }
 
-export const session = new Session(repository, historyRepository);

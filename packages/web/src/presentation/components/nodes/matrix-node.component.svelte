@@ -1,8 +1,10 @@
 <script lang="ts">
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import { NODE_LABELS } from "../../hooks";
-  import { session, type ViewNodeOf } from "../../state";
+  import { getEditorSession, type ViewNodeOf } from "../../state";
 
+  // the store of the editor this node is drawn in (editor.context.ts)
+  const session = getEditorSession();
   let { id, data }: NodeProps<ViewNodeOf<"matrix">> = $props();
 
   // a field left empty or unparsable keeps the old number — the graph only takes finite numbers

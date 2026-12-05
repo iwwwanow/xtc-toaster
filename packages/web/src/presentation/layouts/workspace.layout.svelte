@@ -7,8 +7,11 @@
   import "../styles/app.css";
   import { untrack } from "svelte";
   import { Editor } from "../components";
-  import { save } from "../../infrastructure";
-  import { session } from "../state";
+  import type { Session } from "../state";
+
+  // the store is built by composition-root.ts and comes down from the entrypoint as a prop; Editor hands it on to the
+  // components xyflow mounts itself as context (editor.context.ts)
+  let { session }: { session: Session } = $props();
 
   // every graph change → new render; reconnect re-sends the current graph; no image → no render. Not during an
   // export (the server would drop it for the render); once it's done the current graph is sent again — a render
@@ -23,11 +26,8 @@
   const SAVE_DELAY_MS = 300;
   $effect(() => {
     if (session.dragging) return;
-    const text = session.snapshot();
-    const timer = setTimeout(() => {
-      save(text);
-      session.recordHistory();
-    }, SAVE_DELAY_MS);
+    session.snapshot(); // the whole toast: any edit anywhere restarts the timer
+    const timer = setTimeout(() => session.save(), SAVE_DELAY_MS);
     return () => clearTimeout(timer);
   });
 
@@ -53,5 +53,5 @@
 		<!-- TODO: pass it from parent; make it component simple layout -->
 		<!-- TODO: formatting not worked in nvim -->
 		<!-- TODO: remove `in` hotkey for info; make hotkey for todo (or similar) -->
-  <Editor />
+  <Editor {session} />
 </SvelteFlowProvider>

@@ -1,5 +1,5 @@
 import type { FlowRoot, HistoryRepository } from "../../application";
-import { fromSaved, toSaved } from "./local-storage-persist.repository";
+import { readSaved, toSaved } from "./local-storage-persist.repository";
 
 const HISTORY_LIMIT = 100;
 
@@ -43,7 +43,7 @@ export class InMemoryHistoryRepository implements HistoryRepository {
     if (previous === undefined) return null;
     this.future.push(this.current);
     this.current = previous;
-    return this.read(previous);
+    return readSaved(previous);
   }
 
   redo(): FlowRoot | null {
@@ -51,7 +51,7 @@ export class InMemoryHistoryRepository implements HistoryRepository {
     if (next === undefined) return null;
     this.past.push(this.current);
     this.current = next;
-    return this.read(next);
+    return readSaved(next);
   }
 
   settle(flow: FlowRoot) {
@@ -62,17 +62,5 @@ export class InMemoryHistoryRepository implements HistoryRepository {
     this.past = [];
     this.future = [];
     this.current = saved(flow);
-  }
-
-  // a state that doesn't parse is no step to show — the editor stays as it is
-  private read(text: string): FlowRoot | null {
-    const flow = fromSaved(text);
-    if (!flow) return null;
-    return {
-      nodes: flow.nodes,
-      edges: flow.edges,
-      groups: flow.groups ?? [],
-      export: flow.export ?? {},
-    };
   }
 }

@@ -2,7 +2,7 @@
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import { ExposedParamsUseCase } from "../../../application";
   import { exposedParamLabel } from "../../hooks";
-  import { session, type ViewNodeOf } from "../../state";
+  import { getEditorSession, type ViewNodeOf } from "../../state";
   import { Slider, stepOf } from "../controls";
 
   const exposedParams = new ExposedParamsUseCase();
@@ -10,6 +10,8 @@
   // A group's instance: its group's inside stands behind it (expanded for the render), one pixel input and output, a
   // field per exposed param — this instance's own value, else the inner node's — wired out like any param. Every
   // instance shares the inside: double click or `open` goes into it
+  // the store of the editor this node is drawn in (editor.context.ts)
+  const session = getEditorSession();
   let { id, data }: NodeProps<ViewNodeOf<"group">> = $props();
 
   let group = $derived(session.groups.find(({ id }) => id === data.group));

@@ -2,7 +2,9 @@
   import { NodeToolbar, Position, useSvelteFlow, type Node } from "@xyflow/svelte";
   import { untrack } from "svelte";
   import { isFixed } from "../../../application";
-  import { session } from "../../state";
+  import type { Session } from "../../state";
+
+  let { session }: { session: Session } = $props();
 
   // Over the selected nodes (10.11, agreed): `group` — the selection into a new group (inside a group — nested in it,
   // 19.11); one instance selected — `ungroup` and `open` too. Hidden while dragging. A refused `group` says why here

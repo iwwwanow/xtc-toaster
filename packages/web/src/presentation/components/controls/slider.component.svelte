@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Handle, Position } from "@xyflow/svelte";
   import type { ParamBounds } from "@xtc-toaster/contract";
-  import { session } from "../../state";
+  import { getEditorSession } from "../../state";
   import { DRAG_THRESHOLD, dragDelta, fillPercent, formatValue, parseTyped, snap } from "./slider.util";
 
   // `node` + `param` — a node's numeric param: gets a handle for the animation node's tracks. A node's pixel output
@@ -18,6 +18,9 @@
     param?: string;
   };
   let { label, hint, bounds, step, value, onchange, node, param }: Props = $props();
+
+  // the store of the editor this is drawn in (editor.context.ts)
+  const session = getEditorSession();
 
   // a param with keys shows the value at the playhead and is edited in the animation node; one wired into a value or
   // a factor node shows what it gives and is edited there

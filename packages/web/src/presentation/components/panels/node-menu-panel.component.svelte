@@ -2,7 +2,9 @@
   import { Panel } from "@xyflow/svelte";
   import { groupItem, type MenuItem } from "../../../application";
   import { NODE_CATEGORIES, NODE_HINTS, NODE_LABELS, NODE_TYPE_MIME } from "../../hooks";
-  import { session } from "../../state";
+  import type { Session } from "../../state";
+
+  let { session }: { session: Session } = $props();
 
   // dropped or not — the drag is over, the link under it isn't highlighted any more
   const ondragend = () => {

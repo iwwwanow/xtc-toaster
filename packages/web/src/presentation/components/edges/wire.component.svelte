@@ -1,10 +1,13 @@
 <!-- TODO: is it use case? -->
 <script lang="ts">
   import { BaseEdge, EdgeReconnectAnchor, getBezierPath, type EdgeProps } from "@xyflow/svelte";
-  import { session } from "../../state";
+  import { getEditorSession } from "../../state";
 
   let { id, sourceHandleId, sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition, markerEnd, style }: EdgeProps =
     $props();
+
+  // the store of the editor this is drawn in (editor.context.ts)
+  const session = getEditorSession();
 
   let [path] = $derived(getBezierPath({ sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition }));
   let reconnecting = $state(false);

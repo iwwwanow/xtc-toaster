@@ -7,6 +7,8 @@ import {
   type FlowEdge,
   type FlowGroup,
   type FlowNode,
+  type FlowRoot,
+  type PersistRepository,
 } from "../../application";
 
 const fromToastFile = new FromToastFileUseCase();
@@ -88,19 +90,37 @@ export const fromSaved = (text: string | null): Flow | null => {
   }
 };
 
-// a private window, blocked site data, a full quota — the editor works, it just doesn't remember
-export const loadSaved = (): string | null => {
-  try {
-    return localStorage.getItem(STORAGE_KEY);
-  } catch {
-    return null;
-  }
+// the toast a saved string opens as — the whole flow, groups and export settings filled in
+export const readSaved = (text: string | null): FlowRoot | null => {
+  const flow = fromSaved(text);
+  return flow && {
+    nodes: flow.nodes,
+    edges: flow.edges,
+    groups: flow.groups ?? [],
+    export: flow.export ?? {},
+  };
 };
 
-export const save = (text: string) => {
-  try {
-    localStorage.setItem(STORAGE_KEY, text);
-  } catch (error) {
-    console.error("editor not saved", error);
+type StorageLike = Pick<Storage, "getItem" | "setItem">;
+
+// The editor in the browser's localStorage: a private window, blocked site data, a full quota — the editor works, it
+// just doesn't remember
+export class LocalStoragePersistRepository implements PersistRepository {
+  constructor(private readonly storage: StorageLike = localStorage) {}
+
+  load(): FlowRoot | null {
+    try {
+      return readSaved(this.storage.getItem(STORAGE_KEY));
+    } catch {
+      return null;
+    }
   }
-};
+
+  save({ nodes, edges, groups, export: settings }: FlowRoot): void {
+    try {
+      this.storage.setItem(STORAGE_KEY, toSaved(nodes, edges, settings, groups));
+    } catch (error) {
+      console.error("editor not saved", error);
+    }
+  }
+}

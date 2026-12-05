@@ -2,7 +2,9 @@
   import { Panel } from "@xyflow/svelte";
   import { onDestroy } from "svelte";
   import { ANIMATION_FORMATS, type AnimationFormat, type AnimationLoop } from "@xtc-toaster/contract";
-  import { session } from "../../state";
+  import type { Session } from "../../state";
+
+  let { session }: { session: Session } = $props();
 
   let fileInput: HTMLInputElement;
 

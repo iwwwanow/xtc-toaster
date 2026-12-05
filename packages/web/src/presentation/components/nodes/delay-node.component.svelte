@@ -4,13 +4,15 @@
   import { WithFreeRowUseCase } from "../../../application";
   import { NODE_LABELS } from "../../hooks";
   import { delayRowLabel } from "../../hooks";
-  import { session, type ViewNodeOf } from "../../state";
+  import { getEditorSession, type ViewNodeOf } from "../../state";
   import { Slider } from "../controls";
 
   const withFreeRow = new WithFreeRowUseCase();
 
   // param → a row → a track (a value, a factor): every param wired through plays `frames` later (graphAtFrame).
   // No pixels in or out
+  // the store of the editor this node is drawn in (editor.context.ts)
+  const session = getEditorSession();
   let { id, data }: NodeProps<ViewNodeOf<"delay">> = $props();
 
   // the handles are inside the rows — xyflow re-measures them once the rows change

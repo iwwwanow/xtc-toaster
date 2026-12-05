@@ -1,5 +1,15 @@
 import { describe, expect, test } from "bun:test";
-import { reconnectDelay, wsUrl } from "./ws-render-socket.repository";
+import {
+  TOAST_GRAPH_VERSION,
+  type ServerMessage,
+  type ToastGraph,
+} from "@xtc-toaster/contract";
+import {
+  reconnectDelay,
+  WsRenderSocketRepository,
+  wsUrl,
+  type SocketFactory,
+} from "./ws-render-socket.repository";
 
 describe("reconnectDelay", () => {
   test("1 → 2 → 4 → … capped at 10 s", () => {
@@ -17,5 +27,60 @@ describe("wsUrl", () => {
     expect(wsUrl({ protocol: "https:", host: "xtc.example" })).toBe(
       "wss://xtc.example/ws",
     );
+  });
+});
+
+const graph = (): ToastGraph => ({
+  version: TOAST_GRAPH_VERSION,
+  nodes: [],
+  edges: [],
+});
+
+const fake = () => {
+  const sent: unknown[] = [];
+  const socket = {
+    send: (data: string) => sent.push(JSON.parse(data)),
+  } as unknown as WebSocket;
+  const factory: SocketFactory = () => socket;
+  return { socket, sent, factory };
+};
+
+describe("WsRenderSocketRepository", () => {
+  test("one id counter for renders and exports — an answer under an older id is stale", () => {
+    const { sent, factory } = fake();
+    const repository = new WsRenderSocketRepository("ws://x", factory);
+    repository.connect({ open() {}, close() {}, message() {} });
+
+    expect(repository.render(graph())).toBe(1);
+    expect(repository.renderAnimation(graph())).toBe(2);
+    expect(sent).toEqual([
+      { type: "render", requestId: 1, graph: graph() },
+      { type: "render-animation", requestId: 2, graph: graph() },
+    ]);
+  });
+
+  test("a message is parsed and handed over as the contract has it", () => {
+    const { socket, factory } = fake();
+    const messages: ServerMessage[] = [];
+    const repository = new WsRenderSocketRepository("ws://x", factory);
+    repository.connect({
+      open() {},
+      close() {},
+      message: (message) => messages.push(message),
+    });
+
+    socket.onmessage?.({
+      data: JSON.stringify({
+        type: "rendered",
+        requestId: 1,
+        width: 2,
+        height: 3,
+        png: "AAAA",
+      }),
+    } as MessageEvent);
+
+    expect(messages).toEqual([
+      { type: "rendered", requestId: 1, width: 2, height: 3, png: "AAAA" },
+    ]);
   });
 });

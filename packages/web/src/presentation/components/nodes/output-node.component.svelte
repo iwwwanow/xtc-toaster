@@ -1,9 +1,11 @@
 <script lang="ts">
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import { nodeLabel } from "../../hooks";
-  import { session, type ViewNodeOf } from "../../state";
+  import { getEditorSession, type ViewNodeOf } from "../../state";
 
   // node data is not used here — state lives in session
+  // the store of the editor this node is drawn in (editor.context.ts)
+  const session = getEditorSession();
   let {}: NodeProps<ViewNodeOf<"output">> = $props();
 
   // the node the error points at, by its label (an instance — its group's name) — a broken link is easier to find

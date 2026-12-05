@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { WorkspaceLayout } from "web/presentation";
+  import { WorkspaceLayout, type Session } from "web/presentation";
+
+  let { session }: { session: Session } = $props();
 </script>
 
-<WorkspaceLayout />
+<WorkspaceLayout {session} />

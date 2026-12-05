@@ -1,8 +1,10 @@
 <script lang="ts">
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
-  import { session, type ViewNodeOf } from "../../state";
+  import { getEditorSession, type ViewNodeOf } from "../../state";
 
   // node data is not used here — state lives in session
+  // the store of the editor this node is drawn in (editor.context.ts)
+  const session = getEditorSession();
   let {}: NodeProps<ViewNodeOf<"input">> = $props();
 
   const onchange = async ({ currentTarget }: Event & { currentTarget: HTMLInputElement }) => {

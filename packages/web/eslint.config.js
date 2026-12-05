@@ -76,25 +76,6 @@ export default [
               from: { element: { type: "application" } },
               allow: { to: { element: { type: "application" } } },
             },
-            // TODO(stage 5–6): the store and the layout still call infrastructure — DI removes these two policies
-            {
-              from: {
-                element: {
-                  type: "presentation",
-                  fileInternalPath: "state/editor.store.svelte.ts",
-                },
-              },
-              allow: { to: { element: { type: "infrastructure" } } },
-            },
-            {
-              from: {
-                element: {
-                  type: "presentation",
-                  fileInternalPath: "layouts/workspace.layout.svelte",
-                },
-              },
-              allow: { to: { element: { type: "infrastructure" } } },
-            },
           ],
         },
       ],

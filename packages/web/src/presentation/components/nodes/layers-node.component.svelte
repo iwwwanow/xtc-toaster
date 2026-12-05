@@ -10,7 +10,7 @@
     ToggleLayerUseCase,
   } from "../../../application";
   import { NODE_LABELS } from "../../hooks";
-  import { session, type ViewNodeOf } from "../../state";
+  import { getEditorSession, type ViewNodeOf } from "../../state";
   import { RowDrag } from "../../hooks";
 
   // layers rules — the stage-5 ports take the instances over
@@ -20,6 +20,8 @@
   const setBlendMode = new SetBlendModeUseCase();
   const toggleLayer = new ToggleLayerUseCase();
 
+  // the store of the editor this node is drawn in (editor.context.ts)
+  const session = getEditorSession();
   let { id, data }: NodeProps<ViewNodeOf<"layers">> = $props();
 
   // the handles are inside the rows — xyflow re-measures them once the rows change

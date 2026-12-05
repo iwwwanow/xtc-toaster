@@ -2,12 +2,14 @@
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import { PARAMS } from "@xtc-toaster/contract";
   import { NODE_LABELS } from "../../hooks";
-  import { session, type ViewNodeOf } from "../../state";
+  import { getEditorSession, type ViewNodeOf } from "../../state";
   import { Slider } from "../controls";
 
   // param → factor: every param wired into its one input takes this share of its own range, min + factor · (max − min)
   // (graphAtFrame). The share is a param itself — its handle on the right goes to a track (all of them move) or into a
   // value / factor
+  // the store of the editor this node is drawn in (editor.context.ts)
+  const session = getEditorSession();
   let { id, data }: NodeProps<ViewNodeOf<"factor">> = $props();
 </script>
 

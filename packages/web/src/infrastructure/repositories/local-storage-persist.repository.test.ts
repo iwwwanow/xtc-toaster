@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { toast2signac } from "@xtc-toaster/toasts";
 import { TOAST_GRAPH_VERSION, type ToastGraph } from "@xtc-toaster/contract";
 import { toFlow, toGraph } from "../../application";
-import { fromSaved, toSaved } from "./local-storage-persist.repository";
+import { fromSaved, LocalStoragePersistRepository, STORAGE_KEY, toSaved } from "./local-storage-persist.repository";
 
 const IMAGE_ID = crypto.randomUUID();
 
@@ -130,5 +130,52 @@ describe("saved with groups", () => {
     expect(
       toGraph(restored.nodes, restored.edges, undefined, restored.groups),
     ).toEqual(toGraph(flow.nodes, flow.edges, undefined, groups));
+  });
+});
+
+// localStorage without a browser: a map under the same two methods
+const storage = () => {
+  const saved = new Map<string, string>();
+  return {
+    saved,
+    getItem: (key: string) => saved.get(key) ?? null,
+    setItem: (key: string, value: string) => void saved.set(key, value),
+  };
+};
+
+describe("LocalStoragePersistRepository", () => {
+  test("the whole toast is written under the editor key and opens back the same", () => {
+    const fake = storage();
+    const repository = new LocalStoragePersistRepository(fake);
+    const { nodes, edges } = withImage();
+    repository.save({ nodes, edges, groups: [], export: { format: "mp4" } });
+    expect(fake.saved.has(STORAGE_KEY)).toBe(true);
+    const loaded = repository.load()!;
+    expect(loaded.edges).toEqual(edges);
+    expect(loaded.export).toEqual({ format: "mp4" });
+    expect(loaded.nodes.find(({ type }) => type === "input")?.data).toEqual({
+      imageId: IMAGE_ID,
+    });
+  });
+
+  test("nothing saved or a save it can't open → null (the default toast)", () => {
+    expect(new LocalStoragePersistRepository(storage()).load()).toBeNull();
+    const fake = storage();
+    fake.setItem(STORAGE_KEY, "not json");
+    expect(new LocalStoragePersistRepository(fake).load()).toBeNull();
+  });
+
+  test("no storage — the editor still works, it just doesn't remember", () => {
+    const denied = () => {
+      throw new Error("denied");
+    };
+    const repository = new LocalStoragePersistRepository({
+      getItem: denied,
+      setItem: denied,
+    });
+    expect(repository.load()).toBeNull();
+    expect(() =>
+      repository.save({ nodes: [], edges: [], groups: [], export: {} }),
+    ).not.toThrow();
   });
 });

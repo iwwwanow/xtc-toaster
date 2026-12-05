@@ -6,12 +6,15 @@
 
 ```
 components → (store | use case)
-store      → use case
+store      → use case | port
 use case   → port (application/repositories) → impl (infrastructure/repositories)
 ```
 
 - **Данные меняет только репозиторий.** Юс-кейс их не хранит и не мутирует: читает через порт,
   считает, просит записать. Запросы идут через порт так же, как команды.
+- Store держит порт сам, когда правило — его UI-состояние: шаги истории (`settle` / `reset`), соединение с
+  сервером и прогресс экспорта анимации. Правило тоста (что попадает в файл) — за юс-кейсом; граф одного
+  кадра — derived store'а (`frameGraph`), `render-frame` его отправляет.
 - xyflow получает узлы и связи односторонними пропами (`flowNodes` / `flowEdges`, `FlowView`), своего
   массива у него нет: каждое его изменение приходит событием (`onnodedragstop`, `ondelete`, `onconnect`,
   `onreconnectend`) и пишется юс-кейсом. Пока жест идёт, позиции живут только в копии xyflow — в
@@ -19,6 +22,12 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
 - Состояние редактора (`nodes`, `edges`, `groups`, `export`) принадлежит `EditorRepository`.
   Store в `presentation` держит только UI-состояние (playhead, открытая группа, выделение, drag)
   и derived-данные.
+- Store собирает `composition-root.ts` (`composeSession()`: адаптеры портов + начальный тост), `entrypoints/main.ts`
+  только монтирует страницу, зовёт `connect()` и debug (`entrypoints/debug.entrypoint.ts`). Глобального `session`
+  нет: `main.ts` отдаёт его пропом `app.entrypoint.svelte` → `<WorkspaceLayout {session}>` → `<Editor {session}>`,
+  панели Editor — тоже пропсами; компоненты, которые инстанцирует xyflow (`nodeTypes`, `edgeTypes`) и `Slider`
+  внутри них, берут store из контекста — `presentation/state/editor.context.ts` (`setEditorSession` в Editor,
+  `getEditorSession` в компонентах).
 - `application` импортирует только `@xtc-toaster/contract`. xyflow, elkjs, `@xtc-toaster/toasts`,
   `node:*` — в `presentation`, `infrastructure` или тестах.
 
@@ -39,6 +48,22 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
 строкой persist и решает, что состояние не изменилось (`record` → `false`); `settle` фиксирует применённое
 состояние текущим. Store зеркалит только `canUndo` / `canRedo` для кнопок.
 
+Третий — `application/repositories/persist.repository.ts`: редактор переживает перезагрузку. `load` отдаёт
+целый тост (или `null` — открывать по умолчанию), `save` принимает целый тост; формат и хранилище —
+дело адаптера (`local-storage-persist.repository.ts`). Юс-кейсы — `save-editor` / `load-editor`; пауза
+300 мс перед записью — presentation (`workspace.layout.svelte`).
+
+Ещё три — то, что редактор берёт у сервера и у браузера, с адаптерами `http-image-upload.repository.ts`,
+`ws-render-socket.repository.ts`, `browser-file-download.repository.ts`:
+
+- `image-upload.repository.ts` — `upload(file)` → id картинки на сервере. Юс-кейс `upload-image` пишет id в
+  input-узел корня; отказ сервера — исключение, подпись для него — presentation (`UPLOAD_ERRORS` в store);
+- `render-socket.repository.ts` — `connect(handlers)` и два запроса, `render(graph)` / `renderAnimation(graph)`;
+  id запроса выдаёт адаптер, ответ приходит под тем же id. Кадр шлёт `render-frame`; соединение и экспорт
+  анимации store ведёт сам — это его UI-состояние (`connected`, `serverUnavailable`, `exporting`);
+- `file-download.repository.ts` — `save(blob, extension)`; имя файла (`xtc-toaster_<YYYYMMDD-HHmmss>.<ext>`) —
+  дело адаптера. Юс-кейсы — `download-file` (png рендера, gif / mp4 экспорта) и `export-toast` (тост-файл).
+
 ## Юс-кейс или хук
 
 > **Юс-кейс** — правило тоста: нарушишь — изменится файл тоста или картинка.
@@ -53,7 +78,9 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
 - образцы — `application/use-cases/animation/` (18 юс-кейсов), `use-cases/layers/` (7),
   `use-cases/groups/` (8), `use-cases/graph/` (15: правила связей, toast-файл, `empty-flow`,
   `create-node`, `move-nodes`, `delete-nodes`, `unlink`, `connect-link`), `use-cases/history/`
-  (`undo`, `redo`, `record-step`), `use-cases/delay/` (`with-free-row`); подписи и меню —
+  (`undo`, `redo`, `record-step`), `use-cases/editor/` (`save-editor`, `load-editor`, `upload-image`,
+  `render-frame`, `download-file`, `export-toast`),
+  `use-cases/delay/` (`with-free-row`); подписи и меню —
   `presentation/hooks/labels.hook.ts` и `node-menu.hook.ts`; модель редактора —
   `application/entities/*.entity.ts`, без типов xyflow (компоненты берут `ViewNodeOf` из
   `presentation/state/flow-view.util.ts`); геометрия нарисованных связей —
@@ -102,6 +129,5 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
 `web/presentation` в `app.entrypoint.svelte`.
 
 Временно открыто, отмечено `TODO` в правилах: плоские модули в корне `use-cases/graph/`
-(`flow-graph.ts`, `link.ts` — не юс-кейсы); прямые импорты внутри `application` (этап 4–5),
-`presentation` → `infrastructure` у `editor.store.svelte.ts` и `workspace.layout.svelte` (этап 5–6).
+(`flow-graph.ts`, `link.ts` — не юс-кейсы); прямые импорты внутри `application` (этап 4–5).
 `import-x/no-extraneous-dependencies` — этап 7. В CI lint не подключён.

@@ -34,7 +34,12 @@
   import { nodeTypes } from "./nodes";
   import { linksUnder } from "./links.util";
   import { ActionsPanel, ConnectionPanel, DragZones, GroupPanel, NodeMenu, SelectionToolbar, VersionPanel } from "./panels";
-  import { session } from "../state";
+  import { setEditorSession, type Session } from "../state";
+
+  // the store comes down from the layout as a prop; xyflow mounts nodes and edges itself, so they take it from context
+  let { session }: { session: Session } = $props();
+  // one session per page; untracked — the context holds this instance, it never swaps
+  setEditorSession(untrack(() => session));
 
   const { screenToFlowPosition, deleteElements, fitView, getInternalNode, getViewport, setViewport } = useSvelteFlow<Node, Edge>();
   const nodesInitialized = useNodesInitialized();
@@ -344,12 +349,12 @@
         </svg>
       </ControlButton>
     </Controls>
-    <NodeMenu />
-    <ActionsPanel />
-    <ConnectionPanel />
+    <NodeMenu {session} />
+    <ActionsPanel {session} />
+    <ConnectionPanel {session} />
     <DragZones visible={zonesShown} over={overZone} bind:zone />
-    <GroupPanel />
-    <SelectionToolbar />
+    <GroupPanel {session} />
+    <SelectionToolbar {session} />
     <VersionPanel />
   </SvelteFlow>
 </div>

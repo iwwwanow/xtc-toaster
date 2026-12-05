@@ -2,11 +2,13 @@
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import { PARAMS } from "@xtc-toaster/contract";
   import { NODE_LABELS } from "../../hooks";
-  import { session, type ViewNodeOf } from "../../state";
+  import { getEditorSession, type ViewNodeOf } from "../../state";
   import { Slider } from "../controls";
 
   // param → value: every param wired into its one input takes the number, clamped to its own bounds (graphAtFrame).
   // The number is a param itself — its handle on the right goes to a track (all of them move) or another value
+  // the store of the editor this node is drawn in (editor.context.ts)
+  const session = getEditorSession();
   let { id, data }: NodeProps<ViewNodeOf<"value">> = $props();
 </script>
 
