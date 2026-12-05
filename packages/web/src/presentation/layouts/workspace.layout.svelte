@@ -1,10 +1,7 @@
 <script lang="ts">
   import { SvelteFlowProvider } from "@xyflow/svelte";
-  // uiu first (tokens, reset, typography, components), xyflow's base styles over its reset
-  import "uiu/owo.css";
-  import "uiu/ai-generated.css";
-  import "@xyflow/svelte/dist/base.css";
-  import "../styles/app.css";
+  // the page's styles, one order for the whole app (uiu → xyflow → ours) — see ../styles
+  import "../styles";
   import { untrack } from "svelte";
   import { Editor } from "../components";
   import { arrowDelta } from "../hooks";

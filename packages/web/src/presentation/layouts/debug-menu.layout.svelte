@@ -1,8 +1,6 @@
 <script lang="ts">
-  // uiu first (tokens, reset, typography, components), the editor's local styles on top — the page uses both
-  import "uiu/owo.css";
-  import "uiu/ai-generated.css";
-  import "../styles/app.css";
+  // the page's styles, one order for the whole app (uiu → xyflow → ours) — see ../styles
+  import "../styles";
 
   // Dev only (?menu, vite.config.ts): every test toast and preset by name, one per line. A link is the same
   // `?toast=<name>` the page opens on load — it reloads the page and imports that toast before the editor mounts
