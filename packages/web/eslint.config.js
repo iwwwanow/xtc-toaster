@@ -26,6 +26,8 @@ const SCOPES = [
   "adapter.test",
   "use-case",
   "use-case.test",
+  "mapper",
+  "mapper.test",
   "store.svelte",
   "hook",
   "hook.svelte",
@@ -36,14 +38,14 @@ const SCOPES = [
   "component",
   "layout",
   "entrypoint",
+  "module",
 ];
-// TODO(stage 5): graph/'s root keeps plain modules — the editor model ↔ toast mapping (flow-graph.ts), the link
-// id helper (link.ts) and their tests; they are not use cases. New plain files there are a config edit on purpose.
-const PLAIN = ["flow-graph", "link", "flow-graph.test", "test-toasts.test"];
+// TODO(stage 5): use-cases/graph/ keeps one plain test that imports every test toast — not a use case.
+const PLAIN = ["test-toasts.test"];
 const SCOPED = `${KEBAB}.@(${SCOPES.join("|")})`;
 // `check-file` validates only the files its patterns select, so the global pattern is the allowlist: every
 // file is checked, and an unknown scope is a violation, not a skip.
-const ANY_NAME = `@(${SCOPED}|${PLAIN.join("|")}|index|composition-root|main)`;
+const ANY_NAME = `@(${SCOPED}|${PLAIN.join("|")}|index|main)`;
 
 // scope → the directories it may live in (micromatch on the folder path, trailing slash). The plugin validates
 // both the key and the value as globs, hence `@(main).ts` / `@(src)/` for the two plain entry files.
@@ -58,13 +60,16 @@ const SCOPE_DIRS = {
   "*.adapter.test.ts": "**/infrastructure/adapters/",
   "*.use-case.ts": "**/application/use-cases/**",
   "*.use-case.test.ts": "**/application/use-cases/**",
+  "*.mapper.ts": "**/application/mappers/",
+  "*.mapper.test.ts": "**/application/mappers/",
+  "*.module.ts": "**/composition/",
   "*.store.svelte.ts": "**/presentation/state/",
   "*.hook.ts": "**/presentation/hooks/",
   "*.hook.svelte.ts": "**/presentation/hooks/",
   "*.hook.test.ts": "**/presentation/hooks/",
   "*.context.ts": "**/presentation/state/",
-  "*.util.ts": "**/presentation/**",
-  "*.util.test.ts": "**/presentation/**",
+  "*.util.ts": "**/@(presentation|application/shared)/**",
+  "*.util.test.ts": "**/@(presentation|application/shared)/**",
   "*.component.svelte": "**/presentation/components/**",
   "*-node.component.svelte": "**/presentation/components/nodes/",
   "*-panel.component.svelte": "**/presentation/components/panels/",
@@ -72,13 +77,13 @@ const SCOPE_DIRS = {
   "*.entrypoint.ts": "**/entrypoints/",
   "*.entrypoint.svelte": "**/entrypoints/",
   "@(main).ts": "**/entrypoints/",
-  "@(composition-root).ts": "@(src)/",
 };
 
 // The layers are elements for `eslint-plugin-boundaries`; `eslint-import-resolver-typescript` resolves
 // `web/presentation` through tsconfig paths, so the resolver settings serve both plugins.
 const ELEMENTS = [
   { type: "entrypoints", pattern: "src/entrypoints" },
+  { type: "composition", pattern: "src/composition" },
   { type: "presentation", pattern: "src/presentation" },
   { type: "infrastructure", pattern: "src/infrastructure" },
   { type: "application", pattern: "src/application" },
@@ -122,10 +127,10 @@ export default [
     },
   },
   {
-    // Dependency direction and entry points: entrypoints → all layers, presentation / infrastructure →
-    // application, application → itself. A cross-layer import goes through the layer's `index.ts`; within a
-    // layer, `import-x/no-internal-modules` below enforces the directory barrels. Tests are handled after this
-    // block: they may cross layers freely, but their imports still go through barrels.
+    // Dependency direction and entry points: entrypoints → composition → all layers; presentation /
+    // infrastructure → application, application → itself. A cross-layer import goes through the layer's
+    // `index.ts`; within a layer, `import-x/no-internal-modules` below enforces the directory barrels.
+    // Tests are handled after this block: they may cross layers freely, but their imports still go through barrels.
     files: ["src/**/*.ts", "src/**/*.svelte"],
     ignores: ["src/**/*.test.ts"],
     plugins: { boundaries },
@@ -144,10 +149,25 @@ export default [
               allow: {
                 to: {
                   element: {
-                    type: ["presentation", "infrastructure", "application"],
+                    type: ["composition", "presentation", "infrastructure", "application"],
                     fileInternalPath: "index.ts",
                   },
                 },
+              },
+            },
+            {
+              // the only place that picks concrete implementations (arch-bnd-05)
+              from: { element: { type: "composition" } },
+              allow: {
+                to: [
+                  {
+                    element: {
+                      type: ["presentation", "infrastructure", "application"],
+                      fileInternalPath: "index.ts",
+                    },
+                  },
+                  { module: { origin: ["external", "core"] } },
+                ],
               },
             },
             {
@@ -187,12 +207,12 @@ export default [
           checkAllOrigins: true,
           policies: [
             {
-              from: { element: { type: ["entrypoints", "presentation", "infrastructure", "application"] } },
+              from: { element: { type: ["entrypoints", "composition", "presentation", "infrastructure", "application"] } },
               allow: {
                 to: [
                   {
                     element: {
-                      type: ["entrypoints", "presentation", "infrastructure", "application"],
+                      type: ["entrypoints", "composition", "presentation", "infrastructure", "application"],
                       fileInternalPath: "index.ts",
                     },
                   },

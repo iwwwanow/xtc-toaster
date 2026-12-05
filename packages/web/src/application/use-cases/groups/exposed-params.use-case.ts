@@ -7,7 +7,7 @@ import {
   type ParamBounds,
 } from "@xtc-toaster/contract";
 import type { FlowGroup } from "../../entities";
-import { levelOf } from "../graph";
+import { levelOf } from "../../mappers/flow.mapper";
 
 // An exposed param as an instance shows it: the group input's row (`id`), what is wired into it (`node`, `param` — a
 // node's param, a delay's row, an inner instance's row), the param behind any delays (`behind` — the node, the param

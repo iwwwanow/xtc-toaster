@@ -8,8 +8,8 @@ import {
   type NodeId,
   type ToastGraph,
 } from "@xtc-toaster/contract";
-import type { Flow, FlowEdge, FlowGroup, FlowNode, FlowPosition } from "../../entities";
-import { pixelLinks } from "./link";
+import type { Flow, FlowEdge, FlowGroup, FlowNode, FlowPosition } from "../entities";
+import { pixelLinks } from "../shared/link.util";
 
 // The editor's model ↔ the toast: positions xyflow draws by, the graph the server and the toast file take back
 // (decided 02.12 — not a use case, so it stays a shared module of graph/, not contract or entities). The left menu

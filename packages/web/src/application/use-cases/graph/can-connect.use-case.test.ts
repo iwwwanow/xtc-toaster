@@ -4,7 +4,7 @@ import {
   type GraphEdge,
   type GraphNode,
 } from "@xtc-toaster/contract";
-import { scopeOf, toFlow } from "./flow-graph";
+import { scopeOf, toFlow } from "../../mappers/flow.mapper";
 import { CreateNodeUseCase } from "./create-node.use-case";
 import { CanConnectUseCase } from "./can-connect.use-case";
 

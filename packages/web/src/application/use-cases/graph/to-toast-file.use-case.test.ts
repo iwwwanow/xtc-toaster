@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { toast2signac } from "@xtc-toaster/toasts";
-import { toFlow } from "./flow-graph";
+import { toFlow } from "../../mappers/flow.mapper";
 import { ToToastFileUseCase } from "./to-toast-file.use-case";
 
 const toToastFile = new ToToastFileUseCase();

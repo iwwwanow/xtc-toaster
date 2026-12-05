@@ -1,6 +1,6 @@
 import { validateGraph } from "@xtc-toaster/contract";
 import type { FlowEdge, FlowNode, Link } from "../../entities";
-import { levelOf, ROOT, type Scope } from "./flow-graph";
+import { levelOf, ROOT, type Scope } from "../../mappers/flow.mapper";
 import { WithoutTakenUseCase } from "./without-taken.use-case";
 
 // The same rules the server applies (contract validateGraph), on the graph as it would be with the link in place of

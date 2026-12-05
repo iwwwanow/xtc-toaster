@@ -7,7 +7,7 @@ import {
 } from "@xtc-toaster/contract";
 import type { EditorRepository, FlowRoot } from "../../../application";
 import { ConnectLinkUseCase } from "./connect-link.use-case";
-import { toFlow } from "./flow-graph";
+import { toFlow } from "../../mappers/flow.mapper";
 
 const fake = (flow: FlowRoot): EditorRepository => {
   let current = flow;

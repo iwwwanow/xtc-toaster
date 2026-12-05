@@ -1,5 +1,5 @@
 import type { FlowEdge, Link } from "../../entities";
-import { linkId } from "./link";
+import { linkId } from "../../shared/link.util";
 import { WithoutTakenUseCase } from "./without-taken.use-case";
 
 // a link put in place of what its target had (withoutTaken); `keep` — the link being moved, it goes away

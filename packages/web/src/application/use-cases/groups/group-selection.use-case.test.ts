@@ -6,7 +6,7 @@ import {
   validateGraph,
   type ToastGraph,
 } from "@xtc-toaster/contract";
-import { toFlow, toGraph } from "../graph";
+import { toFlow, toGraph } from "../../mappers/flow.mapper";
 import {
   GroupSelectionUseCase,
   type Grouped,

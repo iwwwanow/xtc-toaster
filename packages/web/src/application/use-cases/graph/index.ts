@@ -1,8 +1,7 @@
-// The graph: links between nodes — the rules of a drawn, dropped, moved or deleted one — and the editor model ↔ toast
-// mapping the whole app shares (flow-graph). `scopeOf` / `levelOf` / `toGraph` stay the common module: groups import
-// them here. The layout of the module — docs/backlog/2026-11-30_web-architecture.md, «Раскладка graph».
+// The graph: links between nodes — the rules of a drawn, dropped, moved or deleted one. The editor model ↔ toast
+// mapping lives in application/mappers (arch-uc-08), the pure link helpers in application/shared; use cases import
+// them directly.
 
-export * from "./flow-graph";
 export * from "./can-connect.use-case";
 export * from "./connect-link.use-case";
 export * from "./create-node.use-case";

@@ -1,6 +1,6 @@
 import type { AnimationExport } from "@xtc-toaster/contract";
 import type { FlowEdge, FlowGroup, FlowNode } from "../../entities";
-import { toGraph } from "./flow-graph";
+import { toGraph } from "../../mappers/flow.mapper";
 
 // The toast file: the graph only, imageId: null — a toast is a preset, not a picture.
 // whether to save the picture too is open — docs/backlog/2026-10-13_toast-export-with-image.md

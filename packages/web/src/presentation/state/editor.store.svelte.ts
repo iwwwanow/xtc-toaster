@@ -118,7 +118,7 @@ const extensionOf = (url: string) => url.slice(url.lastIndexOf(".") + 1);
 const sameSelection = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((id) => b.includes(id));
 
-// what the store is built with — composed in composition-root.ts: the editor's repositories and the ports of the server
+// what the store is built with — composed in composition/presentation.module.ts: the editor's repositories and the ports of the server
 // and the browser
 export type SessionDependencies = {
   repository: EditorRepository;
@@ -129,7 +129,7 @@ export type SessionDependencies = {
   download: FileDownloadPort;
 };
 
-// the view model: the UI state of the editor on top of its repositories. One instance per page — composition-root.ts
+// the view model: the UI state of the editor on top of its repositories. One instance per page — composition/presentation.module.ts
 // builds it, the tree gets it as a prop down to Editor, and Editor hands it down as context (editor.context.ts)
 export class Session {
   // the toast's state is the repository's — the root level and the group definitions (each one's inside a level of

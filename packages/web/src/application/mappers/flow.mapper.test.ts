@@ -6,7 +6,7 @@ import {
   type GraphEdge,
   type GraphNode,
 } from "@xtc-toaster/contract";
-import { isFixed, toFlow, toGraph } from "./flow-graph";
+import { isFixed, toFlow, toGraph } from "./flow.mapper";
 
 // input fans out: one row straight, one through hue noise; the layers node into the output
 const fanOut = () => ({

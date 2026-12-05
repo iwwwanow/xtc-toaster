@@ -1,7 +1,7 @@
 import type { FlowEdge, FlowNode, Link } from "../../entities";
 import { CanConnectUseCase } from "./can-connect.use-case";
-import { ROOT, toGraphEdge, type Scope } from "./flow-graph";
-import { pixelLinks } from "./link";
+import { ROOT, toGraphEdge, type Scope } from "../../mappers/flow.mapper";
+import { pixelLinks } from "../../shared/link.util";
 import { WithLinkUseCase } from "./with-link.use-case";
 
 // Deleting a node linked on both sides keeps the chain, like blender's delete with reconnect (10.11): A → node → B

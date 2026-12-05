@@ -1,6 +1,7 @@
 # packages/web — architecture rules
 
-Подробности и текущий план — `docs/backlog/2026-11-30_web-architecture.md`.
+Правила — плейбук [`iwwwanow/architecture`](https://github.com/iwwwanow/architecture) v1.0.0,
+профиль `web`. Отступлений нет; подробности и текущий план — `docs/backlog/2026-11-30_web-architecture.md`.
 
 ## Слои и направление вызовов
 
@@ -25,8 +26,10 @@ use case   → repository | port (application) → repository | adapter (infrast
 - Состояние редактора (`nodes`, `edges`, `groups`, `export`) принадлежит `EditorRepository`.
   Store в `presentation` держит только UI-состояние (playhead, открытая группа, выделение, drag)
   и derived-данные.
-- Store собирает `composition-root.ts` (`composeSession()`: адаптеры портов + начальный тост), `entrypoints/main.ts`
-  только монтирует страницу, зовёт `connect()` и debug (`entrypoints/debug.entrypoint.ts`). Глобального `session`
+- Сборка — в `src/composition/` (arch-bnd-05): `infrastructure.module.ts` выбирает адаптеры, `application.module.ts`
+  считает начальный тост, `presentation.module.ts` строит `Session`, `root.module.ts` — `composeApp()`
+  (infra → application → presentation). `entrypoints/main.ts` только монтирует страницу, зовёт `connect()`
+  и debug (`entrypoints/debug.entrypoint.ts`). Глобального `session`
   нет: `main.ts` отдаёт его пропом `app.entrypoint.svelte` → `<WorkspaceLayout {session}>` → `<Editor {session}>`,
   панели Editor — тоже пропсами; компоненты, которые инстанцирует xyflow (`nodeTypes`, `edgeTypes`) и `Slider`
   внутри них, берут store из контекста — `presentation/state/editor.context.ts` (`setEditorSession` в Editor,
@@ -86,17 +89,18 @@ use case   → repository | port (application) → repository | adapter (infrast
   `use-cases/delay/` (`with-free-row`); подписи и меню —
   `presentation/hooks/labels.hook.ts` и `node-menu.hook.ts`; модель редактора —
   `application/entities/*.entity.ts`, без типов xyflow (компоненты берут `ViewNodeOf` из
-  `presentation/state/flow-view.util.ts`); геометрия нарисованных связей —
+  `presentation/state/flow-view.util.ts`); маппинг тост ↔ модель — `application/mappers/flow.mapper.ts`,
+  чистые помощники — `application/shared/*.util.ts`; геометрия нарисованных связей —
   `presentation/components/links.util.ts`.
 
 ## Имена файлов
 
 `kebab-case.scope.ext`: `.entity.ts` (модель редактора в `application/entities/`), `.use-case.ts`,
 `.component.svelte`, `.layout.svelte`, `.store.svelte.ts`,
-`.context.ts`, `.repository.ts`, `.port.ts`, `.adapter.ts`, `.hook.ts` / `.hook.svelte.ts`, `.util.ts` (чистый помощник
-представления, без рун), `.entrypoint.ts` / `.entrypoint.svelte` (точка входа). Без скоупа —
-`index.ts` и файлы в корне слоя (`composition-root.ts`, `entrypoints/main.ts`).
-`TODO: уточнить слой для чистых помощников представления — .util.ts не окончательное решение`.
+`.context.ts`, `.repository.ts`, `.port.ts`, `.adapter.ts`, `.hook.ts` / `.hook.svelte.ts`,
+`.mapper.ts` (маппинг форматов, `application/mappers/`), `.module.ts` (сборка, `composition/`),
+`.util.ts` (чистый помощник: `presentation/` или `application/shared/`, без рун),
+`.entrypoint.ts` / `.entrypoint.svelte` (точка входа). Без скоупа — `index.ts` и `main.ts`.
 
 ## Баррели
 
@@ -115,19 +119,22 @@ use case   → repository | port (application) → repository | adapter (infrast
 
 - имена — `eslint-plugin-check-file`: `check-file/filename-naming-convention` — kebab-case и известный
   скоуп по всему `src/`, в `nodes/` и `panels/` дополнительно `-node` / `-panel`; глобальный паттерн
-  работает allowlist'ом, поэтому файл без известного скоупа — ошибка, а не пропуск. Плоские модули
-  корня `use-cases/graph/` (`flow-graph`, `link`, их тесты) выписаны в конфиге руками (`TODO` этапа 5:
-  новый плоский файл там — правка конфига, а не молчаливое разрешение);
+  работает allowlist'ом, поэтому файл без известного скоупа — ошибка, а не пропуск. Плоский модуль
+  остался один — `use-cases/graph/test-toasts.test.ts` (импорт всех тестовых тостов), он выписан в
+  конфиге руками;
   `check-file/folder-match-with-fex` — скоуп → директории: `*.entity.ts` только в
   `application/entities/`, `*.use-case.ts` — в `application/use-cases/`, `*.repository.ts` —
   `application/repositories/` и `infrastructure/repositories/`, `*.port.ts` — в `application/ports/`,
-  `*.adapter.ts` — в `infrastructure/adapters/`, `*.component.svelte` —
-  в `presentation/components/`, `*.util.ts` — где угодно в `presentation/`, `main.ts` — в `entrypoints/`,
-  `composition-root.ts` — в корне `src/`. Паттерны `check-file` матчатся на имя без последнего
+  `*.adapter.ts` — в `infrastructure/adapters/`, `*.mapper.ts` — в `application/mappers/`,
+  `*.module.ts` — в `composition/`, `*.component.svelte` — в `presentation/components/`,
+  `*.util.ts` — в `presentation/` или `application/shared/`, `main.ts` — в `entrypoints/`.
+  Паттерны `check-file` матчатся на имя без последнего
   расширения (`add-key.use-case`), поэтому скоупы в конфиге без `.ts` / `.svelte`;
 - направление зависимостей и точки входа — `eslint-plugin-boundaries` (`boundaries/dependencies`):
-  `entrypoints` → все три слоя, `presentation` и `infrastructure` → `application`, `application` → только
-  себя. Импорт между слоями идёт через баррель слоя (`fileInternalPath: "index.ts"`), внутри
+  `entrypoints` → `composition` → три слоя, `presentation` и `infrastructure` → `application`,
+  `application` → только себя. `composition` — единственное место, где выбираются реализации
+  (arch-bnd-05); слои его не импортируют. Импорт между слоями идёт через баррель слоя
+  (`fileInternalPath: "index.ts"`), внутри
   `presentation`/`infrastructure` — через `index.ts` директории: это `import-x/no-internal-modules`
   (разрешены только `**/presentation/**/index.ts` и `**/infrastructure/**/index.ts`; `application`
   компонует модули напрямую, поэтому `**/application/**`);
@@ -150,6 +157,5 @@ use case   → repository | port (application) → repository | adapter (infrast
 пути из `.svelte`-файлов (импортёр `.svelte` поддерживается только с `allowJs`), и dev-сервер не находил
 `web/presentation` в `app.entrypoint.svelte`.
 
-Временно открыто, отмечено `TODO` в конфиге: плоские модули в корне `use-cases/graph/`
-(`flow-graph.ts`, `link.ts` — не юс-кейсы); прямые импорты внутри `application` (этап 4–5).
+Временно открыто, отмечено `TODO` в конфиге: прямые импорты внутри `application` (этап 4–5).
 В CI lint идёт через `docker build --target test .` — после typecheck, до тестов (`bun run lint` в корне).

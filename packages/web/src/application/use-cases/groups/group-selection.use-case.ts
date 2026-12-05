@@ -7,7 +7,7 @@ import {
   type FlowNode,
   type FlowRoot,
 } from "../../entities";
-import { scopeOf, toGraph } from "../graph";
+import { scopeOf, toGraph } from "../../mappers/flow.mapper";
 import { CreateInstanceUseCase } from "./create-instance.use-case";
 
 // A group made from the selected nodes of a level — the root or a group's inside, then the new group nests in it

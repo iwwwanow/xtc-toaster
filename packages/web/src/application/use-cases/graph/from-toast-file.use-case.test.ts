@@ -5,7 +5,7 @@ import {
   type GraphEdge,
   type GraphNode,
 } from "@xtc-toaster/contract";
-import { toFlow, toGraph } from "./flow-graph";
+import { toFlow, toGraph } from "../../mappers/flow.mapper";
 import { FromToastFileUseCase, ToastFileError } from "./from-toast-file.use-case";
 import { ToToastFileUseCase } from "./to-toast-file.use-case";
 

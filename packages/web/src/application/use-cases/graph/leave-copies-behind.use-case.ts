@@ -1,6 +1,6 @@
 import type { FlowEdge, FlowNode } from "../../entities";
-import { isFixed, toGraphEdge } from "./flow-graph";
-import { linkId } from "./link";
+import { isFixed, toGraphEdge } from "../../mappers/flow.mapper";
+import { linkId } from "../../shared/link.util";
 
 // Alt + drag a node — a copy, like Illustrator (28.10, 10.11): the original stays with its links, the copy goes with
 // the pointer, same params, linked only to the other copies of the same drag. xyflow drags the nodes it has, so the

@@ -8,7 +8,7 @@ import {
   type FlowPosition,
   type FlowRoot,
 } from "../../entities";
-import { toGraph } from "../graph";
+import { toGraph } from "../../mappers/flow.mapper";
 
 // The instance back into its nodes (blender's Alt+G), in its level — the root or a group's inside: copies of its
 // group's inside under new ids — an inner instance stays an instance — its own param values written in, wired where

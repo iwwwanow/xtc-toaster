@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { INITIAL_DATA, TOAST_GRAPH_VERSION, validateGraph, type GraphEdge, type GraphNode } from "@xtc-toaster/contract";
 import type { FlowEdge } from "../../entities";
-import { toFlow, toGraph } from "./flow-graph";
+import { toFlow, toGraph } from "../../mappers/flow.mapper";
 import { LeaveCopiesBehindUseCase } from "./leave-copies-behind.use-case";
 
 const leaveCopiesBehind = new LeaveCopiesBehindUseCase();

@@ -12,7 +12,7 @@ import { ParamOfUseCase } from "../animation/param-of.use-case";
 import { ParamValueUseCase } from "../animation/param-value.use-case";
 import { SeedTrackUseCase } from "../animation/seed-track.use-case";
 import { ParamBoundsOfUseCase } from "../groups/param-bounds-of.use-case";
-import { linkId } from "./link";
+import { linkId } from "../../shared/link.util";
 import { WithoutTakenUseCase } from "./without-taken.use-case";
 
 // A wire let go — a new link, or a link end moved (`keep` — the link it was moved from). What the link takes from its

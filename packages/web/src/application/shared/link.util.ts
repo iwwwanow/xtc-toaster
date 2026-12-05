@@ -1,5 +1,5 @@
 import type { GraphEdge } from "@xtc-toaster/contract";
-import type { Link } from "../../entities";
+import type { Link } from "../entities";
 
 // a param link carries a number, not pixels — it has no say in the layout
 export const pixelLinks = (edges: readonly GraphEdge[]) =>

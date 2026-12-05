@@ -1,0 +1,20 @@
+// The root assembly: infra → application → presentation. The default toast is an edge choice, so it is made here,
+// not in a layer (arch-bnd-05).
+import type { ToastGraph } from "@xtc-toaster/contract";
+import { toast2signac } from "@xtc-toaster/toasts";
+import { buildApplication, type ApplicationModule } from "./application.module";
+import { buildInfrastructure, type InfrastructureModule } from "./infrastructure.module";
+import { buildPresentation, type PresentationModule } from "./presentation.module";
+
+export type App = {
+  infra: InfrastructureModule;
+  app: ApplicationModule;
+  presentation: PresentationModule;
+};
+
+export function composeApp(defaultToast: ToastGraph = toast2signac): App {
+  const infra = buildInfrastructure();
+  const app = buildApplication(infra, defaultToast);
+  const presentation = buildPresentation(app, infra);
+  return { infra, app, presentation };
+}

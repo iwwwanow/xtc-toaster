@@ -7,7 +7,7 @@
   import { arrowDelta } from "../hooks";
   import type { Session } from "../state";
 
-  // the store is built by composition-root.ts and comes down from the entrypoint as a prop; Editor hands it on to the
+  // the store is built by composition/presentation.module.ts and comes down from the entrypoint as a prop; Editor hands it on to the
   // components xyflow mounts itself as context (editor.context.ts)
   let { session }: { session: Session } = $props();
 
@@ -75,8 +75,5 @@
 
 <!-- the provider lets Editor use useSvelteFlow (drop position, delete) outside SvelteFlow's children -->
 <SvelteFlowProvider>
-		<!-- TODO: pass it from parent; make it component simple layout -->
-		<!-- TODO: formatting not worked in nvim -->
-		<!-- TODO: remove `in` hotkey for info; make hotkey for todo (or similar) -->
   <Editor {session} />
 </SvelteFlowProvider>
