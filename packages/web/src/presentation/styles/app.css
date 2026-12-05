@@ -56,19 +56,23 @@ legend {
 }
 /* the node menu: one column of items, scrolls when the window is short; the legend stays on the frame */
 /* TODO(uiu): hand-written — uiu has no panel with a button above a scrollable list: the dev `menu` link, then the
-   nodes; the height limit sits on the wrapper so the list itself scrolls */
+   nodes. The list keeps its own height limit — a flex item shrunk by the wrapper's max-height did not scroll in
+   Chromium (scrollHeight > clientHeight, scrollTop stuck at 0) — the wrapper only stacks the two */
 .node-menu-panel {
   display: flex;
   flex-direction: column;
   gap: var(--GRID-GAP-4);
-  max-height: calc(100dvh - 2 * 15px - 40px);
 }
 .node-menu {
-  flex: 1 1 auto;
-  min-height: 0;
+  flex: none;
+  max-height: calc(100dvh - 2 * 15px - 40px);
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--LIGHT) transparent;
+}
+/* the dev `menu` link above takes its 32px and the gap out of the list's limit */
+.node-menu-panel:has(> .node-menu__menu) .node-menu {
+  max-height: calc(100dvh - 2 * 15px - 40px - 32px - var(--GRID-GAP-4));
 }
 .node-menu__menu {
   flex: none;
