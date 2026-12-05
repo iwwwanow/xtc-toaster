@@ -26,7 +26,8 @@
   community `eslint-plugin-boundaries` (`boundaries/dependencies`) с
   `eslint-import-resolver-typescript`. Каждый слой объявлен пакетом (`src/<layer>/package.json`:
   `web/<layer>`, `private`, `type: module`, зависимости слоя), `entrypoints` импортирует по имени
-  (`web/presentation`), имена резолвятся через `tsconfig.json` (`paths`). В CI lint не подключён;
+  (`web/presentation`), имена резолвятся через `tsconfig.json` (`paths`). С этапа 7 lint в CI
+  (`docker build --target test .` → `bun run lint` в корне);
 - этап 3 закрыт 01.12 (`ea24c72`): `animation` — 18 юс-кейсов классами, у каждого свой тест, и пять хуков
   в `presentation/hooks/`; `index.test.ts` распилен, `delayRowName` уехал в `labels.hook.ts` (`trackName`
   удалён 02.12 — потребителей не было), `delay.ts` сократился до `withFreeRow`. Двери, открытые до следующих этапов: `application` компонует свои
@@ -332,7 +333,7 @@ render-frame, download-file, export-toast), `composition-root.ts`, `entrypoints/
    скоуп по дереву и type-only исключение; направление — community `eslint-plugin-boundaries`, слои —
    пакеты с `package.json`, импорты в `entrypoints` — по имени. Логику не меняли: 33 нарушения — импорты
    вглубь директорий, все переведены на баррели (`../../state` — 32 файла, `../controls` — один).
-   В CI пока не подключено.
+   В CI — с этапа 7 (`docker build --target test .` → `bun run lint`).
 3. `animation`: юс-кейсы, хуки. Сделано 01.12 (`ea24c72`): 18 юс-кейсов классами, у каждого свой тест,
    пять хуков в `presentation/hooks/`, `index.test.ts` распилен на них; `delayRowLabel` / `paramRowLabel` —
    в `labels.hook.ts` (`trackLabel` удалён 02.12 как мёртвый), от `delay.ts` остался `withFreeRow`. Линтер:
@@ -415,6 +416,10 @@ render-frame, download-file, export-toast), `composition-root.ts`, `entrypoints/
      что баррель есть у каждой директории `presentation`/`infrastructure`. Поведение сверено 10 пробниками
      (скоуп, директория, kebab, `-node`, `main.ts`, `composition-root.ts`, плоский файл в graph, три
      запрещённых импорта, глубокий импорт в тесте). Подробности — `docs/diary/2026-12-05_web-layers-stage-7.md`.
+   - lint в CI — 05.12: корневой скрипт `bun run lint` (`bun run --filter '*' lint` — гоняет только пакеты,
+     у которых скрипт есть), `Dockerfile` `test`-этап — `bun run typecheck && bun run lint && bun run test`,
+     job `release.yml` переименован в «Typecheck, lint & test». Локально тот же вход — `docker build
+     --target test .`, красный lint останавливает релиз так же, как красный тест.
 
 ## Особо важный пункт: этап 5, переход A → C
 

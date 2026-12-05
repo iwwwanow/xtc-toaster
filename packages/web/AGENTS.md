@@ -148,4 +148,4 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
 
 Временно открыто, отмечено `TODO` в конфиге: плоские модули в корне `use-cases/graph/`
 (`flow-graph.ts`, `link.ts` — не юс-кейсы); прямые импорты внутри `application` (этап 4–5).
-В CI lint не подключён.
+В CI lint идёт через `docker build --target test .` — после typecheck, до тестов (`bun run lint` в корне).

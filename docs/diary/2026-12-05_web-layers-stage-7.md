@@ -29,7 +29,11 @@
 - Тесты: те же правила имён, баррели через `no-internal-modules` и `boundaries/dependencies`; направление
   и пакеты свободны. `no-extraneous-dependencies`: исходники — `devDependencies: false`, тесты —
   `devDependencies` можно.
-- `AGENTS.md` (раздел «Линтер»), план (этап 7 и разделы про имена / баррели / пакеты).
+- lint в CI: корневой скрипт `bun run lint` (`bun run --filter '*' lint` — пакеты без скрипта
+  пропускаются), `Dockerfile` `test`-этап — `bun run typecheck && bun run lint && bun run test`, job в
+  `release.yml` — «Typecheck, lint & test».
+- `AGENTS.md` (раздел «Линтер»), план (этап 7 и разделы про имена / баррели / пакеты), `CLAUDE.md`
+  (команды, описание `docker build --target test .`).
 
 ## Решения
 
@@ -72,9 +76,10 @@
 
 - `bun run --filter @xtc-toaster/web lint` — 0;
 - `svelte-check` — 0 ошибок / 0 предупреждений; `bun test` — 321 pass (77 файлов); `vite build` — 0;
-- корневой `bun run typecheck` — contract / lib / toasts / web / server зелёные.
+- корневой `bun run typecheck` / `bun run lint` / `bun run test` — contract / lib / toasts / web / server
+  зелёные; `docker build --target test .` — проходит (тот же вход, что у CI).
 
 ## Остаток
 
 - Этап 7: prettier для svelte в conform и `<leader>in` — dotfiles (`iwwwanow_private`), не этот репо;
-  lint в CI; стрелки клавиатуры через `move-nodes` (`editor.component.svelte`, `TODO(владелец)`).
+  стрелки клавиатуры через `move-nodes` (`editor.component.svelte`, `TODO(владелец)`).

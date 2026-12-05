@@ -12,6 +12,7 @@
   ],
   "scripts": {
     "typecheck": "bun run --filter '*' typecheck",
+    "lint": "bun run --filter '*' lint",
     "test": "bun run --filter '*' test",
     "web:dev": "bun --filter @xtc-toaster/web dev",
     "server:dev": "bun --filter @xtc-toaster/server dev",

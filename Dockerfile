@@ -1,5 +1,5 @@
 # One file for CI and prod (docs/sprints/sprint-3.spec.md, slice: hosting).
-#   docker build --target test .   — typecheck + tests of every package, what CI runs
+#   docker build --target test .   — typecheck + lint + tests of every package, what CI runs
 #   docker build .                 — runtime image: bun server on top of lib sources + the web build
 # debian, not alpine: canvas prebuilds are glibc.
 FROM oven/bun:1.4.2 AS base
@@ -25,7 +25,7 @@ RUN apt-get update \
 FROM ffmpeg AS test
 COPY --from=deps /app ./
 COPY . .
-RUN bun run typecheck && bun run test
+RUN bun run typecheck && bun run lint && bun run test
 
 FROM deps AS build
 COPY . .

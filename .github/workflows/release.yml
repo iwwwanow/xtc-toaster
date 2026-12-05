@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   test:
-    name: Typecheck & test
+    name: Typecheck, lint & test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -24,11 +24,11 @@ jobs:
         uses: docker/setup-buildx-action@v4
 
       # tests run inside `docker build`, not on the runner: the `test` stage of the Dockerfile
-      # (oven/bun + ffmpeg, the same base as prod) ends with `RUN bun run typecheck && bun run test`,
+      # (oven/bun + ffmpeg, the same base as prod) ends with `RUN bun run typecheck && bun run lint && bun run test`,
       # a red test fails the build → this job → no release. Nothing is pushed, the stage is thrown away.
       # Unchanged sources → that layer comes from the cache, tests aren't rerun (same input, same result).
       # `docker build --target test .` reproduces it locally
-      - name: Typecheck & test
+      - name: Typecheck, lint & test
         uses: docker/build-push-action@v7
         with:
           context: .
