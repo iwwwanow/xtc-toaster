@@ -423,17 +423,17 @@ render-frame, download-file, export-toast), `composition-root.ts`, `entrypoints/
    - стрелки клавиатуры — сделано 05.12. Исследование: `@xyflow/svelte` 1.7 ловит `Arrow*` на
      сфокусированном узле (`NodeWrapper.onKeyDown` → внутренний `moveSelectedNodes`) и меняет только свою
      копию пропа `nodes`, события наружу нет — позиция теряется при любой следующей записи в репозиторий
-     (drag, undo, save / перезагрузка), в историю и тост-файл не попадает. Встроенный нюдж на деле двигает
-     5 px, Shift — 20 px (`snapGrid` нет, база 5; в дневнике этапа 7 было записано 1/4 — исправлено).
-     Решения владельца: шаг 1 px, Shift — 4 px; двигать всё выделение без фокуса на узле; серия нажатий —
-     один шаг undo, как drag. Сделано: `presentation/hooks/arrow-move.hook.ts` (`arrowDelta`) + тест;
+     (drag, undo, save / перезагрузка), в историю и тост-файл не попадает. Встроенный шаг — 5 px, Shift —
+     20 px (`snapGrid` нет, база 5; в дневнике этапа 7 было записано 1/4 — исправлено). Решения владельца:
+     шаг тот же, 5 / 20 px; двигать всё выделение без фокуса на узле; серия нажатий — один шаг undo, как
+     drag. Сделано: `presentation/hooks/arrow-move.hook.ts` (`arrowDelta`) + тест;
      `Arrow*` ловит `onkeydown` в `workspace.layout.svelte` рядом с Ctrl+Z — мимо
      `input`/`textarea`/`select`/`contenteditable` и `[role="slider"]`, без Ctrl/Alt/Meta, с
      `preventDefault`; новые позиции считаются от `session.selectedNodes` и пишутся `session.moveNodes` —
      тот же `MoveNodesUseCase`, что у `onnodedragstop`; у `SvelteFlow` `disableKeyboardA11y` — встроенный
      нюдж выключен, двух источников истины нет. Серия укладывается в 300-мс паузу сохранения и становится
-     одним шагом истории. Проверено headless (CDP, dev-стек): клик по узлу, 3×`→` → +3 px в репозитории и в
-     DOM (не +5 от xyflow), один Ctrl+Z откатывает всю серию, позиция переживает перезагрузку; фокус в
+     одним шагом истории. Проверено headless (CDP, dev-стек): клик по узлу, 3×`→` → +15 px в репозитории и в
+     DOM, один Ctrl+Z откатывает всю серию, позиция переживает перезагрузку; фокус в
      `Slider` стрелку не отдаёт. `TODO(владелец)` из `editor.component.svelte` снят. Подробности —
      `docs/diary/2026-12-05_web-layers-arrows.md`.
 
