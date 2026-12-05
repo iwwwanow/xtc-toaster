@@ -21,7 +21,8 @@
   в `entrypoints/main.ts` на этапе 5, переедет в `composition-root.ts` на этапе 6;
 - этап 2 закрыт 01.12 (`475166e`, продолжение — `787b041`): `packages/web/eslint.config.js` (flat config),
   скрипт `lint`. Нейминг (kebab-case, скоуп по дереву), баррели (слой / директория) и запрет сторонних
-  пакетов в `application` — проектные правила `packages/web/eslint/rules/`; направление зависимостей —
+  пакетов в `application` — проектные правила `packages/web/eslint/rules/` (с этапа 7 — community-плагины,
+  см. этап 7); направление зависимостей —
   community `eslint-plugin-boundaries` (`boundaries/dependencies`) с
   `eslint-import-resolver-typescript`. Каждый слой объявлен пакетом (`src/<layer>/package.json`:
   `web/<layer>`, `private`, `type: module`, зависимости слоя), `entrypoints` импортирует по имени
@@ -115,10 +116,11 @@
   `main.ts` — скрипт из `index.html`, рядом `app.entrypoint.svelte` и `debug.entrypoint.ts`). Без
   скоупа — `index.ts` и файлы в корне слоя (`composition-root.ts`, `entrypoints/main.ts`).
   `TODO: уточнить слой для чистых помощников представления — .util.ts не окончательное решение`.
-  С этапа 2 проверяется линтером: кебаб-кейс и соответствие скоупа дереву; в `application/use-cases/`
-  плоские `.ts` разрешены только `history` (этап 5) и корню `use-cases/graph/` — `flow-graph.ts` и
-  `link.ts` не юс-кейсы; у `animation`, `layers`, `delay`, `groups` и остальных файлов `graph/` лишь
-  `.use-case.ts` и `.use-case.test.ts`.
+  С этапа 2 проверяется линтером (с этапа 7 — `eslint-plugin-check-file`): кебаб-кейс и соответствие
+  скоупа дереву; в `application/use-cases/` плоские `.ts` есть только в корне `use-cases/graph/` —
+  `flow-graph.ts` и `link.ts` не юс-кейсы, они выписаны в конфиге по именам (новый плоский файл там —
+  правка конфига, а не молчаливое разрешение); у `animation`, `layers`, `delay`, `groups`, `history` и
+  остальных файлов `graph/` — только `.use-case.ts` и `.use-case.test.ts`.
 - Юс-кейс — класс с единственным публичным `execute`; связанные шаги — приватные методы; тест рядом
   (`<name>.use-case.test.ts`), один тест-файл на юс-кейс, порт подменяется фейком.
 - Запросы идут через порт так же, как команды: `param-of`, `track-param`, `param-value`, `key-value-at`,
@@ -129,9 +131,10 @@
   в коде — `TODO: пересмотреть композицию — юс-кейс должен работать только с портом`.
 - Баррель на директорию — у каждой директории слоя, включая `state/`, `hooks/`, `controls/`, `edges/`
   (в дереве строки `index.ts` не выписаны; на 30.11 баррели есть у всех существующих директорий слоёв).
-  С этапа 2 это проверяет линтер: между слоями — только баррель слоя, внутри `presentation` и
-  `infrastructure` — баррель директории; `application` компонует свои модули напрямую (TODO этап 4–5,
-  баррель замкнул бы цикл).
+  С этапа 2 это проверяет линтер (с этапа 7 — `boundaries/dependencies` для слоя и
+  `import-x/no-internal-modules` для директории): между слоями — только баррель слоя, внутри
+  `presentation` и `infrastructure` — баррель директории; `application` компонует свои модули напрямую
+  (TODO этап 4–5, баррель замкнул бы цикл).
   Компоненты реэкспортируются явно
   (`export { default as X } from "./x.component.svelte"`): `export *` не отдаёт default.
 - Направление зависимостей (с этапа 2, `boundaries/dependencies`): `entrypoints` → `presentation`,
@@ -143,7 +146,7 @@
   слоя). В `entrypoints` импорт по имени пакета (`web/presentation`); имена резолвятся через
   `tsconfig.json` (`paths`) — с 01.12 нативно в Vite 8 (`resolve.tsconfigPaths`), потому что
   `vite-tsconfig-paths` не резолвил пути из `.svelte`-файлов без `allowJs`. `import-x/no-extraneous-dependencies` —
-  позже, этап 7.
+  с 05.12, по `package.json` слоя.
 - `application` не импортирует ничего, кроме `@xtc-toaster/contract`; xyflow, elkjs, toasts и `node:*` —
   в `presentation`/`infrastructure`/тестах. Свои типы модели (`FlowNode`, `FlowEdge`, `FlowPosition`,
   `FlowGroup`, `Link`, `MenuItem`) — в `application/entities/`, без полей и типов xyflow (`FlowNode` —
@@ -397,6 +400,21 @@ render-frame, download-file, export-toast), `composition-root.ts`, `entrypoints/
      не npm-пакет; он объявлен внутренним (`import-x/internal-regex: "^web/"`), направление смотрит
      `boundaries/dependencies`. `devDependencies` слоя — тестовые: в исходниках запрещены, в `*.test.ts`
      разрешены вторым блоком конфига. `includeTypes` включён — xyflow ушёл из `application` ещё на этапе 4.
+   - community-плагины — 05.12: `packages/web/eslint/` (правила `xtc/file-name`, `xtc/import-boundaries` и
+     плагин) удалён, конфиг — только `check-file`, `boundaries`, `import-x`. Имена:
+     `check-file/filename-naming-convention` — глобальный паттерн-allowlist (kebab, известный скоуп;
+     в `nodes/`/`panels/` — `-node`/`-panel`) плюс `check-file/folder-match-with-fex` — скоуп → директории;
+     плоские модули корня `use-cases/graph/` выписаны в списке `PLAIN`. Импорты: точки входа —
+     `boundaries/dependencies` с `fileInternalPath: "index.ts"`, пакеты — тот же `boundaries/dependencies`
+     с `checkAllOrigins: true` (`application` — только `@xtc-toaster/contract`), баррели директорий внутри
+     `presentation`/`infrastructure` — `import-x/no-internal-modules` (`allow` — `**/…/index.ts`,
+     `**/application/**` для прямой композиции, `web/*`, `svelte/*`, `elkjs/**`, `**/*.css`). Тесты — свои
+     блоки: направление и пакеты свободны, баррели остаются. Подводные камни: `check-file` матчит имя без
+     последнего расширения; `folder-match-with-fex` требует glob и в ключе, и в значении (`@(main).ts`,
+     `@(src)/`); `no-internal-modules` не понимает «баррель, если он есть», поэтому правило опирается на то,
+     что баррель есть у каждой директории `presentation`/`infrastructure`. Поведение сверено 10 пробниками
+     (скоуп, директория, kebab, `-node`, `main.ts`, `composition-root.ts`, плоский файл в graph, три
+     запрещённых импорта, глубокий импорт в тесте). Подробности — `docs/diary/2026-12-05_web-layers-stage-7.md`.
 
 ## Особо важный пункт: этап 5, переход A → C
 

@@ -107,26 +107,38 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
 
 ## Линтер
 
-`bun run --filter @xtc-toaster/web lint` — `packages/web/eslint.config.js`, проектные правила в
-`packages/web/eslint/rules/`. Проверяет:
+`bun run --filter @xtc-toaster/web lint` — `packages/web/eslint.config.js`, только community-плагины
+(с этапа 7; локальные правила `xtc/file-name` / `xtc/import-boundaries` сняты). Проверяет:
 
-- kebab-case и скоуп по дереву (`<name>.<scope>.<ext>`): `*.entity.ts` только в
-  `application/entities/`, `*.use-case.ts` — в `application/use-cases/`, `*.repository.ts` — в
+- имена — `eslint-plugin-check-file`: `check-file/filename-naming-convention` — kebab-case и известный
+  скоуп по всему `src/`, в `nodes/` и `panels/` дополнительно `-node` / `-panel`; глобальный паттерн
+  работает allowlist'ом, поэтому файл без известного скоупа — ошибка, а не пропуск. Плоские модули
+  корня `use-cases/graph/` (`flow-graph`, `link`, их тесты) выписаны в конфиге руками (`TODO` этапа 5:
+  новый плоский файл там — правка конфига, а не молчаливое разрешение);
+  `check-file/folder-match-with-fex` — скоуп → директории: `*.entity.ts` только в
+  `application/entities/`, `*.use-case.ts` — в `application/use-cases/`, `*.repository.ts` —
   `application/repositories/` и `infrastructure/repositories/`, `*.component.svelte` —
-  в `presentation/components/`, `nodes/*-node.component.svelte`, `panels/*-panel.component.svelte`;
-- импорт между слоями — через баррель слоя, внутри `presentation`/`infrastructure` — через баррель
-  директории;
-- `application` импортирует только `@xtc-toaster/contract`; xyflow в нём больше нет (с этапа 4) —
-  компоненты берут узел в терминах xyflow из `presentation/state/flow-view.util.ts`;
-- направление зависимостей — `eslint-plugin-boundaries` (`boundaries/dependencies`): `entrypoints` → все
-  три слоя, `presentation` и `infrastructure` → `application`, `application` → только себя; тесты из
-  правила исключены, резолвер — `eslint-import-resolver-typescript`;
-- пакеты — `import-x/no-extraneous-dependencies` по ближайшему `package.json`, то есть по
+  в `presentation/components/`, `*.util.ts` — где угодно в `presentation/`, `main.ts` — в `entrypoints/`,
+  `composition-root.ts` — в корне `src/`. Паттерны `check-file` матчатся на имя без последнего
+  расширения (`add-key.use-case`), поэтому скоупы в конфиге без `.ts` / `.svelte`;
+- направление зависимостей и точки входа — `eslint-plugin-boundaries` (`boundaries/dependencies`):
+  `entrypoints` → все три слоя, `presentation` и `infrastructure` → `application`, `application` → только
+  себя. Импорт между слоями идёт через баррель слоя (`fileInternalPath: "index.ts"`), внутри
+  `presentation`/`infrastructure` — через `index.ts` директории: это `import-x/no-internal-modules`
+  (разрешены только `**/presentation/**/index.ts` и `**/infrastructure/**/index.ts`; `application`
+  компонует модули напрямую, поэтому `**/application/**`);
+- пакеты — там же, `boundaries/dependencies` с `checkAllOrigins`: `application` импортирует только
+  `@xtc-toaster/contract` (xyflow в нём больше нет с этапа 4 — компоненты берут узел в терминах xyflow из
+  `presentation/state/flow-view.util.ts`), остальным слоям — любой external / core; и
+  `import-x/no-extraneous-dependencies` по ближайшему `package.json`, то есть по
   `src/<layer>/package.json`: слой импортирует только то, что объявил, включая type-only импорты
   (`includeTypes`; xyflow ушёл из `application` на этапе 4). `devDependencies` слоя — тестовые
   (`@xtc-toaster/toasts`-фикстуры): исходники их импортировать не могут, тесты могут. `web/*` —
   внутренние (баррели слоёв из `tsconfig.json` `paths`), их направление проверяет
-  `boundaries/dependencies`.
+  `boundaries/dependencies`;
+- тесты — имена и баррели проверяются как у всех, направление и пакеты свободны: свои блоки
+  `boundaries/dependencies` (любой слой → любой слой через `index.ts`) и `no-extraneous-dependencies`
+  с `devDependencies`. Резолвер — `eslint-import-resolver-typescript`.
 
 Слой — пакет: `src/<layer>/package.json` (`web/<layer>`, `private`, `type: module`, зависимости слоя).
 В `entrypoints` импорт по имени пакета (`web/presentation`), имена резолвятся через `tsconfig.json`
@@ -134,6 +146,6 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
 пути из `.svelte`-файлов (импортёр `.svelte` поддерживается только с `allowJs`), и dev-сервер не находил
 `web/presentation` в `app.entrypoint.svelte`.
 
-Временно открыто, отмечено `TODO` в правилах: плоские модули в корне `use-cases/graph/`
+Временно открыто, отмечено `TODO` в конфиге: плоские модули в корне `use-cases/graph/`
 (`flow-graph.ts`, `link.ts` — не юс-кейсы); прямые импорты внутри `application` (этап 4–5).
 В CI lint не подключён.
