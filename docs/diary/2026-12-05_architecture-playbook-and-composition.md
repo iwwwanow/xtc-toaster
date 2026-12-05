@@ -15,9 +15,10 @@
   предыдущего тега semantic-release всегда выпускает 1.0.0). Добавлены `@semantic-release/changelog`
   и `@semantic-release/npm` (`npmPublish: false`), чтобы со следующего релиза были `CHANGELOG.md` и
   версия в `package.json`.
-- **Скилл `architecture-audit`**: канонический — `iwwwanow_architecture/skills/architecture-audit/SKILL.md`,
-  глобальная копия в `~/.agents/skills/architecture-audit/` только ссылается на него. Проверяет проект
-  по правилам, делит находки на «безопасно / рискованно / не чинить / правило устарело», пишет отчёт в
+- **Скилл `architecture-audit`**: живёт в `~/.agents/skills/architecture-audit/` (репозиторий
+  `private`) и читает правила из плейбука; шарится между проектами как остальные скиллы.
+  Проверяет проект по правилам, делит находки на «безопасно / рискованно / не чинить / правило
+  устарело», пишет отчёт в
   `docs/backlog` проекта и готовит промпт на исправление; отдельный режим — аудит самого плейбука.
 - **Миграция `packages/web`** (коммит `284af4f`, запушен в `refactor/architecture`):
   `composition-root.ts` заменён на `src/composition/` — `infrastructure.module.ts`,
