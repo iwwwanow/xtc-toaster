@@ -1,4 +1,5 @@
 export * from "./arrange.hook";
+export * from "./arrow-move.hook";
 export * from "./key-drag.hook";
 export * from "./labels.hook";
 export * from "./node-menu.hook";

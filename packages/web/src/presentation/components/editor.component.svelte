@@ -302,8 +302,8 @@
 
 <!-- xyflow borders its built-in node types (input, output) by class name — ours share the names, the fieldset is the only frame.
      nodes / edges are one-way: xyflow writes to its own copy of the props, every change it makes comes back as an event
-     and is written through the store. Arrow keys still move nodes inside xyflow's copy only — the position is lost with
-     the next write to the repository. TODO(владелец): стрелки — через move-nodes -->
+     and is written through the store. Its own arrow keys are off (disableKeyboardA11y): the workspace keyboard handler
+     takes Arrow* and moves the selection through move-nodes, so the positions reach the repository and undo -->
 <div
   style="position: fixed; inset: 0; --xy-node-border: none; --xy-node-border-selected: none"
   role="application"
@@ -321,6 +321,7 @@
     minZoom={MIN_ZOOM}
     connectionRadius={40}
     deleteKey={["Delete", "Backspace"]}
+    disableKeyboardA11y
     onselectionchange={({ nodes, edges }) =>
       session.select({ nodes: nodes.map(({ id }) => id), edges: edges.map(({ id }) => id) })}
     {onnodecontextmenu}
