@@ -19,6 +19,9 @@ use case   → port (application/repositories) → impl (infrastructure/reposito
   массива у него нет: каждое его изменение приходит событием (`onnodedragstop`, `ondelete`, `onconnect`,
   `onreconnectend`) и пишется юс-кейсом. Пока жест идёт, позиции живут только в копии xyflow — в
   репозиторий не пишутся.
+- Клавиатура: встроенные стрелки xyflow выключены (`disableKeyboardA11y`). `Arrow*` ловит `onkeydown` в
+  `WorkspaceLayout` рядом с Ctrl+Z (мимо полей и `Slider`), двигает `session.selectedNodes` и пишет
+  `move-nodes` — иначе позиция осталась бы в копии пропа и потерялась.
 - Состояние редактора (`nodes`, `edges`, `groups`, `export`) принадлежит `EditorRepository`.
   Store в `presentation` держит только UI-состояние (playhead, открытая группа, выделение, drag)
   и derived-данные.

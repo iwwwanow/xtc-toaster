@@ -420,16 +420,22 @@ render-frame, download-file, export-toast), `composition-root.ts`, `entrypoints/
      у которых скрипт есть), `Dockerfile` `test`-этап — `bun run typecheck && bun run lint && bun run test`,
      job `release.yml` переименован в «Typecheck, lint & test». Локально тот же вход — `docker build
      --target test .`, красный lint останавливает релиз так же, как красный тест.
-   - стрелки клавиатуры — исследовано 05.12, не сделано (решает владелец): `@xyflow/svelte` 1.7 ловит
-     `Arrow*` на сфокусированном узле (`NodeWrapper.onKeyDown` → внутренний `moveSelectedNodes`, 1 px,
-     Shift — 4 px) и меняет только свою копию пропа `nodes`, события наружу нет — позиция теряется при
-     любой следующей записи в репозиторий (drag, undo, save / перезагрузка), в историю и тост-файл не
-     попадает. План: перехват `Arrow*` на уровне редактора (не в `input`/`textarea`/`contenteditable` и не
-     в `Slider`), дельта к `session.selectedNodes`, запись через `session.moveNodes` — тот же
-     `MoveNodesUseCase`, что у `onnodedragstop`; встроенный нюдж выключить (`disableKeyboardA11y`), чтобы
-     не было двух источников; `presentation`-хук «клавиша → дельта» с тестом; headless — 3×`→`, позиция
-     переживает перезагрузку и undo. Открыто: шаг 1/4 или 1/10, двигать по выделению или только при
-     фокусе на узле, серия нажатий — один шаг undo или каждый отдельно.
+   - стрелки клавиатуры — сделано 05.12. Исследование: `@xyflow/svelte` 1.7 ловит `Arrow*` на
+     сфокусированном узле (`NodeWrapper.onKeyDown` → внутренний `moveSelectedNodes`) и меняет только свою
+     копию пропа `nodes`, события наружу нет — позиция теряется при любой следующей записи в репозиторий
+     (drag, undo, save / перезагрузка), в историю и тост-файл не попадает. Встроенный нюдж на деле двигает
+     5 px, Shift — 20 px (`snapGrid` нет, база 5; в дневнике этапа 7 было записано 1/4 — исправлено).
+     Решения владельца: шаг 1 px, Shift — 4 px; двигать всё выделение без фокуса на узле; серия нажатий —
+     один шаг undo, как drag. Сделано: `presentation/hooks/arrow-move.hook.ts` (`arrowDelta`) + тест;
+     `Arrow*` ловит `onkeydown` в `workspace.layout.svelte` рядом с Ctrl+Z — мимо
+     `input`/`textarea`/`select`/`contenteditable` и `[role="slider"]`, без Ctrl/Alt/Meta, с
+     `preventDefault`; новые позиции считаются от `session.selectedNodes` и пишутся `session.moveNodes` —
+     тот же `MoveNodesUseCase`, что у `onnodedragstop`; у `SvelteFlow` `disableKeyboardA11y` — встроенный
+     нюдж выключен, двух источников истины нет. Серия укладывается в 300-мс паузу сохранения и становится
+     одним шагом истории. Проверено headless (CDP, dev-стек): клик по узлу, 3×`→` → +3 px в репозитории и в
+     DOM (не +5 от xyflow), один Ctrl+Z откатывает всю серию, позиция переживает перезагрузку; фокус в
+     `Slider` стрелку не отдаёт. `TODO(владелец)` из `editor.component.svelte` снят. Подробности —
+     `docs/diary/2026-12-05_web-layers-arrows.md`.
 
 ## Особо важный пункт: этап 5, переход A → C
 
@@ -477,7 +483,8 @@ xyflow писал их через `bind:nodes` и `bind:edges`. Это **раз�
     `NodeSelection`/`NodeWrapper` (без `stopPropagation`), позиции остаются в копии пропа и теряются
     при следующей записи в репозиторий. Сегодня они сохраняются через `bind:nodes`, после этапа 5 —
     нет. В коде — комментарий «стрелки работают так, позиции живут только в копии xyflow; TODO
-    (владелец): перевести на `move-nodes`», разбор — отдельным заходом;
+    (владелец): перевести на `move-nodes`», разбор — отдельным заходом; **05.12 переведены** — см. этап 7,
+    `docs/diary/2026-12-05_web-layers-arrows.md`;
 - карта `selected` живёт по уровню: одинаковые id узлов в разных group definitions валидны (каждая
   definition проверяется отдельно), поэтому ключ — `(levelId | root, nodeId)`; хранить при undo/redo и
   переключении уровня, очищать при import/clear и удалении группы;
@@ -493,8 +500,8 @@ xyflow писал их через `bind:nodes` и `bind:edges`. Это **раз�
 выделение — `Map<уровень | null, { nodes, edges }>` в store, из `onselectionchange`; `group-selection`
 принимает размеры из xyflow аргументом, `ungroup` отдаёт восстановленные id — store их выделяет;
 записи xyflow — юс-кейсы `move-nodes`, `delete-nodes`, `unlink`, `connect-link` (connect и reconnect
-одной записью, id ребра задаёт юс-кейс). Стрелки клавиатуры по-прежнему двигают только копию xyflow —
-`TODO(владелец)` в `editor.component.svelte`.
+одной записью, id ребра задаёт юс-кейс). Стрелки клавиатуры тогда остались на копии xyflow; 05.12
+переведены на `move-nodes` (`disableKeyboardA11y` + `arrow-move.hook.ts`) — см. этап 7.
 
 Если этап 5 откладывается или теряется, запись в агрегат мимо юс-кейсов остаётся, и правило
 «данные меняет только репозиторий» не выполняется — вся модель слоёв держится на этом переходе.
