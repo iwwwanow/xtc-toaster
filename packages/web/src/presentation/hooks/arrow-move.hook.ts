@@ -1,10 +1,9 @@
 import type { FlowPosition } from "../../application";
 
-// Arrow keys nudge every selected node: one pixel per press, four with Shift — fine placement on top of the mouse.
-// xyflow's own keys move 5 / 20 and only inside its copy of the props, so the workspace keyboard handler takes them
-// and writes through move-nodes
-const STEP = 1;
-const STEP_SHIFT = 4;
+// Arrow keys nudge every selected node: five pixels per press, twenty with Shift — xyflow's own step. Its keys moved
+// only its copy of the props, so the workspace keyboard handler takes them and writes through move-nodes
+const STEP = 5;
+const STEP_SHIFT = 20;
 
 const DIRECTIONS: Record<string, FlowPosition> = {
   ArrowUp: { x: 0, y: -1 },
