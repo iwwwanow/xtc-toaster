@@ -6,6 +6,9 @@
 
   let { session }: { session: Session } = $props();
 
+  // dev only (vite.config.ts): the page with every test toast by name — hidden in a build, the list doesn't ship
+  const menuHref: string | undefined = import.meta.env.DEBUG_TOASTS_URL ? "/?menu" : undefined;
+
   // dropped or not — the drag is over, the link under it isn't highlighted any more
   const ondragend = () => {
     session.menuDrag = null;
@@ -32,7 +35,13 @@
 </script>
 
 <Panel position="top-left">
-  <fieldset class="frame node-menu" onscroll={() => (hint = null)}>
+  <div class="node-menu-panel">
+    {#if menuHref}
+      <a class="btn_ai-generated node-menu__menu" href={menuHref} title="every test toast by name, one per line (dev only)"
+        >menu</a
+      >
+    {/if}
+    <fieldset class="frame node-menu" onscroll={() => (hint = null)}>
     <legend><h6>nodes</h6></legend>
     {#each NODE_CATEGORIES as { name, types } (name)}
       <!-- a labeled rule (uiu) over each group, the first included -->
@@ -92,7 +101,8 @@
         </div>
       {/each}
     {/if}
-  </fieldset>
+    </fieldset>
+  </div>
 </Panel>
 
 {#if hint}

@@ -1,8 +1,15 @@
 import type { Session } from "web/presentation";
 
+// Debug, dev only (vite.config.ts): `?menu` → the page that lists every test toast and preset (below); the editor
+// isn't mounted, nothing to import
+export const isDebugMenu = (): boolean =>
+  !!import.meta.env.DEBUG_TOASTS_URL && new URLSearchParams(location.search).has("menu");
+
 // Debug, dev only (vite.config.ts): `?toast=<name>` → that QA toast replaces the graph; DEBUG_IMAGE → its picture goes
 // through the normal upload right away. The toast comes first — the upload sets the imageId on whatever graph is there
 export async function applyDebug(session: Session) {
+  if (isDebugMenu()) return;
+
   const debugToastUrl: string | undefined = import.meta.env.DEBUG_TOAST_URL;
   const debugToast = new URLSearchParams(location.search).get("toast");
   if (debugToastUrl && debugToast) {

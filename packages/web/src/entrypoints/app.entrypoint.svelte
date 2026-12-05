@@ -1,7 +1,14 @@
 <script lang="ts">
-  import { WorkspaceLayout, type Session } from "web/presentation";
+  import { DebugMenuLayout, WorkspaceLayout, type Session } from "web/presentation";
+  import { isDebugMenu } from "./debug.entrypoint";
 
   let { session }: { session: Session } = $props();
+  // `?menu` (dev only): the whole page is the list of test toasts — the editor isn't mounted
+  const debugMenu = isDebugMenu();
 </script>
 
-<WorkspaceLayout {session} />
+{#if debugMenu}
+  <DebugMenuLayout />
+{:else}
+  <WorkspaceLayout {session} />
+{/if}

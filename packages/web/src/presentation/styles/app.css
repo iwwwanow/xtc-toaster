@@ -55,11 +55,65 @@ legend {
   text-transform: lowercase;
 }
 /* the node menu: one column of items, scrolls when the window is short; the legend stays on the frame */
-.node-menu {
+/* TODO(uiu): hand-written — uiu has no panel with a button above a scrollable list: the dev `menu` link, then the
+   nodes; the height limit sits on the wrapper so the list itself scrolls */
+.node-menu-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--GRID-GAP-4);
   max-height: calc(100dvh - 2 * 15px - 40px);
+}
+.node-menu {
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--LIGHT) transparent;
+}
+.node-menu__menu {
+  flex: none;
+}
+
+/* TODO(uiu): hand-written — uiu has no page for a plain list of links (the dev ?menu page): one toast a line, the
+   name and its frame over the whole width */
+.debug-menu {
+  max-width: 60ch;
+  margin: 0 auto;
+  padding: var(--GRID-GAP) var(--GRID-GAP-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--GRID-GAP);
+  box-sizing: border-box;
+}
+.debug-menu__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--GRID-GAP-2);
+}
+/* uiu's h1 is a display size (6.4em, -0.256rem tracking) — at a page-title size the tracking would overlap the
+   letters; the header's own margin is the gap */
+.debug-menu__title {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 2.4rem;
+  letter-spacing: normal;
+}
+.debug-menu__section {
+  grid-template-columns: 1fr;
+}
+.debug-menu__link {
+  display: block;
+  padding: 2px var(--GRID-GAP-4);
+  color: var(--BLACK);
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+.debug-menu__link:hover {
+  border-color: var(--LIGHT);
+}
+.debug-menu__note {
+  color: var(--MEDIUM);
 }
 .svelte-flow__node:hover > .frame,
 .svelte-flow__node.selected > .frame {

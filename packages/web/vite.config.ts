@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig, type Plugin } from "vite";
@@ -17,6 +17,8 @@ const DEBUG_IMAGE_URL = "/debug-image";
 const TOASTS_DIR = resolve(import.meta.dirname, "../../tests/toasts");
 const PRESETS_DIR = resolve(import.meta.dirname, "../toasts/src/toasts");
 const DEBUG_TOAST_URL = "/debug-toast";
+// debug: ?menu → a page with every toast above by name (dev server only)
+const DEBUG_TOASTS_URL = "/debug-toasts";
 
 // the release version, shown in the ui: the docker job passes the semantic-release tag (Dockerfile ARG); anything else — "dev"
 const APP_VERSION = process.env.APP_VERSION || "dev";
@@ -35,11 +37,29 @@ const debugImage = (path: string | null): Plugin => ({
 const debugToasts = (): Plugin => ({
   name: "debug-toasts",
   apply: "serve",
-  config: () => ({ define: { "import.meta.env.DEBUG_TOAST_URL": JSON.stringify(DEBUG_TOAST_URL) } }),
+  config: () => ({
+    define: {
+      "import.meta.env.DEBUG_TOAST_URL": JSON.stringify(DEBUG_TOAST_URL),
+      "import.meta.env.DEBUG_TOASTS_URL": JSON.stringify(DEBUG_TOASTS_URL),
+    },
+  }),
   configureServer(server) {
+    // the ?menu page: every test toast and preset by name — the same names `?toast=` takes. Registered before
+    // DEBUG_TOAST_URL: connect matches by prefix, and `/debug-toast` is a prefix of `/debug-toasts`
+    server.middlewares.use(DEBUG_TOASTS_URL, async (_req, res) => {
+      const toasts = (await readdir(TOASTS_DIR))
+        .filter((name) => name.endsWith(".json"))
+        .map((name) => name.slice(0, -".json".length));
+      const presets = (await readdir(PRESETS_DIR, { withFileTypes: true }))
+        .filter((entry) => entry.isDirectory())
+        .map(({ name }) => name);
+      res.setHeader("Content-Type", "application/json");
+      res.end(JSON.stringify({ toasts: toasts.sort(), presets: presets.sort() }));
+    });
     server.middlewares.use(DEBUG_TOAST_URL, async (req, res) => {
-      const name = req.url?.slice(1) ?? "";
-      const file = /^[\w-]+$/.test(name)
+      // a path of its own only (`/debug-toasts` reaches here as `s`)
+      const name = req.url?.match(/^\/([\w-]+)$/)?.[1] ?? "";
+      const file = name
         ? await readFile(resolve(TOASTS_DIR, `${name}.json`))
             .catch(() => readFile(resolve(PRESETS_DIR, name, "toast.json")))
             .catch(() => null)

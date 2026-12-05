@@ -2,7 +2,7 @@
 
 Toast files (the export format, `imageId: null`) for checking the editor and the render by hand — a graph that would take minutes to build in the ui. Kept across sprints: rerun them after any change to the graph, the layers node or the render.
 
-Open in dev: `http://localhost:5173/?toast=<name>` (file name without `.json`, or a preset — below) — the page imports the toast on open, the `DEBUG_IMAGE` picture goes into its input. Dev server only (`packages/web/vite.config.ts`, plugin `debug-toasts`); in a prod build the param does nothing. Anywhere else — the import toast button.
+Open in dev: `http://localhost:5173/?toast=<name>` (file name without `.json`, or a preset — below) — the page imports the toast on open, the `DEBUG_IMAGE` picture goes into its input. The whole list is `?menu` (the `menu` button top-left of the editor): every toast and preset one per line, a click opens it. Dev server only (`packages/web/vite.config.ts`, plugin `debug-toasts`); in a prod build the param does nothing. Anywhere else — the import toast button.
 
 `broken-*` must be refused on import. `packages/web/src/test-toasts.test.ts` imports every file here: the rest must import, `broken-*` must fail — a contract change that breaks a toast turns `bun run test` red.
 
