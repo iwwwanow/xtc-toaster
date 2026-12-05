@@ -420,6 +420,16 @@ render-frame, download-file, export-toast), `composition-root.ts`, `entrypoints/
      у которых скрипт есть), `Dockerfile` `test`-этап — `bun run typecheck && bun run lint && bun run test`,
      job `release.yml` переименован в «Typecheck, lint & test». Локально тот же вход — `docker build
      --target test .`, красный lint останавливает релиз так же, как красный тест.
+   - стрелки клавиатуры — исследовано 05.12, не сделано (решает владелец): `@xyflow/svelte` 1.7 ловит
+     `Arrow*` на сфокусированном узле (`NodeWrapper.onKeyDown` → внутренний `moveSelectedNodes`, 1 px,
+     Shift — 4 px) и меняет только свою копию пропа `nodes`, события наружу нет — позиция теряется при
+     любой следующей записи в репозиторий (drag, undo, save / перезагрузка), в историю и тост-файл не
+     попадает. План: перехват `Arrow*` на уровне редактора (не в `input`/`textarea`/`contenteditable` и не
+     в `Slider`), дельта к `session.selectedNodes`, запись через `session.moveNodes` — тот же
+     `MoveNodesUseCase`, что у `onnodedragstop`; встроенный нюдж выключить (`disableKeyboardA11y`), чтобы
+     не было двух источников; `presentation`-хук «клавиша → дельта» с тестом; headless — 3×`→`, позиция
+     переживает перезагрузку и undo. Открыто: шаг 1/4 или 1/10, двигать по выделению или только при
+     фокусе на узле, серия нажатий — один шаг undo или каждый отдельно.
 
 ## Особо важный пункт: этап 5, переход A → C
 
