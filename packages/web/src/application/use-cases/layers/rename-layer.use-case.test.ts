@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import type { LayerRow } from "@xtc-toaster/contract";
 import { MoveRowUseCase } from "./move-row.use-case";
-import { layerName, RenameLayerUseCase } from "./rename-layer.use-case";
+import { RenameLayerUseCase } from "./rename-layer.use-case";
+import { layerName } from "../../shared/layer-name.util";
 
 const renameLayer = new RenameLayerUseCase();
 const moveRow = new MoveRowUseCase();
