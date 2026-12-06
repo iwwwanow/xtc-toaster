@@ -40,12 +40,10 @@ const SCOPES = [
   "entrypoint",
   "module",
 ];
-// TODO(stage 5): use-cases/graph/ keeps one plain test that imports every test toast — not a use case.
-const PLAIN = ["test-toasts.test"];
 const SCOPED = `${KEBAB}.@(${SCOPES.join("|")})`;
 // `check-file` validates only the files its patterns select, so the global pattern is the allowlist: every
 // file is checked, and an unknown scope is a violation, not a skip.
-const ANY_NAME = `@(${SCOPED}|${PLAIN.join("|")}|index|main)`;
+const ANY_NAME = `@(${SCOPED}|index|main)`;
 
 // scope → the directories it may live in (micromatch on the folder path, trailing slash). The plugin validates
 // both the key and the value as globs, hence `@(main).ts` / `@(src)/` for the two plain entry files.

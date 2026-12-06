@@ -12,5 +12,5 @@
       "web/entrypoints": ["./src/entrypoints/index.ts"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.svelte", "favicon/**/*.ts", "vite.config.ts"]
+  "include": ["src/**/*.ts", "src/**/*.svelte", "tests/**/*.ts", "favicon/**/*.ts", "vite.config.ts"]
 }

@@ -119,9 +119,8 @@ use case   → repository | port (application) → repository | adapter (infrast
 
 - имена — `eslint-plugin-check-file`: `check-file/filename-naming-convention` — kebab-case и известный
   скоуп по всему `src/`, в `nodes/` и `panels/` дополнительно `-node` / `-panel`; глобальный паттерн
-  работает allowlist'ом, поэтому файл без известного скоупа — ошибка, а не пропуск. Плоский модуль
-  остался один — `use-cases/graph/test-toasts.test.ts` (импорт всех тестовых тостов), он выписан в
-  конфиге руками;
+  работает allowlist'ом, поэтому файл без известного скоупа — ошибка, а не пропуск. Файлы в
+  `tests/` пакета (интеграционные, вне `src/`) линтер не проверяет;
   `check-file/folder-match-with-fex` — скоуп → директории: `*.entity.ts` только в
   `application/entities/`, `*.use-case.ts` — в `application/use-cases/`, `*.repository.ts` —
   `application/repositories/` и `infrastructure/repositories/`, `*.port.ts` — в `application/ports/`,
