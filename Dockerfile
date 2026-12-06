@@ -8,7 +8,7 @@ WORKDIR /app
 # all workspace deps (dev included) — for tests and the web build.
 # Only manifests first, so the install layer survives source changes.
 FROM base AS deps
-COPY package.json bun.lock bunfig.toml ./
+COPY package.json bun.lock bunfig.toml .npmrc ./
 COPY packages/contract/package.json packages/contract/
 COPY packages/lib/package.json packages/lib/
 COPY packages/server/package.json packages/server/
@@ -39,7 +39,7 @@ RUN bun run --filter @xtc-toaster/web build
 
 # server deps only (canvas, zod) — no vite / svelte / typescript
 FROM base AS prod-deps
-COPY --from=deps /app/package.json /app/bun.lock /app/bunfig.toml ./
+COPY --from=deps /app/package.json /app/bun.lock /app/bunfig.toml /app/.npmrc ./
 COPY --from=deps /app/packages ./packages
 RUN --mount=type=secret,id=npm_token \
     export NODE_AUTH_TOKEN="$(cat /run/secrets/npm_token 2>/dev/null)"; \
