@@ -2,6 +2,7 @@
   import { Panel } from "@xyflow/svelte";
   import { onDestroy } from "svelte";
   import { ANIMATION_FORMATS, type AnimationFormat, type AnimationLoop } from "@xtc-toaster/contract";
+  import { t } from "../../localization";
   import type { Session } from "../../state";
 
   let { session }: { session: Session } = $props();
@@ -62,35 +63,35 @@
 
 <Panel position="top-right" style="display: flex; flex-direction: column; align-items: stretch; gap: var(--GRID-GAP-4)">
   <div class="history-buttons">
-    <button class="btn_ai-generated" title="undo the last edit — Ctrl+Z" disabled={!session.canUndo || session.exporting !== null} onclick={() => session.undo()}>undo</button>
-    <button class="btn_ai-generated" title="redo — Ctrl+Shift+Z" disabled={!session.canRedo || session.exporting !== null} onclick={() => session.redo()}>redo</button>
+    <button class="btn_ai-generated" title={t("actions.undoTitle")} disabled={!session.canUndo || session.exporting !== null} onclick={() => session.undo()}>{t("actions.undo")}</button>
+    <button class="btn_ai-generated" title={t("actions.redoTitle")} disabled={!session.canRedo || session.exporting !== null} onclick={() => session.redo()}>{t("actions.redo")}</button>
   </div>
-  <button class="btn_ai-generated" disabled={session.locked || !session.rendered} onclick={() => session.download()}>download png</button>
+  <button class="btn_ai-generated" disabled={session.locked || !session.rendered} onclick={() => session.download()}>{t("actions.downloadPng")}</button>
   <!-- TODO(uiu): hand-written — uiu has no button group / dropdown: the render button and its ▾ side by side -->
   <div class="export-group">
     <span class="tooltip_ai-generated tooltip-left export-group__main">
       <button class="btn_ai-generated" disabled={!session.canExport} onclick={() => session.exportAnimation()}
         >{session.exporting
-          ? `frame ${session.exporting.frame} / ${session.exporting.frames}`
-          : `render ${session.exportFormat}`}</button
+          ? t("actions.renderProgress", { frame: session.exporting.frame, frames: session.exporting.frames })
+          : t("actions.render", { format: session.exportFormat })}</button
       >
       <span class="tooltip__content_ai-generated"
-        >the animation node's frames, start to end, as .{session.exportFormat} — needs a track with keys</span
+        >{t("actions.renderTitle", { format: session.exportFormat })}</span
       >
     </span>
     <button
       class="btn_ai-generated"
       aria-expanded={exportOpen}
-      title={exportOpen ? "hide the export settings" : "export settings: format, loop"}
+      title={exportOpen ? t("actions.hideExportSettings") : t("actions.exportSettingsTitle")}
       onclick={() => (exportOpen = !exportOpen)}>{exportOpen ? "▴" : "▾"}</button
     >
   </div>
   {#if exportOpen}
     {@const locked = session.exporting !== null}
     <fieldset class="frame export-settings">
-      <legend><h6>export</h6></legend>
+      <legend><h6>{t("actions.export")}</h6></legend>
       <label class="param">
-        <span class="param__label field__label_ai-generated">format</span>
+        <span class="param__label field__label_ai-generated">{t("actions.format")}</span>
         <select
           class="select_ai-generated input-sm_ai-generated"
           value={session.exportFormat}
@@ -103,17 +104,17 @@
         </select>
       </label>
       <label class="param">
-        <span class="param__label field__label_ai-generated">loop</span>
+        <span class="param__label field__label_ai-generated">{t("actions.loop")}</span>
         <select class="select_ai-generated input-sm_ai-generated" value={loopMode} disabled={locked} onchange={onloopmode}>
-          <option value="default">{session.exportFormat === "gif" ? "forever" : "once"}</option>
-          <option value="reps">reps</option>
-          <option value="seconds">seconds</option>
+          <option value="default">{session.exportFormat === "gif" ? t("actions.forever") : t("actions.once")}</option>
+          <option value="reps">{t("actions.reps")}</option>
+          <option value="seconds">{t("actions.seconds")}</option>
         </select>
       </label>
       {#if settings.loop && "reps" in settings.loop}
         {@const { reps } = settings.loop}
         <label class="param">
-          <span class="param__label field__label_ai-generated">reps</span>
+          <span class="param__label field__label_ai-generated">{t("actions.reps")}</span>
           <input
             class="input_ai-generated input-sm_ai-generated"
             type="number"
@@ -132,7 +133,7 @@
         <label class="param">
           <!-- «secs», not «seconds»: the label column is as wide as its longest label (format) — a longer one
                would widen the panel -->
-          <span class="param__label field__label_ai-generated" title="seconds">secs</span>
+          <span class="param__label field__label_ai-generated" title={t("actions.secsTitle")}>{t("actions.secs")}</span>
           <input
             class="input_ai-generated input-sm_ai-generated"
             type="number"
@@ -149,7 +150,7 @@
         </label>
         <label
           class="checkbox_ai-generated"
-          title="on — the length rounds to whole cycles; off — exactly these seconds, the last cycle cut on a frame"
+          title={t("actions.wholeCyclesTitle")}
         >
           <input
             type="checkbox"
@@ -160,7 +161,7 @@
               set({ loop: currentTarget.checked ? rest : { ...rest, wholeCycles: false } });
             }}
           />
-          whole cycles
+          {t("actions.wholeCycles")}
         </label>
       {/if}
     </fieldset>
@@ -170,19 +171,19 @@
   {/if}
   <!-- the sister asked what the .json is — a hint, the button label stays short -->
   <span class="tooltip_ai-generated tooltip-left">
-    <button class="btn_ai-generated" onclick={() => session.exportToast()}>export toast</button>
-    <span class="tooltip__content_ai-generated">the node graph as .json, no picture</span>
+    <button class="btn_ai-generated" onclick={() => session.exportToast()}>{t("actions.exportToast")}</button>
+    <span class="tooltip__content_ai-generated">{t("actions.exportToastHint")}</span>
   </span>
   <span class="tooltip_ai-generated tooltip-left">
-    <button class="btn_ai-generated" onclick={() => fileInput.click()}>import toast</button>
-    <span class="tooltip__content_ai-generated">a .json from export toast</span>
+    <button class="btn_ai-generated" onclick={() => fileInput.click()}>{t("actions.importToast")}</button>
+    <span class="tooltip__content_ai-generated">{t("actions.importToastHint")}</span>
   </span>
   <input bind:this={fileInput} type="file" accept="application/json,.json" hidden {onchange} />
   {#if session.importError}
     <div class="field__error_ai-generated">{session.importError}</div>
   {/if}
   <span class="tooltip_ai-generated tooltip-left">
-    <button class="btn_ai-generated" onclick={onclear}>{armed ? "sure? click again" : "clear graph"}</button>
-    <span class="tooltip__content_ai-generated">input → output only, the picture stays</span>
+    <button class="btn_ai-generated" onclick={onclear}>{armed ? t("actions.clearArmed") : t("actions.clear")}</button>
+    <span class="tooltip__content_ai-generated">{t("actions.clearHint")}</span>
   </span>
 </Panel>

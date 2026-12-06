@@ -5,6 +5,7 @@
     "types": ["bun", "vite/client"],
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
+    "resolveJsonModule": true,
     "paths": {
       "web/application": ["./src/application/index.ts"],
       "web/infrastructure": ["./src/infrastructure/index.ts"],

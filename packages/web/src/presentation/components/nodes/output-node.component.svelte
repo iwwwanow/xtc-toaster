@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../../localization";
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import { nodeLabel } from "../../hooks";
   import { getEditorSession, type ViewNodeOf } from "../../state";
@@ -17,15 +18,15 @@
 
 <Handle type="target" position={Position.Left} />
 <fieldset class="frame frame_span-2">
-  <legend><h6>output</h6></legend>
+  <legend><h6>{t("node.output")}</h6></legend>
   {#if session.imageId === null}
-    <div class="field__hint_ai-generated">upload an image</div>
+    <div class="field__hint_ai-generated">{t("output.uploadHint")}</div>
   {:else if session.renderError}
     <div class="field__error_ai-generated">
       {#if errorNode}{errorNode}: {/if}{session.renderError.message}
     </div>
   {:else if session.rendered}
     <!-- rendered at the stored image size, shown scaled down -->
-    <img class="transparency" src={session.rendered.url} alt="render" style="width: 100%" />
+    <img class="transparency" src={session.rendered.url} alt={t("output.renderAlt")} style="width: 100%" />
   {/if}
 </fieldset>

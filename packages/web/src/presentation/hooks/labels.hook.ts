@@ -10,33 +10,34 @@ import {
   type MenuNodeType,
   type ParamOf,
 } from "../../application";
+import { t } from "../localization";
 
 // How a node and the params on it read in the editor: `move.x`, a group's instance by its group's name.
 
 // ui name of a node type — the menu item and the node's legend: the contract type in words (decided 01.11 —
 // one name in web, contract, server and lib; turn3d reads «3d turn»)
 export const NODE_LABELS = {
-  selectColor: "select color",
-  selectVivid: "select vivid",
-  selectBright: "select bright",
-  channel: "channel",
-  fill: "fill",
-  tint: "tint",
-  colorNoise: "color noise",
-  opacity: "opacity",
-  blur: "blur",
-  move: "move",
-  rotate: "rotate",
-  scale: "scale",
-  skew: "skew",
-  turn3d: "3d turn",
-  corners: "corners",
-  matrix: "matrix",
-  layers: "layers",
-  animation: "animation",
-  delay: "delay",
-  value: "value",
-  factor: "factor",
+  selectColor: t("node.selectColor"),
+  selectVivid: t("node.selectVivid"),
+  selectBright: t("node.selectBright"),
+  channel: t("node.channel"),
+  fill: t("node.fill"),
+  tint: t("node.tint"),
+  colorNoise: t("node.colorNoise"),
+  opacity: t("node.opacity"),
+  blur: t("node.blur"),
+  move: t("node.move"),
+  rotate: t("node.rotate"),
+  scale: t("node.scale"),
+  skew: t("node.skew"),
+  turn3d: t("node.turn3d"),
+  corners: t("node.corners"),
+  matrix: t("node.matrix"),
+  layers: t("node.layers"),
+  animation: t("node.animation"),
+  delay: t("node.delay"),
+  value: t("node.value"),
+  factor: t("node.factor"),
 } as const satisfies Record<MenuNodeType, string>;
 
 const exposedParams = new ExposedParamsUseCase();
@@ -48,7 +49,7 @@ export const nodeLabel = (
   groups: readonly FlowGroup[] = [],
 ): string => {
   if (isInstance(node))
-    return groups.find(({ id }) => id === node.data.group)?.name ?? "group";
+    return groups.find(({ id }) => id === node.data.group)?.name ?? t("label.group");
   return (
     NODE_LABELS[node.type as MenuNodeType] ??
     node.type.replace(
@@ -119,5 +120,5 @@ export const delayRowLabel = (
     ({ target, targetHandle }) => target === nodeId && targetHandle === rowId,
   );
   const param = link && paramOf.execute(nodes, edges, link.source, link.sourceHandle);
-  return param ? paramLabel(param, groups) : "wire a param here";
+  return param ? paramLabel(param, groups) : t("label.freeRow");
 };

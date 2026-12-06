@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Panel } from "@xyflow/svelte";
+  import { t } from "../../localization";
 
   // Action zones at the bottom while a node is dragged (10.11): let go over one — its action. One for now, `delete`;
   // Editor hit-tests the pointer against `zone` and runs it
@@ -14,7 +15,7 @@
       style="min-width: var(--grid-column); pointer-events: none"
       role="status"
     >
-      delete
+      {t("dragZones.delete")}
     </div>
   </Panel>
 {/if}

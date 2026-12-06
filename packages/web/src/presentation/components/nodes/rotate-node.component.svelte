@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../../localization";
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import { PARAMS } from "@xtc-toaster/contract";
   import { NODE_LABELS } from "../../hooks";
@@ -15,7 +16,7 @@
 <fieldset class="frame">
   <legend><h6>{NODE_LABELS.rotate}</h6></legend>
   <Slider
-    label="angle"
+    label={t("param.angle")}
     node={id}
     param="angle"
     bounds={PARAMS.rotate.angle}

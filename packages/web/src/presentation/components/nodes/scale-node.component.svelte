@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../../localization";
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import { PARAMS } from "@xtc-toaster/contract";
   import { NODE_LABELS } from "../../hooks";
@@ -15,7 +16,7 @@
 <fieldset class="frame">
   <legend><h6>{NODE_LABELS.scale}</h6></legend>
   <Slider
-    label="x"
+    label={t("param.x")}
     node={id}
     param="x"
     bounds={PARAMS.scale.x}
@@ -24,7 +25,7 @@
     onchange={(x) => session.setNodeData(id, { ...data, x })}
   />
   <Slider
-    label="y"
+    label={t("param.y")}
     node={id}
     param="y"
     bounds={PARAMS.scale.y}

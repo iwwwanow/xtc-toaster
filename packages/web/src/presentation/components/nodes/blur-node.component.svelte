@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../../localization";
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import { PARAMS } from "@xtc-toaster/contract";
   import { NODE_LABELS } from "../../hooks";
@@ -15,8 +16,8 @@
 <fieldset class="frame">
   <legend><h6>{NODE_LABELS.blur}</h6></legend>
   <Slider
-    label="radius px"
-    hint="radius, px"
+    label={t("param.radius")}
+    hint={t("param.radiusHint")}
     node={id}
     param="radius"
     bounds={PARAMS.blur.radius}

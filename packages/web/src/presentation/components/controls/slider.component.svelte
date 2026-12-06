@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Handle, Position } from "@xyflow/svelte";
   import type { ParamBounds } from "@xtc-toaster/contract";
+  import { t } from "../../localization";
   import { getEditorSession } from "../../state";
   import { DRAG_THRESHOLD, dragDelta, fillPercent, formatValue, parseTyped, snap } from "./slider.util";
 
@@ -114,7 +115,9 @@
       class:drag-field_locked={locked}
       title={animated === null
         ? (hint ?? label)
-        : `${hint ?? label} — ${driver ? `set by a ${driver} node` : "animated: the keys are in the animation node"}`}
+        : driver
+          ? t("slider.driverHint", { hint: hint ?? label, driver })
+          : t("slider.animatedHint", { hint: hint ?? label })}
       role="slider"
       tabindex={locked ? -1 : 0}
       aria-label={label}
@@ -134,7 +137,7 @@
         class="drag-field__arrow"
         type="button"
         tabindex="-1"
-        aria-label="decrease"
+        aria-label={t("slider.decrease")}
         onpointerdown={(event) => event.stopPropagation()}
         onclick={() => nudge(-1)}>‹</button
       >
@@ -144,7 +147,7 @@
         class="drag-field__arrow"
         type="button"
         tabindex="-1"
-        aria-label="increase"
+        aria-label={t("slider.increase")}
         onpointerdown={(event) => event.stopPropagation()}
         onclick={() => nudge(1)}>›</button
       >

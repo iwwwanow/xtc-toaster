@@ -24,6 +24,7 @@
     type ArrangeNode,
   } from "../hooks";
   import { LinkEdge } from "./edges";
+  import { t } from "../localization";
   import {
     itemGroup,
     LinkOntoNodeUseCase,
@@ -342,7 +343,7 @@
     <Background />
     <!-- bottom-right like other node editors (the sister's test) -->
     <Controls position="bottom-right" style="margin-bottom: 24px">
-      <ControlButton onclick={() => void arrangeNodes()} title="arrange nodes" aria-label="arrange nodes">
+      <ControlButton onclick={() => void arrangeNodes()} title={t("editor.arrange")} aria-label={t("editor.arrange")}>
         <!-- three columns of boxes, left to right -->
         <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
           <rect x="1" y="6" width="4" height="4" /><rect x="6" y="2" width="4" height="4" />

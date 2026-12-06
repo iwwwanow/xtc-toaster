@@ -1,0 +1,50 @@
+import { describe, expect, test } from "bun:test";
+import { readdirSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { t, type TextKey } from "./localization.util";
+
+const DIR = import.meta.dir;
+const FILES = readdirSync(DIR).filter((name) => name.endsWith(".localization.json"));
+const read = (file: string) => JSON.parse(readFileSync(resolve(DIR, file), "utf8")) as Record<string, string>;
+const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map(([, name]) => name).sort();
+
+describe("localization", () => {
+  test("found", () => expect(FILES.length).toBeGreaterThan(0));
+
+  test.each(FILES)("%s: every text is a non-empty string, its placeholders are well-formed", (file) => {
+    const texts = read(file);
+    for (const [key, text] of Object.entries(texts)) {
+      expect(typeof text, key).toBe("string");
+      expect(text.trim(), key).not.toBe("");
+      // no stray braces: every `{` opens a placeholder and every `}` closes one
+      expect(text.replace(/\{\w+\}/g, ""), key).not.toMatch(/[{}]/);
+    }
+  });
+
+  test.each(FILES)("%s: the same keys and placeholders as en", (file) => {
+    const base = read("en.localization.json");
+    const texts = read(file);
+    expect(Object.keys(texts).sort()).toEqual(Object.keys(base).sort());
+    for (const key of Object.keys(base)) expect(placeholders(texts[key]!), key).toEqual(placeholders(base[key]!));
+  });
+
+  test("a placeholder gets its value", () => {
+    expect(t("selection.groupTitle")).toBe("the selected nodes into a group");
+    expect(t("groupPanel.backTo", { name: "group 2" })).toBe("back to group 2");
+  });
+
+  test("a text may not miss its value", () => {
+    expect(() => t("groupPanel.backTo")).toThrow('localization: "groupPanel.backTo" has no param "name"');
+  });
+
+  test("every key is used by a component or a hook", async () => {
+    const source = readdirSync(resolve(DIR, "../.."), { recursive: true, encoding: "utf8" })
+      .filter((name) => name.endsWith(".ts") || name.endsWith(".svelte"))
+      .filter((name) => !name.includes("localization"))
+      .map((name) => readFileSync(resolve(DIR, "../..", name), "utf8"))
+      .join("\n");
+    const texts = read("en.localization.json");
+    for (const key of Object.keys(texts) as TextKey[])
+      expect(source.includes(`"${key}"`), `unused localization key "${key}"`).toBe(true);
+  });
+});

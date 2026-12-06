@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../../localization";
   import { Handle, Position, useUpdateNodeInternals, type NodeProps } from "@xyflow/svelte";
   import { tick } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
@@ -250,21 +251,21 @@
        instead of its icons, the key in the title -->
   <div class="animation__header">
     <div class="animation__transport">
-      <button class="nodrag btn_ai-generated btn-sm_ai-generated" type="button" title="to the window's first frame" disabled={!canMove} onclick={() => go(win.first)}>start</button>
-      <button class="nodrag btn_ai-generated btn-sm_ai-generated" type="button" title="to the key before" disabled={!canMove || prevKey === null} onclick={() => go(prevKey)}>‹ key</button>
-      <button class="nodrag btn_ai-generated btn-sm_ai-generated" type="button" title="a frame back" disabled={!canMove} onclick={() => go(session.frame - 1)}>‹</button>
+      <button class="nodrag btn_ai-generated btn-sm_ai-generated" type="button" title={t("animation.startTitle")} disabled={!canMove} onclick={() => go(win.first)}>{t("animation.start")}</button>
+      <button class="nodrag btn_ai-generated btn-sm_ai-generated" type="button" title={t("animation.prevKeyTitle")} disabled={!canMove || prevKey === null} onclick={() => go(prevKey)}>{t("animation.prevKey")}</button>
+      <button class="nodrag btn_ai-generated btn-sm_ai-generated" type="button" title={t("animation.frameBackTitle")} disabled={!canMove} onclick={() => go(session.frame - 1)}>{t("animation.frameBack")}</button>
       <button
         class="nodrag btn_ai-generated btn-sm_ai-generated animation__play"
         type="button"
-        title={session.playing ? "stop on this frame" : "render the frames one after another, from the playhead"}
+        title={session.playing ? t("animation.stopTitle") : t("animation.playTitle")}
         disabled={!session.playing && (locked || !session.canRender)}
-        onclick={() => session.togglePlay()}>{session.playing ? "stop" : "play"}</button
+        onclick={() => session.togglePlay()}>{session.playing ? t("animation.stop") : t("animation.play")}</button
       >
-      <button class="nodrag btn_ai-generated btn-sm_ai-generated" type="button" title="a frame on" disabled={!canMove} onclick={() => go(session.frame + 1)}>›</button>
-      <button class="nodrag btn_ai-generated btn-sm_ai-generated" type="button" title="to the key after" disabled={!canMove || nextKey === null} onclick={() => go(nextKey)}>key ›</button>
-      <button class="nodrag btn_ai-generated btn-sm_ai-generated" type="button" title="to the window's last frame" disabled={!canMove} onclick={() => go(win.last)}>end</button>
+      <button class="nodrag btn_ai-generated btn-sm_ai-generated" type="button" title={t("animation.frameForwardTitle")} disabled={!canMove} onclick={() => go(session.frame + 1)}>{t("animation.frameForward")}</button>
+      <button class="nodrag btn_ai-generated btn-sm_ai-generated" type="button" title={t("animation.nextKeyTitle")} disabled={!canMove || nextKey === null} onclick={() => go(nextKey)}>{t("animation.nextKey")}</button>
+      <button class="nodrag btn_ai-generated btn-sm_ai-generated" type="button" title={t("animation.endTitle")} disabled={!canMove} onclick={() => go(win.last)}>{t("animation.end")}</button>
     </div>
-    <label class="field__label_ai-generated" for="{id}-frame">frame</label>
+    <label class="field__label_ai-generated" for="{id}-frame">{t("animation.frame")}</label>
     <input
       id="{id}-frame"
       class="nodrag input_ai-generated input-sm_ai-generated animation__number"
@@ -275,7 +276,7 @@
       disabled={!canMove}
       onchange={numberField(() => session.frame, wholeFrom(win.first, win.last), go)}
     />
-    <label class="field__label_ai-generated" for="{id}-fps">fps</label>
+    <label class="field__label_ai-generated" for="{id}-fps">{t("animation.fps")}</label>
     <input
       id="{id}-fps"
       class="nodrag input_ai-generated input-sm_ai-generated animation__number"
@@ -287,7 +288,7 @@
       onchange={numberField(() => data.fps, wholeFrom(ANIMATION_FPS.min, ANIMATION_FPS.max), (fps) => setData({ fps }))}
     />
     <!-- the window, both ends included: start keeps the end, the end keeps the start -->
-    <label class="field__label_ai-generated" for="{id}-start" title="the window's first frame — what plays, renders and exports starts here">start</label>
+    <label class="field__label_ai-generated" for="{id}-start" title={t("animation.startInputTitle")}>{t("animation.start")}</label>
     <input
       id="{id}-start"
       class="nodrag input_ai-generated input-sm_ai-generated animation__number"
@@ -298,7 +299,7 @@
       disabled={locked}
       onchange={numberField(() => win.first, wholeFrom(0, win.last), (first) => setWindow(first, win.last))}
     />
-    <label class="field__label_ai-generated" for="{id}-end" title="the window's last frame, included">end</label>
+    <label class="field__label_ai-generated" for="{id}-end" title={t("animation.endInputTitle")}>{t("animation.end")}</label>
     <input
       id="{id}-end"
       class="nodrag input_ai-generated input-sm_ai-generated animation__number"
@@ -311,7 +312,7 @@
     <!-- the window goes round: a delay before start reads the cycle before — a trail loops seamlessly (19.11) -->
     <label
       class="nodrag checkbox_ai-generated"
-      title="the window goes round: a param behind a delay reads the end of the cycle before start, its start past the end — delayed copies loop without a seam"
+      title={t("animation.cycleTitle")}
     >
       <input
         type="checkbox"
@@ -323,14 +324,14 @@
           session.setNodeData(id, currentTarget.checked ? { ...rest, cycle: true } : rest);
         }}
       />
-      cycle
+      {t("animation.cycle")}
     </label>
     <button
       class="nodrag btn_ai-generated btn-sm_ai-generated"
       type="button"
-      title="every frame in view; Ctrl+wheel over the timeline zooms"
+      title={t("animation.fitTitle")}
       disabled={zoom === null}
-      onclick={() => (zoom = null)}>fit</button
+      onclick={() => (zoom = null)}>{t("animation.fit")}</button
     >
   </div>
 
@@ -341,10 +342,10 @@
         <button
           class="nodrag btn_ai-generated btn-sm_ai-generated btn-dashed_ai-generated"
           type="button"
-          title="a new track — or drop a param's wire here: a track linked to it"
+          title={t("animation.addTrackTitle")}
           data-track-drop
           disabled={locked}
-          onclick={() => setTracks(addTrack.execute(data.tracks))}>+ track</button
+          onclick={() => setTracks(addTrack.execute(data.tracks))}>{t("animation.addTrack")}</button
         >
       </div>
       {#each groups as group (group.id)}
@@ -355,7 +356,7 @@
             <button
               class="nodrag animation__toggle"
               type="button"
-              title={open ? "collapse the group" : "expand the group"}
+              title={open ? t("animation.collapse") : t("animation.expand")}
               aria-expanded={open}
               onclick={() => toggleGroup(group.id)}
               ><span class="animation__toggle-mark">{open ? "▾" : "▸"}</span>{group.name}{open ? "" : ` (${group.rows.length})`}</button
@@ -383,7 +384,7 @@
                   draggable={!locked}
                   role="button"
                   tabindex="-1"
-                  title="drag to reorder inside the group"
+                  title={t("animation.reorderTitle")}
                   style="cursor: grab; user-select: none"
                   ondragstart={drag.start(index)}
                   ondragend={drag.end}>⠿</span
@@ -392,8 +393,8 @@
                 <!-- the track's curve between every two keys (interpolation, 19.11) -->
                 <select
                   class="select_ai-generated input-sm_ai-generated animation__curve"
-                  aria-label="{name} curve"
-                  title="interpolation: how the value goes from key to key on this track"
+                  aria-label={t("animation.curveAria", { name })}
+                  title={t("animation.interpolationTitle")}
                   value={track.interpolation ?? "linear"}
                   disabled={locked}
                   onchange={({ currentTarget }) =>
@@ -407,15 +408,15 @@
                   <button
                     class="btn_ai-generated btn-sm_ai-generated"
                     type="button"
-                    title="a key at the playhead"
+                    title={t("animation.addKeyTitle")}
                     disabled={locked || track.keys.some((key) => key.frame === session.frame)}
-                    onclick={() => addKeyAt(track)}>+ key</button
+                    onclick={() => addKeyAt(track)}>{t("animation.addKey")}</button>
                   >
                 {/if}
                 <button
                   class="btn_ai-generated btn-sm_ai-generated"
                   type="button"
-                  title="remove the track, its link and keys"
+                  title={t("animation.removeTrackTitle")}
                   disabled={locked}
                   onclick={() => {
                     session.removeTrack(id, track.id);
@@ -435,7 +436,7 @@
         style:--frame-width="{px}px"
         style:width="{end * px}px"
         role="group"
-        aria-label="tracks' keys — drag a diamond to move it"
+        aria-label={t("animation.keysAria")}
         bind:this={content}
         onpointermove={onkeysmove}
         onpointerup={onkeysup}
@@ -446,7 +447,7 @@
           class:animation__ruler_off={!canMove}
           role="slider"
           tabindex="-1"
-          aria-label="the playhead — press and drag"
+          aria-label={t("animation.playheadAria")}
           aria-valuemin={win.first}
           aria-valuemax={win.last}
           aria-valuenow={session.frame}
@@ -471,8 +472,8 @@
                   class:animation__key_past={frame < win.first || frame > win.last}
                   type="button"
                   style:left="{frameX(frame)}px"
-                  aria-label="keys of {group.name} on frame {frame}"
-                  title="frame {frame}: every key of {group.name} — drag to move them together"
+                  aria-label={t("animation.groupKeysAria", { name: group.name, frame })}
+                  title={t("animation.groupKeysTitle", { frame, name: group.name })}
                   onpointerdown={onkeydown(
                     group.rows.map(({ track }) => track.id),
                     frame,
@@ -499,8 +500,8 @@
                       class:animation__key_past={key.frame < win.first || key.frame > win.last}
                       type="button"
                       style:left="{frameX(key.frame)}px"
-                      aria-label="key on frame {key.frame}"
-                      title="frame {key.frame}: {key.value} — drag to move"
+                      aria-label={t("animation.keyAria", { frame: key.frame })}
+                      title={t("animation.keyTitle", { frame: key.frame, value: key.value })}
                       onpointerdown={onkeydown([track.id], key.frame, track.id)}
                     ></button>
                   {/each}
@@ -522,7 +523,7 @@
   {#if selected && selectedKey}
     {@const key = selectedKey}
     <div class="animation__settings">
-      <label class="field__label_ai-generated" for="{id}-key-frame">frame</label>
+      <label class="field__label_ai-generated" for="{id}-key-frame">{t("animation.keyFrame")}</label>
       <input
         id="{id}-key-frame"
         class="nodrag input_ai-generated input-sm_ai-generated animation__number"
@@ -532,7 +533,7 @@
         disabled={locked}
         onchange={numberField(() => key.frame, parseKeyFrame, moveSelectedKey)}
       />
-      <label class="field__label_ai-generated" for="{id}-key-value">value</label>
+      <label class="field__label_ai-generated" for="{id}-key-value">{t("animation.keyValue")}</label>
       <input
         id="{id}-key-value"
         class="nodrag input_ai-generated input-sm_ai-generated animation__number"
@@ -551,7 +552,7 @@
         onclick={() => {
           setData({ tracks: removeKey.execute(data.tracks, selected!.track, key.frame) });
           selected = null;
-        }}>× key</button
+        }}>{t("animation.removeKey")}</button
       >
     </div>
   {/if}

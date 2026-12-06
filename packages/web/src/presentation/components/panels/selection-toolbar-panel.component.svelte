@@ -2,6 +2,7 @@
   import { NodeToolbar, Position, useSvelteFlow, type Node } from "@xyflow/svelte";
   import { untrack } from "svelte";
   import { isFixed } from "../../../application";
+  import { t } from "../../localization";
   import type { Session } from "../../state";
 
   let { session }: { session: Session } = $props();
@@ -37,16 +38,16 @@
   <NodeToolbar nodeId={ids} isVisible position={Position.Top}>
     <div class="selection-toolbar">
       {#if canGroup}
-        <button class="btn_ai-generated btn-sm_ai-generated" title="the selected nodes into a group" onclick={group}
-          >group</button
+        <button class="btn_ai-generated btn-sm_ai-generated" title={t("selection.groupTitle")} onclick={group}
+          >{t("selection.group")}</button
         >
       {/if}
       {#if instance?.type === "group"}
         {@const { id, data } = instance}
-        <button class="btn_ai-generated btn-sm_ai-generated" title="the group's nodes back in its place" onclick={() => session.ungroup(id)}
-          >ungroup</button
+        <button class="btn_ai-generated btn-sm_ai-generated" title={t("selection.ungroupTitle")} onclick={() => session.ungroup(id)}
+          >{t("selection.ungroup")}</button
         >
-        <button class="btn_ai-generated btn-sm_ai-generated" title="into the group" onclick={() => session.openView(data.group)}>open</button
+        <button class="btn_ai-generated btn-sm_ai-generated" title={t("selection.openTitle")} onclick={() => session.openView(data.group)}>{t("selection.open")}</button
         >
       {/if}
     </div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../../localization";
   import { Handle, Position, useUpdateNodeInternals, type NodeProps } from "@xyflow/svelte";
   import { DELAY_FRAMES } from "@xtc-toaster/contract";
   import { WithFreeRowUseCase } from "../../../application";
@@ -31,8 +32,8 @@
 <fieldset class="frame">
   <legend><h6>{NODE_LABELS.delay}</h6></legend>
   <Slider
-    label="frames"
-    hint="frames later the params play (negative — earlier)"
+    label={t("param.frames")}
+    hint={t("param.framesHint")}
     bounds={DELAY_FRAMES}
     step={1}
     value={data.frames}

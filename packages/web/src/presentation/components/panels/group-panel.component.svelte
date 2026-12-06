@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Panel } from "@xyflow/svelte";
+  import { t } from "../../localization";
   import type { Session } from "../../state";
 
   let { session }: { session: Session } = $props();
@@ -20,13 +21,13 @@
   {@const { id, name } = group}
   <Panel position="top-center" class="group-panel">
     <nav class="breadcrumbs_ai-generated">
-      <a class="breadcrumbs__item_ai-generated" href="#toast" title="back to the toast" onclick={back}>toast</a>
+      <a class="breadcrumbs__item_ai-generated" href="#toast" title={t("groupPanel.backToToast")} onclick={back}>{t("groupPanel.toast")}</a>
       <span class="breadcrumbs__sep_ai-generated">/</span>
       {#each above as up (up.id)}
         <a
           class="breadcrumbs__item_ai-generated"
           href="#{up.id}"
-          title="back to {up.name}"
+          title={t("groupPanel.backTo", { name: up.name })}
           onclick={(event) => {
             event.preventDefault();
             session.openView(up.id);
@@ -36,7 +37,7 @@
       {/each}
       <input
         class="breadcrumbs__item_ai-generated input_ai-generated input-sm_ai-generated group-panel__name"
-        aria-label="group name"
+        aria-label={t("groupPanel.nameAria")}
         value={name}
         onchange={({ currentTarget }) => {
           session.renameGroup(id, currentTarget.value);
@@ -45,7 +46,7 @@
       />
     </nav>
     <span class="field__hint_ai-generated">
-      {instances === 1 ? "1 instance" : `${instances} instances`} — an edit here changes every one
+      {instances === 1 ? t("groupPanel.instanceHint") : t("groupPanel.instancesHint", { count: instances })}
     </span>
   </Panel>
 {/if}

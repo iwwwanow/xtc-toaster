@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../../localization";
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import { getEditorSession, type ViewNodeOf } from "../../state";
 
@@ -16,7 +17,7 @@
 
 <Handle type="source" position={Position.Right} />
 <fieldset class="frame frame_span-2">
-  <legend><h6>input</h6></legend>
+  <legend><h6>{t("node.input")}</h6></legend>
   <input class="nodrag file-input" type="file" accept="image/png,image/jpeg" disabled={session.locked} {onchange} />
   {#if session.uploadError}
     <div class="field__error_ai-generated">{session.uploadError}</div>

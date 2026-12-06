@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../../localization";
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import { ExposedParamsUseCase } from "../../../application";
   import { exposedParamLabel } from "../../hooks";
@@ -28,12 +29,12 @@
 <Handle type="source" position={Position.Right} />
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions — `open` is the keyboard's way in -->
 <fieldset class="frame" {ondblclick}>
-  <legend><h6>{group?.name ?? "group"}</h6></legend>
+  <legend><h6>{group?.name ?? t("label.group")}</h6></legend>
   {#each params as param (param.id)}
     {@const label = exposedParamLabel(param, session.groups, group?.nodes ?? [])}
     <Slider
       {label}
-      hint="{label} inside the group, this instance's own value"
+      hint={t("param.instanceHint", { label })}
       node={id}
       param={param.id}
       bounds={param.bounds}
@@ -42,7 +43,7 @@
       onchange={(value) => session.setNodeData(id, { ...data, params: { ...data.params, [param.id]: value } })}
     />
   {/each}
-  <button class="nodrag btn_ai-generated btn-sm_ai-generated" title="into the group — an edit there changes every instance" onclick={open}
-    >open</button
+  <button class="nodrag btn_ai-generated btn-sm_ai-generated" title={t("group.openTitle")} onclick={open}
+    >{t("selection.open")}</button
   >
 </fieldset>

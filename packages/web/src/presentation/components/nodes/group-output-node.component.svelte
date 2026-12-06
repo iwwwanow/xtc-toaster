@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../../localization";
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import type { ViewNodeOf } from "../../state";
 
@@ -9,6 +10,6 @@
 
 <Handle type="target" position={Position.Left} />
 <fieldset class="frame">
-  <legend><h6>group output</h6></legend>
-  <div class="field__hint_ai-generated">the picture the group gives out</div>
+  <legend><h6>{t("group.output")}</h6></legend>
+  <div class="field__hint_ai-generated">{t("group.outputHint")}</div>
 </fieldset>

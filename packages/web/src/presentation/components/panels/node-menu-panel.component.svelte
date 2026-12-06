@@ -2,6 +2,7 @@
   import { Panel } from "@xyflow/svelte";
   import { groupItem, type MenuItem } from "../../../application";
   import { NODE_CATEGORIES, NODE_HINTS, NODE_LABELS, NODE_TYPE_MIME } from "../../hooks";
+  import { t } from "../../localization";
   import type { Session } from "../../state";
 
   let { session }: { session: Session } = $props();
@@ -37,12 +38,12 @@
 <Panel position="top-left">
   <div class="node-menu-panel">
     {#if menuHref}
-      <a class="btn_ai-generated node-menu__menu" href={menuHref} title="every test toast by name, one per line (dev only)"
-        >menu</a
+      <a class="btn_ai-generated node-menu__menu" href={menuHref} title={t("menu.linkTitle")}
+        >{t("menu.menu")}</a
       >
     {/if}
     <fieldset class="frame node-menu" onscroll={() => (hint = null)}>
-    <legend><h6>nodes</h6></legend>
+    <legend><h6>{t("menu.nodes")}</h6></legend>
     {#each NODE_CATEGORIES as { name, types } (name)}
       <!-- a labeled rule (uiu) over each group, the first included -->
       <fieldset class="hr_fieldset"><legend><h6>{name}</h6></legend></fieldset>
@@ -70,7 +71,7 @@
     {#if session.groups.length > 0}
       <!-- the groups of this toast: each dragged out is another instance, linked to the rest; inside a group — nested
            there, except the group itself and the ones holding it (19.11). One no instance uses can be deleted -->
-      <fieldset class="hr_fieldset"><legend><h6>groups</h6></legend></fieldset>
+      <fieldset class="hr_fieldset"><legend><h6>{t("menu.groups")}</h6></legend></fieldset>
       {#each session.groups as { id, name } (id)}
         {@const nested = !session.canNest(id)}
         {@const unused = session.instancesOf(id) === 0}
@@ -85,7 +86,7 @@
             ondragstart={(event) => ondragstart(event, groupItem(id))}
             {ondragend}
             onmouseenter={(event) =>
-              onenter(nested ? "it holds the group open here — a group can't hold itself" : "another instance — an edit inside changes every one", event)}
+              onenter(nested ? t("menu.nestedHint") : t("menu.instanceHint"), event)}
             onmouseleave={() => (hint = null)}
           >
             {name}
@@ -93,8 +94,8 @@
           {#if unused}
             <button
               class="btn_ai-generated btn-sm_ai-generated"
-              aria-label="delete {name}"
-              title="delete the group — no instance uses it"
+              aria-label={t("menu.deleteGroupAria", { name })}
+              title={t("menu.deleteGroupTitle")}
               onclick={() => session.removeGroup(id)}>×</button
             >
           {/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../../localization";
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import { PARAMS } from "@xtc-toaster/contract";
   import { NODE_LABELS } from "../../hooks";
@@ -15,7 +16,7 @@
 <fieldset class="frame">
   <legend><h6>{NODE_LABELS.turn3d}</h6></legend>
   <Slider
-    label="angle"
+    label={t("param.angle")}
     node={id}
     param="angle"
     bounds={PARAMS.turn3d.angle}
@@ -24,8 +25,8 @@
     onchange={(angle) => session.setNodeData(id, { ...data, angle })}
   />
   <Slider
-    label="focal mm"
-    hint="focal length, mm (35 mm equivalent)"
+    label={t("param.focal")}
+    hint={t("param.focalHint")}
     node={id}
     param="focalLength"
     bounds={PARAMS.turn3d.focalLength}

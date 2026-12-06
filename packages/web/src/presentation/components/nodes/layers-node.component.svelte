@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../../localization";
   import { Handle, Position, useUpdateNodeInternals, type NodeProps } from "@xyflow/svelte";
   import { BLEND_MODES, LAYER_NAME_MAX, type BlendMode } from "@xtc-toaster/contract";
   import {
@@ -53,7 +54,7 @@
     class="nodrag btn_ai-generated btn-sm_ai-generated btn-dashed_ai-generated"
     type="button"
     disabled={session.locked}
-    onclick={() => setLayers(addLayer.execute(data.layers))}>+ layer</button
+    onclick={() => setLayers(addLayer.execute(data.layers))}>{t("layers.add")}</button
   >
   <!-- the top row is the top layer -->
   {#each data.layers as layer, index (layer.id)}
@@ -80,7 +81,7 @@
         draggable={!session.locked}
         role="button"
         tabindex="-1"
-        title="drag to reorder"
+        title={t("layers.dragTitle")}
         style="cursor: grab; user-select: none"
         ondragstart={drag.start(index)}
         ondragend={drag.end}>⠿</span
@@ -90,7 +91,7 @@
           type="checkbox"
           checked={layer.visible !== false}
           disabled={session.locked}
-          title="show / hide the layer"
+          title={t("layers.visibleTitle")}
           onchange={() => setLayers(toggleLayer.execute(data.layers, layer.id))}
         />
       </label>
@@ -108,7 +109,7 @@
         <span
           role="textbox"
           tabindex="-1"
-          title="double-click to rename"
+          title={t("layers.renameTitle")}
           style="flex: 1"
           style:opacity={layer.visible === false ? 0.4 : 1}
           ondblclick={() => !session.locked && (editing = layer.id)}>{layerName(layer)}</span
@@ -120,7 +121,7 @@
         style="width: auto"
         value={layer.blendMode}
         disabled={session.locked || bottom}
-        title={bottom ? "the bottom layer has nothing to blend with" : "blend mode"}
+        title={bottom ? t("layers.bottomBlendTitle") : t("layers.blendModeTitle")}
         onchange={({ currentTarget }) => setLayers(setBlendMode.execute(data.layers, layer.id, currentTarget.value as BlendMode))}
       >
         {#each BLEND_MODES as mode (mode)}
@@ -131,7 +132,7 @@
       <button
         class="btn_ai-generated btn-sm_ai-generated"
         type="button"
-        title="remove the layer and its link"
+        title={t("layers.removeTitle")}
         disabled={session.locked || data.layers.length === 1}
         onclick={() => {
           session.removeLayerRow(id, layer.id);

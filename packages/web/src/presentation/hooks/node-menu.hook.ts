@@ -1,5 +1,6 @@
 import { INITIAL_DATA, PARAMS } from "@xtc-toaster/contract";
 import type { MenuNodeType } from "../../application";
+import { t } from "../localization";
 
 // The left menu: which node types it offers, how they are grouped, what a drag carries and what a hover says. A rule
 // of showing and dragging, not of the toast (decided 03.12 — moved out of application/use-cases/graph).
@@ -13,39 +14,39 @@ export const NODE_TYPE_MIME = "application/x-xtc-node-type";
 
 // one phrase «what the node does» — a tooltip on the menu item
 export const NODE_HINTS = {
-  selectColor: "keeps pixels of one color, the rest goes transparent",
-  selectVivid: "keeps vivid (or dull) pixels",
-  selectBright: "keeps light (or dark) pixels",
-  channel: "keeps one of red / green / blue / alpha",
-  fill: "paints the whole picture one color",
-  tint: "paints what's visible, keeps transparency",
-  colorNoise: "shifts every pixel's color at random",
-  opacity: "makes the picture see-through",
-  blur: "softens the picture",
-  move: "shifts the picture",
-  rotate: "turns the picture around its center",
-  scale: "makes the picture bigger or smaller",
-  skew: "leans the picture",
-  turn3d: "turns the picture like a card",
-  corners: "drags the four corners",
-  matrix: "a raw 3×3 transform, for experts",
-  layers: "stacks pictures with blend modes",
-  animation: "changes numeric params from frame to frame, one per graph",
-  delay: "plays the params wired through it some frames later",
-  value: "one number for every param wired into it",
-  factor: "one share 0–1 of each wired param's own range",
+  selectColor: t("hint.selectColor"),
+  selectVivid: t("hint.selectVivid"),
+  selectBright: t("hint.selectBright"),
+  channel: t("hint.channel"),
+  fill: t("hint.fill"),
+  tint: t("hint.tint"),
+  colorNoise: t("hint.colorNoise"),
+  opacity: t("hint.opacity"),
+  blur: t("hint.blur"),
+  move: t("hint.move"),
+  rotate: t("hint.rotate"),
+  scale: t("hint.scale"),
+  skew: t("hint.skew"),
+  turn3d: t("hint.turn3d"),
+  corners: t("hint.corners"),
+  matrix: t("hint.matrix"),
+  layers: t("hint.layers"),
+  animation: t("hint.animation"),
+  delay: t("hint.delay"),
+  value: t("hint.value"),
+  factor: t("hint.factor"),
 } as const satisfies Record<MenuNodeType, string>;
 
 // the left menu, a rule between groups; every menu type in exactly one (node-menu.hook.test.ts)
 export const NODE_CATEGORIES = [
-  { name: "select", types: ["selectColor", "selectVivid", "selectBright", "channel"] },
-  { name: "color", types: ["fill", "tint", "colorNoise", "opacity"] },
-  { name: "effect", types: ["blur"] },
-  { name: "move", types: ["move", "rotate", "scale", "skew", "turn3d", "corners", "matrix"] },
-  { name: "layers", types: ["layers"] },
-  { name: "animation", types: ["animation", "delay"] },
+  { name: t("category.select"), types: ["selectColor", "selectVivid", "selectBright", "channel"] },
+  { name: t("category.color"), types: ["fill", "tint", "colorNoise", "opacity"] },
+  { name: t("category.effect"), types: ["blur"] },
+  { name: t("category.move"), types: ["move", "rotate", "scale", "skew", "turn3d", "corners", "matrix"] },
+  { name: t("category.layers"), types: ["layers"] },
+  { name: t("category.animation"), types: ["animation", "delay"] },
   // the params wired into them take a value's number or a factor's share of their range
-  { name: "value", types: ["value", "factor"] },
+  { name: t("category.value"), types: ["value", "factor"] },
 ] as const satisfies readonly { name: string; types: readonly MenuNodeType[] }[];
 
 export const isMenuNodeType = (type: string): type is MenuNodeType => (MENU_NODE_TYPES as string[]).includes(type);

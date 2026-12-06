@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../../localization";
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import { NODE_LABELS } from "../../hooks";
   import { getEditorSession, type ViewNodeOf } from "../../state";
@@ -14,7 +15,7 @@
   <legend><h6>{NODE_LABELS.tint}</h6></legend>
   <!-- the color with the alpha kept — paints what a mask left; change fires when the picker closes — one render per pick, like a slider release -->
   <label class="field_ai-generated">
-    <span class="field__label_ai-generated">color</span>
+    <span class="field__label_ai-generated">{t("param.color")}</span>
     <input
       class="nodrag color-input"
       type="color"

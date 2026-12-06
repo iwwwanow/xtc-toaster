@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../../localization";
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import { CHANNELS } from "@xtc-toaster/contract";
   import { NODE_LABELS } from "../../hooks";
@@ -18,7 +19,7 @@
   <legend><h6>{NODE_LABELS.channel}</h6></legend>
   <!-- a pick, not a range: the change is the release — renders right away like a slider release -->
   <label class="field_ai-generated">
-    <span class="field__label_ai-generated">channel</span>
+    <span class="field__label_ai-generated">{t("param.channel")}</span>
     <select class="nodrag select_ai-generated input-sm_ai-generated" value={data.channel} disabled={session.locked} {onchange}>
       {#each CHANNELS as channel (channel)}
         <option value={channel}>{channel}</option>

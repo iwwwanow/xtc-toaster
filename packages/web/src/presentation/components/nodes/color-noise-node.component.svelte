@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../../localization";
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import { PARAMS } from "@xtc-toaster/contract";
   import { NODE_LABELS } from "../../hooks";
@@ -15,8 +16,8 @@
 <fieldset class="frame">
   <legend><h6>{NODE_LABELS.colorNoise}</h6></legend>
   <Slider
-    label="deviation"
-    hint="deviation coefficient, 0–1"
+    label={t("param.deviation")}
+    hint={t("param.deviationHint")}
     node={id}
     param="deviationCoefficient"
     bounds={PARAMS.colorNoise.deviationCoefficient}

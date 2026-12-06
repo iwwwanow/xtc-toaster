@@ -102,7 +102,17 @@ use case   → repository | port (application) → repository | adapter (infrast
 `.context.ts`, `.repository.ts`, `.port.ts`, `.adapter.ts`, `.hook.ts` / `.hook.svelte.ts`,
 `.mapper.ts` (маппинг форматов, `application/mappers/`), `.module.ts` (сборка, `composition/`),
 `.util.ts` (чистый помощник: `presentation/` или `application/shared/`, без рун),
-`.entrypoint.ts` / `.entrypoint.svelte` (точка входа). Без скоупа — `index.ts` и `main.ts`.
+`.localization.json` (тексты, `presentation/localization/`, файл на локаль),
+`.entrypoint.ts` / `.entrypoint.svelte` (точка входа). Без скоупа — `index.ts`, `main.ts` и
+`config.ts` (корень `src/`).
+
+## Тексты
+
+Пользовательские строки — только из `presentation/localization/` (`arch-txt-01`):
+`en.localization.json` с плоскими ключами `actions.downloadPng`, `localization.util.ts` с
+`t(key, params)` (`{name}` в шаблоне, отсутствующее значение — исключение),
+`localization.util.test.ts` — ключи и плейсхолдеры всех локалей совпадают, ни один ключ не забыт.
+Сообщения ошибок из `application` и сервера показываются как есть — им нужен код, а не текст.
 
 ## Баррели
 

@@ -76,6 +76,7 @@ import {
   type RenderSocketPort,
   type Scope,
 } from "../../application";
+import { t } from "../localization";
 import { FlowView, type LevelSelection } from "./flow-view.util";
 import { base64ToBlob } from "./rendered.util";
 
@@ -108,8 +109,8 @@ const withoutUnexposed = new WithoutUnexposedUseCase();
 const UPLOAD_ERRORS: Record<string, string> = {
   // the server checks megapixels and bytes; MP read like MB (the sister's test), so one number in MB: a photo
   // jpeg is ≈ 0.5 MB per MP — the pixel limit binds first. Approximate: a png of the same size passes at several MB
-  "too-large": `too large: max ≈ ${UPLOAD_MAX_MEGAPIXELS * 0.5} MB`,
-  "unsupported-format": "png or jpeg only",
+  "too-large": t("store.uploadTooLarge", { megapixels: UPLOAD_MAX_MEGAPIXELS * 0.5 }),
+  "unsupported-format": t("store.uploadUnsupportedFormat"),
 };
 
 // the file's extension from the url the server made — the format the file was rendered in
@@ -607,7 +608,7 @@ export class Session {
         this.rendering = false;
         this.stop();
         if (this.exporting)
-          this.endExport("connection lost — render the animation again");
+          this.endExport(t("store.connectionLost"));
       },
       message: (message) => this.receive(message),
     });
@@ -624,7 +625,7 @@ export class Session {
       console.error("upload failed", error);
       this.uploadError =
         (error instanceof Error && UPLOAD_ERRORS[error.message]) ||
-        "upload failed";
+        t("store.uploadFailed");
       return false;
     } finally {
       this.uploading = false;
@@ -1000,7 +1001,7 @@ export class Session {
           this.endExport(null);
         } catch (error) {
           console.error("animation download failed", error);
-          this.endExport("download failed");
+          this.endExport(t("store.downloadFailed"));
         }
         return;
       case "render-error": {
@@ -1061,7 +1062,7 @@ export class Session {
       if (!(error instanceof ToastFileError))
         console.error("toast import failed", error);
       this.importError =
-        error instanceof ToastFileError ? error.message : "import failed";
+        error instanceof ToastFileError ? error.message : t("store.importFailed");
       return false;
     }
   }

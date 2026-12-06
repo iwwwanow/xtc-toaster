@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../../localization";
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import { PARAMS } from "@xtc-toaster/contract";
   import { NODE_LABELS } from "../../hooks";
@@ -15,8 +16,8 @@
 <fieldset class="frame">
   <legend><h6>{NODE_LABELS.skew}</h6></legend>
   <Slider
-    label="x °"
-    hint="x, degrees"
+    label={t("param.skewX")}
+    hint={t("param.skewXHint")}
     node={id}
     param="x"
     bounds={PARAMS.skew.x}
@@ -25,8 +26,8 @@
     onchange={(x) => session.setNodeData(id, { ...data, x })}
   />
   <Slider
-    label="y °"
-    hint="y, degrees"
+    label={t("param.skewY")}
+    hint={t("param.skewYHint")}
     node={id}
     param="y"
     bounds={PARAMS.skew.y}

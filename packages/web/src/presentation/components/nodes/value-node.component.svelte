@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../../localization";
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import { PARAMS } from "@xtc-toaster/contract";
   import { NODE_LABELS } from "../../hooks";
@@ -16,8 +17,8 @@
 <fieldset class="frame">
   <legend><h6>{NODE_LABELS.value}</h6></legend>
   <Slider
-    label="value"
-    hint="the number every param wired in takes, clamped to its own bounds"
+    label={t("param.value")}
+    hint={t("param.valueHint")}
     node={id}
     param="value"
     bounds={PARAMS.value.value}

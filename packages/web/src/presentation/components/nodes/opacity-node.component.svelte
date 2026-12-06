@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../../localization";
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import { PARAMS } from "@xtc-toaster/contract";
   import { NODE_LABELS } from "../../hooks";
@@ -15,7 +16,7 @@
 <fieldset class="frame">
   <legend><h6>{NODE_LABELS.opacity}</h6></legend>
   <Slider
-    label="opacity"
+    label={t("param.opacity")}
     node={id}
     param="opacity"
     bounds={PARAMS.opacity.opacity}

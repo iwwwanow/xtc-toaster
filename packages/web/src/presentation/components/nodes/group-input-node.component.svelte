@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../../localization";
   import { Handle, Position, useUpdateNodeInternals, type NodeProps } from "@xyflow/svelte";
   import { WithFreeRowUseCase } from "../../../application";
   import { delayRowLabel } from "../../hooks";
@@ -28,8 +29,8 @@
 <!-- the pixel output first: xyflow gives a link without a sourceHandle the first source handle it finds -->
 <Handle type="source" position={Position.Right} />
 <fieldset class="frame">
-  <legend><h6>group input</h6></legend>
-  <div class="field__hint_ai-generated">the picture wired into the group</div>
+  <legend><h6>{t("group.input")}</h6></legend>
+  <div class="field__hint_ai-generated">{t("group.inputHint")}</div>
   {#each data.rows as row (row.id)}
     {@const name = delayRowLabel(session.nodes, session.edges, id, row.id, session.groups)}
     <div class="delay-row">

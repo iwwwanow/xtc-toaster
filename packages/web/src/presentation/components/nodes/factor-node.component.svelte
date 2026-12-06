@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../../localization";
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import { PARAMS } from "@xtc-toaster/contract";
   import { NODE_LABELS } from "../../hooks";
@@ -17,8 +18,8 @@
 <fieldset class="frame">
   <legend><h6>{NODE_LABELS.factor}</h6></legend>
   <Slider
-    label="factor"
-    hint="the share of its own range every param wired in takes: 0 — its min, 1 — its max"
+    label={t("param.factor")}
+    hint={t("param.factorHint")}
     node={id}
     param="factor"
     bounds={PARAMS.factor.factor}
