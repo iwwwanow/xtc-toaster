@@ -31,7 +31,7 @@ Versions (decided 01.11):
 - **toast format** (`TOAST_GRAPH_VERSION`) — stays `1` until 1.0, the format breaks freely without migrations (an old file → «not a toast file», a saved editor → the default graph). From 1.0 it is frozen: an optional field keeps the version, a breaking change is `+1` with a migration
 - **packages** — private, all `0.0.0`, versioned together with the app (one image, one deploy); contract gets its own semver only if web and server ever deploy apart (`docs/backlog/2026-10-19_split-web-server-contract.md`)
 
-Tests: `bun test` in `packages/lib` — unit tests sit next to the code (`*.test.ts`), integration/visual tests in `packages/lib/tests/`. The visual run writes every filter applied to `tests/fixtures/poppies.jpg` into `tests/output/` (gitignored, overwritten each run; `filters/_contact-sheet.png` shows all of them). Golden hashes of the toast-1 pipeline live in `tests/__snapshots__/` — update with `bun test --update-snapshots` only after an intentional change. `packages/server`: unit tests next to the code, integration in `tests/server.test.ts` (real `Bun.serve` on a random port, uploads into `tests/output/uploads`). No linting tools are configured.
+Tests: `bun test` in `packages/lib` — unit tests sit next to the code (`*.test.ts`), integration/visual tests in `packages/lib/tests/`. The visual run writes every filter applied to `tests/fixtures/poppies.jpg` into `tests/output/` (gitignored, overwritten each run; `filters/_contact-sheet.png` shows all of them). Golden hashes of the toast-1 pipeline live in `tests/__snapshots__/` — update with `bun test --update-snapshots` only after an intentional change. `packages/server`: unit tests next to the code, integration in `tests/server.test.ts` (real `Bun.serve` on a random port, uploads into `tests/output/uploads`). `bun run lint` — ESLint in `packages/web` only (`packages/web/eslint.config.js`: boundaries, file names, packages); the other packages have no linter.
 
 Test toasts: `tests/toasts/*.json` (repo root) — graphs for checking the editor / render by hand, kept across sprints (never in `docs/`). Dev only: `http://localhost:5173/?toast=<name>` imports one on open, `?menu` — the page listing every one of them (the `menu` button top-left of the editor) (`vite.config.ts`, plugin `debug-toasts`). `packages/web/tests/test-toasts.test.ts` imports them all — `broken-*` must be refused. What each one checks — `tests/toasts/README.md`; a new one gets a row there.
 
@@ -48,7 +48,7 @@ Bun workspace, packages in `packages/*`:
 
 Layer rules and the running layout plan — `packages/web/AGENTS.md`, `docs/backlog/2026-11-30_web-architecture.md`.
 
-Target structure, dependency rules, the ws/http contract and sprint status — `docs/sprints/sprint-1.spec.md` (the spec wins over this file).
+Target structure, layer rules and the ws/http contract — `packages/web/AGENTS.md` and the code itself; sprint specs in `docs/sprints/` are history, not a source of truth.
 
 ## Project-wide conventions
 

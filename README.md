@@ -6,7 +6,7 @@
 
 Node editor for layer-based pixel processing. Upload a picture, build a toast — a graph `input → … → output` of effect, mask and transform nodes — the server renders it, download the png, export / import the toast as a file.
 
-Status: `0.x`, 1.0 planned for 28.11. Nodes — every single-layer operation lib has: hue noise, blur; hue / saturation / value mask; isolate channel; fill, tint, opacity; translate, rotate, scale, skew, perspective, homography, y-rotation. Plan and sprints — [`docs/planning.md`](docs/planning.md), [`docs/sprints/`](docs/sprints/).
+Status: `0.x`, 1.0 planned for 07.12. Nodes — every single-layer operation lib has: hue noise, blur; hue / saturation / value mask; isolate channel; fill, tint, opacity; translate, rotate, scale, skew, perspective, homography, y-rotation. Plan and sprints — [`docs/planning.md`](docs/planning.md), [`docs/sprints/`](docs/sprints/).
 
 ## Packages
 
@@ -38,7 +38,7 @@ bun run toast-1      # example toast → baked/*.mp4
 Prod — one image, one bun process (web build + `/api` + `/ws` + `/healthz`):
 
 ```bash
-docker build --target test .   # what CI runs: typecheck + tests
+docker build --target test .   # what CI runs: typecheck + lint + tests
 docker build -t xtc-toaster .  # runtime
 docker run -p 3000:3000 xtc-toaster
 ```
@@ -63,14 +63,14 @@ const comp = new Composition(width, height);
 comp.createBlankLayer().fill(Color.fromHex("#a4a4a4"));
 
 const red = comp.createLayerFromPixelData(data);
-red.mask({ name: "value", value: 12, tolerance: 0.24 });
+red.selectBright({ value: 12, tolerance: 0.24 });
 red.tint(Color.fromHex("#ff0000"));
-red.applyEffect({ name: "blur", options: { radius: 4 } });
+red.blur({ radius: 4 });
 
 await rawDataToImageFile(comp.render(), { width, height }, "out.png");
 ```
 
-- **Layer** — `mask` (hue / saturation / value), `isolateChannel`, `fill`, `tint`, `applyEffect` (`hueNoise`, `blur`), `setTransform` (translate / rotate / scale / skew / homography / perspective / yRotation), `setBlendMode` (`normal`, `add`, `lch-hue`), `setOpacity`
+- **Layer** — select: `selectColor` / `selectVivid` / `selectBright` (hue / saturation / value mask), `channel` (isolate); color: `fill` / `tint` / `colorNoise` / `opacity`; effect: `blur`; move: `move` / `rotate` / `scale` / `skew` / `turn3d` / `corners` / `matrix`; `setBlendMode` (`normal`, `add`, `lch-hue`)
 - **I/O** — `imageFileToRawData` / `rawDataToImageFile` (via `canvas`), `assembleVideo` / `loopVideoTo` (ffmpeg)
 
 Spec: [`docs/specs/domain.spec.ts`](docs/specs/domain.spec.ts).
