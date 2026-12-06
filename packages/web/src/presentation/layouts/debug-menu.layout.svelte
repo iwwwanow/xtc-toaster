@@ -7,7 +7,8 @@
 
   type Toasts = { toasts: string[]; presets: string[] };
 
-  const url: string | undefined = import.meta.env.DEBUG_TOASTS_URL;
+  // dev only: the list comes from the vite dev server; null in a build
+  let { url }: { url: string | null } = $props();
   let lists = $state<Toasts>({ toasts: [], presets: [] });
   let failed = $state(false);
 

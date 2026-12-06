@@ -43,7 +43,7 @@ const SCOPES = [
 const SCOPED = `${KEBAB}.@(${SCOPES.join("|")})`;
 // `check-file` validates only the files its patterns select, so the global pattern is the allowlist: every
 // file is checked, and an unknown scope is a violation, not a skip.
-const ANY_NAME = `@(${SCOPED}|index|main)`;
+const ANY_NAME = `@(${SCOPED}|index|main|config)`;
 
 // scope → the directories it may live in (micromatch on the folder path, trailing slash). The plugin validates
 // both the key and the value as globs, hence `@(main).ts` / `@(src)/` for the two plain entry files.
@@ -75,6 +75,8 @@ const SCOPE_DIRS = {
   "*.entrypoint.ts": "**/entrypoints/",
   "*.entrypoint.svelte": "**/entrypoints/",
   "@(main).ts": "**/entrypoints/",
+  // the one env read (src/config.ts), loaded by the entrypoint and passed down
+  "@(config).ts": "@(src)/",
 };
 
 // The layers are elements for `eslint-plugin-boundaries`; `eslint-import-resolver-typescript` resolves

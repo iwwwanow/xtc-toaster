@@ -1,14 +1,15 @@
 <script lang="ts">
   import { DebugMenuLayout, WorkspaceLayout, type Session } from "web/presentation";
+  import type { AppConfig } from "../config";
   import { isDebugMenu } from "./debug.entrypoint";
 
-  let { session }: { session: Session } = $props();
+  let { session, config }: { session: Session; config: AppConfig } = $props();
   // `?menu` (dev only): the whole page is the list of test toasts — the editor isn't mounted
-  const debugMenu = isDebugMenu();
+  const debugMenu = $derived(isDebugMenu(config));
 </script>
 
 {#if debugMenu}
-  <DebugMenuLayout />
+  <DebugMenuLayout url={config.debugToastsUrl} />
 {:else}
   <WorkspaceLayout {session} />
 {/if}

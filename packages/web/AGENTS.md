@@ -27,13 +27,15 @@ use case   → repository | port (application) → repository | adapter (infrast
   Store в `presentation` держит только UI-состояние (playhead, открытая группа, выделение, drag)
   и derived-данные.
 - Сборка — в `src/composition/` (arch-bnd-05): `infrastructure.module.ts` выбирает адаптеры, `application.module.ts`
-  считает начальный тост, `presentation.module.ts` строит `Session`, `root.module.ts` — `composeApp()`
+  считает начальный тост, `presentation.module.ts` строит `Session`, `root.module.ts` — `composeApp(config)`
   (infra → application → presentation). `entrypoints/main.ts` только монтирует страницу, зовёт `connect()`
-  и debug (`entrypoints/debug.entrypoint.ts`). Глобального `session`
-  нет: `main.ts` отдаёт его пропом `app.entrypoint.svelte` → `<WorkspaceLayout {session}>` → `<Editor {session}>`,
-  панели Editor — тоже пропсами; компоненты, которые инстанцирует xyflow (`nodeTypes`, `edgeTypes`) и `Slider`
-  внутри них, берут store из контекста — `presentation/state/editor.context.ts` (`setEditorSession` в Editor,
-  `getEditorSession` в компонентах).
+  и debug (`entrypoints/debug.entrypoint.ts`). `import.meta.env` читается один раз в `src/config.ts`
+  (`loadConfig()`), дальше конфиг идёт аргументом: `composeApp(config)` → `Session` (версия, ссылка
+  `?menu`), `isDebugMenu(config)`, `applyDebug(session, config)`. Глобального `session` нет: `main.ts`
+  отдаёт его пропом `app.entrypoint.svelte` → `<WorkspaceLayout {session}>` → `<Editor {session}>`,
+  панели Editor — тоже пропсами; компоненты, которые инстанцирует xyflow (`nodeTypes`, `edgeTypes`) и
+  `Slider` внутри них, берут store из контекста — `presentation/state/editor.context.ts`
+  (`setEditorSession` в Editor, `getEditorSession` в компонентах).
 - `application` импортирует только `@xtc-toaster/contract`. xyflow, elkjs, `@xtc-toaster/toasts`,
   `node:*` — в `presentation`, `infrastructure` или тестах.
 

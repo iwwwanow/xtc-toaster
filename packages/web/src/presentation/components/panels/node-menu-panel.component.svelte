@@ -7,7 +7,7 @@
   let { session }: { session: Session } = $props();
 
   // dev only (vite.config.ts): the page with every test toast by name — hidden in a build, the list doesn't ship
-  const menuHref: string | undefined = import.meta.env.DEBUG_TOASTS_URL ? "/?menu" : undefined;
+  const menuHref = $derived(session.menuHref);
 
   // dropped or not — the drag is over, the link under it isn't highlighted any more
   const ondragend = () => {

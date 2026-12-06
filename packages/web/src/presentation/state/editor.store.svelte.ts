@@ -1,4 +1,5 @@
 import type { XYPosition } from "@xyflow/svelte";
+import type { AppConfig } from "../../config";
 import {
   drivenValues,
   expandGroups,
@@ -127,11 +128,17 @@ export type SessionDependencies = {
   upload: ImageUploadPort;
   socket: RenderSocketPort;
   download: FileDownloadPort;
+  // read once in src/config.ts, passed down from the entrypoint (arch-bnd-08)
+  config: AppConfig;
 };
 
 // the view model: the UI state of the editor on top of its repositories. One instance per page — composition/presentation.module.ts
 // builds it, the tree gets it as a prop down to Editor, and Editor hands it down as context (editor.context.ts)
 export class Session {
+  // the release tag (bottom-left) and the dev-only `?menu` link (left menu) — from the config the entrypoint loaded
+  readonly appVersion: string;
+  readonly menuHref: string | undefined;
+
   // the toast's state is the repository's — the root level and the group definitions (each one's inside a level of
   // its own, with positions); the store reads and writes it, a level at a time (levelIn / withLevel)
   private get rootNodes() {
@@ -324,10 +331,13 @@ export class Session {
     upload,
     socket,
     download,
+    config,
   }: SessionDependencies) {
     this.repository = repository;
     this.history = history;
     this.socket = socket;
+    this.appVersion = config.appVersion;
+    this.menuHref = config.debugToastsUrl ? "/?menu" : undefined;
     this.recordStepUseCase = new RecordStepUseCase(repository, history);
     this.undoUseCase = new UndoUseCase(repository, history);
     this.redoUseCase = new RedoUseCase(repository, history);

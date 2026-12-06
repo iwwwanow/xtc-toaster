@@ -356,6 +356,6 @@
     <DragZones visible={zonesShown} over={overZone} bind:zone />
     <GroupPanel {session} />
     <SelectionToolbar {session} />
-    <VersionPanel />
+    <VersionPanel {session} />
   </SvelteFlow>
 </div>
