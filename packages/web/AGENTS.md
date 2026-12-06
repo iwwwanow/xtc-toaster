@@ -25,7 +25,11 @@ use case   → repository | port (application) → repository | adapter (infrast
   `move-nodes` — иначе позиция осталась бы в копии пропа и потерялась.
 - Состояние редактора (`nodes`, `edges`, `groups`, `export`) принадлежит `EditorRepository`.
   Store в `presentation` держит только UI-состояние (playhead, открытая группа, выделение, drag)
-  и derived-данные.
+  и derived-данные. `presentation/state/editor.store.svelte.ts` — фасад `Session` для ui; состояние
+  разложено по под-сторам рядом: `flow` (репозиторий, уровень, выделение, вид xyflow), `graph`
+  (derived-граф и значения на playhead), `playback` (playhead, play), `renderStore` (сокет,
+  последний кадр и ошибка), `export`, `io` (файлы и замена графа), `groupStore`, `edits`,
+  `animation` (треки). Под-сторы зовут друг друга через фасад; API `session.*` плоский.
 - Сборка — в `src/composition/` (arch-bnd-05): `infrastructure.module.ts` выбирает адаптеры, `application.module.ts`
   считает начальный тост, `presentation.module.ts` строит `Session`, `root.module.ts` — `composeApp(config)`
   (infra → application → presentation). `entrypoints/main.ts` только монтирует страницу, зовёт `connect()`
