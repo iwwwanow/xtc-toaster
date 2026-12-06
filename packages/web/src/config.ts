@@ -1,5 +1,5 @@
-// The only place that reads import.meta.env: entrypoints load the config and pass it down (arch-bnd-08, once the
-// playbook names the file). Dev-only values come from vite.config.ts's `define`, the release tag from the Docker job.
+// The only place that reads import.meta.env: entrypoints load the config and pass it down. Dev-only values come from
+// vite.config.ts's `define`, the release tag from the Docker job.
 
 export type AppConfig = {
   // the semantic-release tag baked into the image, "dev" otherwise

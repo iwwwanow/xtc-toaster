@@ -39,7 +39,7 @@ export type SessionDependencies = {
   upload: ImageUploadPort;
   socket: RenderSocketPort;
   download: FileDownloadPort;
-  // read once in src/config.ts, passed down from the entrypoint (arch-bnd-08)
+  // read once in src/config.ts, passed down from the entrypoint
   config: AppConfig;
 };
 
