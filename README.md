@@ -22,6 +22,9 @@ Bun workspace, `packages/*`:
 
 Requires Bun; ffmpeg for video (`toast-1`, lib tests).
 
+`bun install` reads `@iwwwanow/eslint-config` from GitHub Packages: export a classic PAT with
+`read:packages` as `NODE_AUTH_TOKEN` (`.npmrc` already points the scope at the registry).
+
 ```bash
 cp .env.example .env && docker compose up -d   # dev stack, ui on http://localhost:$WEB_PORT
 

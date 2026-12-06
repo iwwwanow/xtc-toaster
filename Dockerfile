@@ -14,7 +14,11 @@ COPY packages/lib/package.json packages/lib/
 COPY packages/server/package.json packages/server/
 COPY packages/toasts/package.json packages/toasts/
 COPY packages/web/package.json packages/web/
-RUN bun install --frozen-lockfile
+# @iwwwanow/eslint-config comes from GitHub Packages; the token is a BuildKit secret so it never
+# lands in a layer: docker build --secret id=npm_token,env=NODE_AUTH_TOKEN --target test .
+RUN --mount=type=secret,id=npm_token \
+    export NODE_AUTH_TOKEN="$(cat /run/secrets/npm_token 2>/dev/null)"; \
+    bun install --frozen-lockfile
 
 # ffmpeg — the server assembles gifs (render-animation), lib's tests assemble video; its own layer, cached in CI
 FROM base AS ffmpeg
@@ -37,7 +41,9 @@ RUN bun run --filter @xtc-toaster/web build
 FROM base AS prod-deps
 COPY --from=deps /app/package.json /app/bun.lock /app/bunfig.toml ./
 COPY --from=deps /app/packages ./packages
-RUN rm -rf node_modules packages/*/node_modules \
+RUN --mount=type=secret,id=npm_token \
+    export NODE_AUTH_TOKEN="$(cat /run/secrets/npm_token 2>/dev/null)"; \
+    rm -rf node_modules packages/*/node_modules \
   && bun install --frozen-lockfile --production --filter @xtc-toaster/server
 
 FROM ffmpeg AS runtime

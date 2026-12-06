@@ -35,6 +35,8 @@ jobs:
           target: test
           platforms: linux/amd64
           push: false
+          secrets: |
+            npm_token=${{ secrets.GITHUB_TOKEN }}
           cache-from: type=gha,scope=test
           cache-to: type=gha,scope=test,mode=max
 
@@ -91,6 +93,8 @@ jobs:
           context: .
           platforms: linux/amd64
           push: true
+          secrets: |
+            npm_token=${{ secrets.GITHUB_TOKEN }}
           # baked into the web build — the ui shows which version is hosted
           build-args: |
             APP_VERSION=${{ needs.release.outputs.new_release_version }}
