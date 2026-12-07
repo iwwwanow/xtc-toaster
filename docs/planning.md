@@ -15,7 +15,8 @@
       нода анимации); отчёт аудита — `docs/backlog/2026-12-07_architecture-audit.md`. 07.12: фазы 1–7
       закрыты (плейбук `1.5.0`, конфиг `1.6.0`), фаза 8 закрыта (id через порт), остаток — фаза 9
       (нода анимации); дневники —
-      `docs/diary/2026-12-07_server-storage-use-cases.md`, `docs/diary/2026-12-07_phase-7-web-timeouts.md`
+      `docs/diary/2026-12-07_server-storage-use-cases.md`, `docs/diary/2026-12-07_phase-7-web-timeouts.md`,
+      `docs/diary/2026-12-07_phase-8-web-id-port.md`
 
 ## readiness criteria
 
