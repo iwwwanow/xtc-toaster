@@ -1,4 +1,4 @@
-import type { Session } from "web/presentation";
+import type { Session } from "web/infrastructure";
 import type { AppConfig } from "../config";
 
 // Debug, dev only (vite.config.ts): `?menu` → the page that lists every test toast and preset (below); the editor

@@ -9,7 +9,6 @@
     "paths": {
       "web/application": ["./src/application/index.ts"],
       "web/infrastructure": ["./src/infrastructure/index.ts"],
-      "web/presentation": ["./src/presentation/index.ts"],
       "web/entrypoints": ["./src/entrypoints/index.ts"]
     }
   },

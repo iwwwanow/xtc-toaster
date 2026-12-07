@@ -10,7 +10,7 @@ export default web({
   aliases: ["web/*"],
   deepImports: ["elkjs/**"],
   namingOverrides: {
-    "src/presentation/components/nodes/*": `@(index|${KEBAB}-node.component)`,
-    "src/presentation/components/panels/*": `@(index|${KEBAB}-panel.component)`,
+    "src/infrastructure/presentation/components/nodes/*": `@(index|${KEBAB}-node.component)`,
+    "src/infrastructure/presentation/components/panels/*": `@(index|${KEBAB}-panel.component)`,
   },
 });

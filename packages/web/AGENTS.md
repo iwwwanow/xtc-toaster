@@ -1,6 +1,6 @@
 # packages/web — architecture rules
 
-Правила — плейбук [`iwwwanow/architecture`](https://github.com/iwwwanow/architecture) v1.0.0,
+Правила — плейбук [`iwwwanow/architecture`](https://github.com/iwwwanow/architecture) v1.3.0,
 профиль `web`. Отступлений нет; подробности и текущий план — `docs/backlog/2026-11-30_web-architecture.md`.
 
 ## Слои и направление вызовов
@@ -24,8 +24,8 @@ use case   → repository | port (application) → repository | adapter (infrast
   `WorkspaceLayout` рядом с Ctrl+Z (мимо полей и `Slider`), двигает `session.selectedNodes` и пишет
   `move-nodes` — иначе позиция осталась бы в копии пропа и потерялась.
 - Состояние редактора (`nodes`, `edges`, `groups`, `export`) принадлежит `EditorRepository`.
-  Store в `presentation` держит только UI-состояние (playhead, открытая группа, выделение, drag)
-  и derived-данные. `presentation/state/editor.store.svelte.ts` — фасад `Session` для ui; состояние
+  Store в `infrastructure/presentation` держит только UI-состояние (playhead, открытая группа, выделение, drag)
+  и derived-данные. `infrastructure/presentation/state/editor.store.svelte.ts` — фасад `Session` для ui; состояние
   разложено по под-сторам рядом: `flow` (репозиторий, уровень, выделение, вид xyflow), `graph`
   (derived-граф и значения на playhead), `playback` (playhead, play), `renderStore` (сокет,
   последний кадр и ошибка), `export`, `io` (файлы и замена графа), `groupStore`, `edits`,
@@ -38,10 +38,10 @@ use case   → repository | port (application) → repository | adapter (infrast
   `?menu`), `isDebugMenu(config)`, `applyDebug(session, config)`. Глобального `session` нет: `main.ts`
   отдаёт его пропом `app.entrypoint.svelte` → `<WorkspaceLayout {session}>` → `<Editor {session}>`,
   панели Editor — тоже пропсами; компоненты, которые инстанцирует xyflow (`nodeTypes`, `edgeTypes`) и
-  `Slider` внутри них, берут store из контекста — `presentation/state/editor.context.ts`
+  `Slider` внутри них, берут store из контекста — `infrastructure/presentation/state/editor.context.ts`
   (`setEditorSession` в Editor, `getEditorSession` в компонентах).
 - `application` импортирует только `@xtc-toaster/contract`. xyflow, elkjs, `@xtc-toaster/toasts`,
-  `node:*` — в `presentation`, `infrastructure` или тестах.
+  `node:*` — в `infrastructure` или тестах.
 
 ## Три вещи, которые легко спутать
 
@@ -49,7 +49,7 @@ use case   → repository | port (application) → repository | adapter (infrast
 |---|---|---|---|
 | `application/repositories/editor.repository.ts` | application | репозиторий: интерфейс, объявленный под юс-кейсы | нет |
 | `infrastructure/repositories/in-memory-editor.repository.svelte.ts` | infrastructure | реализация репозитория, живое состояние тоста | да — тост |
-| `presentation/state/editor.store.svelte.ts` | presentation | view model: UI-состояние и derived для рендера | да — UI |
+| `infrastructure/presentation/state/editor.store.svelte.ts` | infrastructure/presentation | view model: UI-состояние и derived для рендера | да — UI |
 
 Правило выбора: попадает в файл тоста или в картинку — репозиторий; описывает только то, как сейчас
 смотрим и чем управляем — store. UI-состояние может быть входом юс-кейса (кадр для `frame-graph`),
@@ -63,13 +63,13 @@ use case   → repository | port (application) → repository | adapter (infrast
 Третий репозиторий — `application/repositories/persist.repository.ts`: редактор переживает перезагрузку. `load` отдаёт
 целый тост (или `null` — открывать по умолчанию), `save` принимает целый тост; формат и хранилище —
 дело адаптера (`local-storage-persist.repository.ts`). Юс-кейсы — `save-editor` / `load-editor`; пауза
-300 мс перед записью — presentation (`workspace.layout.svelte`).
+300 мс перед записью — `infrastructure/presentation` (`workspace.layout.svelte`).
 
 Ещё три — то, что редактор берёт у сервера и у браузера: порты `application/ports/*.port.ts` с адаптерами
 `http-image-upload.adapter.ts`, `ws-render-socket.adapter.ts`, `browser-file-download.adapter.ts`:
 
 - `image-upload.port.ts` — `upload(file)` → id картинки на сервере. Юс-кейс `upload-image` пишет id в
-  input-узел корня; отказ сервера — исключение, подпись для него — presentation (`UPLOAD_ERRORS` в store);
+  input-узел корня; отказ сервера — исключение, подпись для него — `infrastructure/presentation` (`UPLOAD_ERRORS` в store);
 - `render-socket.port.ts` — `connect(handlers)` и два запроса, `render(graph)` / `renderAnimation(graph)`;
   id запроса выдаёт адаптер, ответ приходит под тем же id. Кадр шлёт `render-frame`; соединение и экспорт
   анимации store ведёт сам — это его UI-состояние (`connected`, `serverUnavailable`, `exporting`);
@@ -80,7 +80,7 @@ use case   → repository | port (application) → repository | adapter (infrast
 
 > **Юс-кейс** — правило тоста: нарушишь — изменится файл тоста или картинка.
 > **Хук** — правило показа и управления: пиксели, подписи, порядок каналов, жест мышью, playhead.
-> Проверка: понадобится ли правило серверу или другому клиенту? Да — `application`, нет — `presentation`.
+> Проверка: понадобится ли правило серверу или другому клиенту? Да — `application`, нет — `infrastructure/presentation`.
 
 ## Юс-кейс
 
@@ -93,11 +93,11 @@ use case   → repository | port (application) → repository | adapter (infrast
   (`undo`, `redo`, `record-step`), `use-cases/editor/` (`save-editor`, `load-editor`, `upload-image`,
   `render-frame`, `download-file`, `export-toast`),
   `use-cases/delay/` (`with-free-row`); подписи и меню —
-  `presentation/hooks/labels.hook.ts` и `node-menu.hook.ts`; модель редактора —
+  `infrastructure/presentation/hooks/labels.hook.ts` и `node-menu.hook.ts`; модель редактора —
   `application/entities/*.entity.ts`, без типов xyflow (компоненты берут `ViewNodeOf` из
-  `presentation/state/flow-view.util.ts`); маппинг тост ↔ модель — `application/mappers/flow.mapper.ts`,
+  `infrastructure/presentation/state/flow-view.util.ts`); маппинг тост ↔ модель — `application/mappers/flow.mapper.ts`,
   чистые помощники — `application/shared/*.util.ts`; геометрия нарисованных связей —
-  `presentation/components/links.util.ts`.
+  `infrastructure/presentation/components/links.util.ts`.
 
 ## Имена файлов
 
@@ -105,24 +105,25 @@ use case   → repository | port (application) → repository | adapter (infrast
 `.component.svelte`, `.layout.svelte`, `.store.svelte.ts`,
 `.context.ts`, `.repository.ts`, `.port.ts`, `.adapter.ts`, `.hook.ts` / `.hook.svelte.ts`,
 `.mapper.ts` (маппинг форматов, `application/mappers/`), `.module.ts` (сборка, `composition/`),
-`.util.ts` (чистый помощник: `presentation/` или `application/shared/`, без рун),
-`.localization.json` (тексты, `presentation/localization/`, файл на локаль),
+`.util.ts` (чистый помощник: `infrastructure/presentation/` или `application/shared/`, без рун),
+`.localization.json` (тексты, `infrastructure/localization/`, файл на локаль),
 `.entrypoint.ts` / `.entrypoint.svelte` (точка входа). Без скоупа — `index.ts`, `main.ts` и
 `config.ts` (корень `src/`).
 
 ## Тексты
 
-Пользовательские строки — только из `presentation/localization/` (`arch-txt-01`):
-`en.localization.json` с плоскими ключами `actions.downloadPng`, `localization.util.ts` с
+Пользовательские строки — только из `infrastructure/localization/` (`arch-txt-01`):
+`en.localization.json` с плоскими ключами `actions.downloadPng`, `t.localization.ts` с
 `t(key, params)` (`{name}` в шаблоне, отсутствующее значение — исключение),
-`localization.util.test.ts` — ключи и плейсхолдеры всех локалей совпадают, ни один ключ не забыт.
+`t.localization.test.ts` — ключи и плейсхолдеры всех локалей совпадают, ни один ключ не забыт.
 Сообщения ошибок из `application` и сервера показываются как есть — им нужен код, а не текст.
 
 ## Баррели
 
 - баррель на директорию, импорт снаружи — только через него;
-- между слоями — только `application` / `infrastructure` / `presentation` (`../../application`);
-  внутри `presentation` и `infrastructure` — `index.ts` директории. `application` компонует свои модули
+- между слоями — только `application` / `infrastructure`; `infrastructure/presentation` — суб-область
+  внутри `infrastructure` (`../../application`);
+  внутри `infrastructure` — `index.ts` суб-области. `application` компонует свои модули
   напрямую: баррель замкнул бы цикл (`TODO` этап 4–5);
 - компонент — это default-экспорт, поэтому в барреле явно:
   `export { default as AnimationNode } from "./animation-node.component.svelte";`
@@ -141,21 +142,21 @@ use case   → repository | port (application) → repository | adapter (infrast
   `application/entities/`, `*.use-case.ts` — в `application/use-cases/`, `*.repository.ts` —
   `application/repositories/` и `infrastructure/repositories/`, `*.port.ts` — в `application/ports/`,
   `*.adapter.ts` — в `infrastructure/adapters/`, `*.mapper.ts` — в `application/mappers/`,
-  `*.module.ts` — в `composition/`, `*.component.svelte` — в `presentation/components/`,
-  `*.util.ts` — в `presentation/` или `application/shared/`, `main.ts` — в `entrypoints/`.
+  `*.module.ts` — в `composition/`, `*.component.svelte` — в `infrastructure/presentation/components/`,
+  `*.util.ts` — в `infrastructure/presentation/` или `application/shared/`, `main.ts` — в `entrypoints/`.
   Паттерны `check-file` матчатся на имя без последнего
   расширения (`add-key.use-case`), поэтому скоупы в конфиге без `.ts` / `.svelte`;
 - направление зависимостей и точки входа — `eslint-plugin-boundaries` (`boundaries/dependencies`):
-  `entrypoints` → `composition` → три слоя, `presentation` и `infrastructure` → `application`,
+  `entrypoints` → `composition` → `infrastructure`/`application`, `infrastructure` → `application`,
   `application` → только себя. `composition` — единственное место, где выбираются реализации
   (arch-bnd-05); слои его не импортируют. Импорт между слоями идёт через баррель слоя
   (`fileInternalPath: "index.ts"`), внутри
-  `presentation`/`infrastructure` — через `index.ts` директории: это `import-x/no-internal-modules`
-  (разрешены только `**/presentation/**/index.ts` и `**/infrastructure/**/index.ts`; `application`
+  `infrastructure` — через `index.ts` суб-области: это `import-x/no-internal-modules`
+  (разрешены `**/infrastructure/**/index.ts`; `application`
   компонует модули напрямую, поэтому `**/application/**`);
 - пакеты — там же, `boundaries/dependencies` с `checkAllOrigins`: `application` импортирует только
   `@xtc-toaster/contract` (xyflow в нём больше нет с этапа 4 — компоненты берут узел в терминах xyflow из
-  `presentation/state/flow-view.util.ts`), остальным слоям — любой external / core; и
+  `infrastructure/presentation/state/flow-view.util.ts`), остальным слоям — любой external / core; и
   `import-x/no-extraneous-dependencies` по ближайшему `package.json`, то есть по
   `src/<layer>/package.json`: слой импортирует только то, что объявил, включая type-only импорты
   (`includeTypes`; xyflow ушёл из `application` на этапе 4). `devDependencies` слоя — тестовые
@@ -167,10 +168,12 @@ use case   → repository | port (application) → repository | adapter (infrast
   с `devDependencies`. Резолвер — `eslint-import-resolver-typescript`.
 
 Слой — пакет: `src/<layer>/package.json` (`web/<layer>`, `private`, `type: module`, зависимости слоя).
-В `entrypoints` импорт по имени пакета (`web/presentation`), имена резолвятся через `tsconfig.json`
+У `infrastructure/presentation` свой `package.json`: svelte, xyflow и uiu нужны суб-области, а не
+всему `infrastructure`.
+В `entrypoints` импорт по имени слоя (`web/infrastructure`), имена резолвятся через `tsconfig.json`
 (`paths`) — нативно в Vite 8 (`resolve.tsconfigPaths`). `vite-tsconfig-paths` снят 01.12: он не резолвил
 пути из `.svelte`-файлов (импортёр `.svelte` поддерживается только с `allowJs`), и dev-сервер не находил
-`web/presentation` в `app.entrypoint.svelte`.
+`web/infrastructure` в `app.entrypoint.svelte`.
 
 Временно открыто, отмечено `TODO` в конфиге: прямые импорты внутри `application` (этап 4–5).
 В CI lint идёт через `docker build --target test .` — после typecheck, до тестов (`bun run lint` в корне).
