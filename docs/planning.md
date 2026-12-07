@@ -13,10 +13,10 @@
 - [ ] архитектурный остаток — `iwwwanow_architecture/docs/plans/2026-12-07_playbook-v1.4-and-service.md`:
       плейбук 1.4, сервер (реестр кодов ошибок, хранилище и юс-кейсы), web (таймауты, id через порт,
       нода анимации); отчёт аудита — `docs/backlog/2026-12-07_architecture-audit.md`. 07.12: фазы 1–9
-      закрыты (плейбук `1.5.0`, конфиг `1.6.0`, id через порт, нода анимации на четыре компонента);
-      остаток — ручной прогон UI человеком и таблица фаз в плане; дневники —
+      закрыты (плейбук `1.6.1` — правило процесса «без PR»; конфиг `1.6.0`, id через порт, нода
+      анимации на четыре компонента); остаток — ручной прогон UI человеком; дневники —
       `docs/diary/2026-12-07_server-storage-use-cases.md`, `docs/diary/2026-12-07_phase-7-web-timeouts.md`,
-      `docs/diary/2026-12-07_phase-8-web-id-port.md`
+      `docs/diary/2026-12-07_phase-8-web-id-port.md`, `docs/diary/2026-12-07_phase-9-animation-node-roles.md`
 
 ## readiness criteria
 
