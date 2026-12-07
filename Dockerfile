@@ -1,5 +1,5 @@
 # One file for CI and prod (docs/sprints/sprint-3.spec.md, slice: hosting).
-#   docker build --target test .   — typecheck + tests of every package, what CI runs
+#   docker build --target test .   — typecheck + lint + tests of every package, what CI runs
 #   docker build .                 — runtime image: bun server on top of lib sources + the web build
 # debian, not alpine: canvas prebuilds are glibc.
 FROM oven/bun:1.4.2 AS base
@@ -8,13 +8,17 @@ WORKDIR /app
 # all workspace deps (dev included) — for tests and the web build.
 # Only manifests first, so the install layer survives source changes.
 FROM base AS deps
-COPY package.json bun.lock bunfig.toml ./
+COPY package.json bun.lock bunfig.toml .npmrc ./
 COPY packages/contract/package.json packages/contract/
 COPY packages/lib/package.json packages/lib/
 COPY packages/server/package.json packages/server/
 COPY packages/toasts/package.json packages/toasts/
 COPY packages/web/package.json packages/web/
-RUN bun install --frozen-lockfile
+# @iwwwanow/eslint-config comes from GitHub Packages; the token is a BuildKit secret so it never
+# lands in a layer: docker build --secret id=npm_token,env=NODE_AUTH_TOKEN --target test .
+RUN --mount=type=secret,id=npm_token \
+    export NODE_AUTH_TOKEN="$(cat /run/secrets/npm_token 2>/dev/null)"; \
+    bun install --frozen-lockfile
 
 # ffmpeg — the server assembles gifs (render-animation), lib's tests assemble video; its own layer, cached in CI
 FROM base AS ffmpeg
@@ -25,7 +29,7 @@ RUN apt-get update \
 FROM ffmpeg AS test
 COPY --from=deps /app ./
 COPY . .
-RUN bun run typecheck && bun run test
+RUN bun run typecheck && bun run lint && bun run test
 
 FROM deps AS build
 COPY . .
@@ -35,9 +39,11 @@ RUN bun run --filter @xtc-toaster/web build
 
 # server deps only (canvas, zod) — no vite / svelte / typescript
 FROM base AS prod-deps
-COPY --from=deps /app/package.json /app/bun.lock /app/bunfig.toml ./
+COPY --from=deps /app/package.json /app/bun.lock /app/bunfig.toml /app/.npmrc ./
 COPY --from=deps /app/packages ./packages
-RUN rm -rf node_modules packages/*/node_modules \
+RUN --mount=type=secret,id=npm_token \
+    export NODE_AUTH_TOKEN="$(cat /run/secrets/npm_token 2>/dev/null)"; \
+    rm -rf node_modules packages/*/node_modules \
   && bun install --frozen-lockfile --production --filter @xtc-toaster/server
 
 FROM ffmpeg AS runtime

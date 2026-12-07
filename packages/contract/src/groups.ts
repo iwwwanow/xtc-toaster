@@ -1,4 +1,4 @@
-import type { GraphEdge, GraphNode, GroupDefinition, GroupNode, NodeId, ToastGraph } from "./graph";
+import type { GraphEdge, GraphNode, GroupDefinition, GroupId, GroupNode, NodeId, ToastGraph } from "./graph";
 import { paramBounds, type ParamBounds } from "./params";
 
 // an expanded inner node's id: `<instance>/<inner>` — an issue there is shown on the instance (instanceOf)
@@ -104,8 +104,8 @@ const expandOnce = (graph: ToastGraph, { only, id: idOf = innerId }: ExpandOptio
   const expanded = new Set(instances.map(({ id }) => id));
   if (instances.length === 0) return graph;
 
-  const definitions = new Map<string, GroupDefinition>((groups ?? []).map((group) => [group.id, group]));
-  const exposed = new Map<string, GroupParam[]>((groups ?? []).map((group) => [group.id, exposedParams(group)]));
+  const definitions = new Map<GroupId, GroupDefinition>((groups ?? []).map((group) => [group.id, group]));
+  const exposed = new Map<GroupId, GroupParam[]>((groups ?? []).map((group) => [group.id, exposedParams(group)]));
   const byId = new Map<NodeId, GraphNode>(graph.nodes.map((node) => [node.id, node]));
   const definitionOf = (id: NodeId) => {
     const node = byId.get(id);

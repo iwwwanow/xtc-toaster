@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
-import { RENDER_MAX_FRAMES_DEFAULT } from "./application/render-animation";
-import { RENDER_MAX_LAYERS_DEFAULT } from "./application/run-graph";
-import { createServer } from "./infrastructure/presentation/server";
+import { RENDER_MAX_FRAMES_DEFAULT } from "./application";
+import { RENDER_MAX_LAYERS_DEFAULT } from "./application";
+import { createServer } from "./infrastructure";
 
 const env = process.env;
 

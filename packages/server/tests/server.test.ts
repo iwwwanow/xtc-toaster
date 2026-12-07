@@ -11,7 +11,7 @@ import {
   type ServerMessage,
 } from "@xtc-toaster/contract";
 import { decodePixels } from "@xtc-toaster/lib";
-import { createServer } from "../src/infrastructure/presentation/server";
+import { createServer } from "../src/infrastructure";
 
 const FIXTURE_PATH = resolve(import.meta.dirname, "../../lib/tests/fixtures/poppies.jpg");
 const UPLOADS_DIR = resolve(import.meta.dirname, "output/uploads");
