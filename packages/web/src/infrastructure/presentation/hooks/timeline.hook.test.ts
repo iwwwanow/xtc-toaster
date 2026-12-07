@@ -1,5 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { clampPlayhead, nextFrame, nextKeyFrame, prevKeyFrame } from "./timeline.hook";
+import {
+  clampPlayhead,
+  nextFrame,
+  nextKeyFrame,
+  prevKeyFrame,
+  windowFrom,
+} from "./timeline.hook";
 
 describe("the playhead", () => {
   test("stays in the window", () => {
@@ -17,6 +23,12 @@ describe("the playhead", () => {
     expect(nextFrame(0, { frames: 1 })).toBe(0);
     expect(nextFrame(47, { start: 23, frames: 25 })).toBe(23);
     expect(nextFrame(30, { start: 23, frames: 25 })).toBe(31);
+  });
+
+  test("a window from its first and last frame: both included, a start of 0 leaves the toast", () => {
+    expect(windowFrom(0, 23)).toEqual({ frames: 24 });
+    expect(windowFrom(3, 12)).toEqual({ start: 3, frames: 10 });
+    expect(windowFrom(7, 7)).toEqual({ start: 7, frames: 1 });
   });
 });
 

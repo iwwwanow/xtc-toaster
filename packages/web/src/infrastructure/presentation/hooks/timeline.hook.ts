@@ -51,3 +51,13 @@ export const nextFrame = (frame: number, window: Window): number => {
   const at = clampPlayhead(frame, window);
   return at === last ? first : at + 1;
 };
+
+// a new window from its first and last frame, both included; a start of 0 leaves the toast (the field would keep it,
+// `setNodeData` merges) — the caller drops the old `start` itself
+export const windowFrom = (
+  first: number,
+  last: number,
+): Pick<AnimationData, "start" | "frames"> => ({
+  ...(first > 0 && { start: first }),
+  frames: last - first + 1,
+});

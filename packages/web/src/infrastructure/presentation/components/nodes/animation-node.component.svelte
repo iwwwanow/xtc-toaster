@@ -23,17 +23,26 @@
   import {
     blockedFrames,
     clampPlayhead,
+    clampToBounds,
     dragKeyTo,
     fitPxPerFrame,
     frameAt,
     groupKeyFrames,
+    keyFrameFits,
+    localX,
     NODE_LABELS,
     nextKeyFrame,
+    numberField,
     prevKeyFrame,
     RowDrag,
     rulerLabels,
+    selectedKeyOf,
+    selectedTrackOf,
     trackGroups,
+    wholeFrom,
+    windowFrom,
     zoomPxPerFrame,
+    type SelectedKey,
   } from "../../hooks";
   import { DRAG_THRESHOLD } from "../controls";
 
@@ -89,7 +98,7 @@
   // a new window from its first and last frame; start 0 leaves the toast (setNodeData — setData would keep the field)
   const setWindow = (first: number, last: number) => {
     const { start: _, ...rest } = data;
-    session.setNodeData(id, { ...rest, ...(first > 0 && { start: first }), frames: last - first + 1 });
+    session.setNodeData(id, { ...rest, ...windowFrom(first, last) });
   };
 
   // zoom — px a frame takes: fit (blender's View All) until Ctrl+wheel sets one; `fit` goes back to fit.
@@ -103,12 +112,6 @@
   let locked = $derived(session.animationLocked);
   // the playhead moves while a render runs (latest-wins), not during an export
   let canMove = $derived(session.connected && session.exporting === null);
-
-  // a point's x in an element's own px: the rect is in screen px, scaled by the canvas zoom, offsetWidth is not
-  const localX = (clientX: number, element: HTMLElement) => {
-    const rect = element.getBoundingClientRect();
-    return (clientX - rect.left) * (element.offsetWidth / rect.width);
-  };
 
   // the transport: every move stops play and stays in the window; null — nowhere to go
   const go = (frame: number | null) => {
@@ -153,31 +156,17 @@
     return () => element.removeEventListener("wheel", onwheel);
   };
 
-  // Number fields: the graph takes only valid values. The field shows what was taken, or the old one back — set by
-  // hand, a value that didn't change the data wouldn't reach the input by itself
-  const numberField =
-    (current: () => number, parse: (value: number) => number | null, apply: (value: number) => void) =>
-    ({ currentTarget }: Event & { currentTarget: HTMLInputElement }) => {
-      const value = currentTarget.valueAsNumber;
-      const parsed = Number.isFinite(value) ? parse(value) : null;
-      currentTarget.value = String(parsed ?? current());
-      if (parsed !== null) apply(parsed);
-    };
-  const wholeFrom = (min: number, max = Infinity) => (value: number) =>
-    Number.isInteger(value) && value >= min && value <= max ? value : null;
-
   // the selected key; it is gone once its track or frame is
-  let selected = $state<{ track: string; frame: number } | null>(null);
-  let selectedTrack = $derived(data.tracks.find((track) => track.id === selected?.track));
-  let selectedKey = $derived(selectedTrack?.keys.find((key) => key.frame === selected?.frame));
+  let selected = $state<SelectedKey | null>(null);
+  let selectedTrack = $derived(selectedTrackOf(data.tracks, selected));
+  let selectedKey = $derived(selectedKeyOf(selectedTrack, selected));
 
   // typed values stop at the bounds of the linked param; an unlinked track has none
   let selectedBounds = $derived.by(() => {
     const param = selectedTrack && trackParam.execute(session.nodes, session.edges, id, selectedTrack.id);
     return param ? paramBoundsOf.execute(session.groups, param.node, param.param) : null;
   });
-  const clampToParam = (value: number) =>
-    selectedBounds ? Math.min(selectedBounds.max, Math.max(selectedBounds.min, value)) : value;
+  const clampToParam = (value: number) => clampToBounds(value, selectedBounds);
 
   const addKeyAt = (track: AnimationTrack) => {
     const value = keyValueAt.execute(track, session.frame, session.trackParamValue(id, track.id));
@@ -235,10 +224,8 @@
   };
 
   // a frame another key of the track holds is refused: a typed number overwrites nothing
-  const parseKeyFrame = (value: number) => {
-    const frame = wholeFrom(0)(value);
-    return frame !== null && (frame === selected?.frame || !selectedTrack?.keys.some((key) => key.frame === frame)) ? frame : null;
-  };
+  const parseKeyFrame = (value: number) =>
+    keyFrameFits(selectedTrack, selected, wholeFrom(0)(value));
   const setSelectedValue = (value: number) => {
     if (selected) setData({ tracks: setKeyValue.execute(data.tracks, selected.track, selected.frame, value) });
   };
