@@ -69,10 +69,13 @@ use case   → repository | port (application) → repository | adapter (infrast
 `http-image-upload.adapter.ts`, `ws-render-socket.adapter.ts`, `browser-file-download.adapter.ts`:
 
 - `image-upload.port.ts` — `upload(file)` → id картинки на сервере. Юс-кейс `upload-image` пишет id в
-  input-узел корня; отказ сервера — исключение, подпись для него — `infrastructure/presentation` (`UPLOAD_ERRORS` в store);
+  input-узел корня; отказ сервера и молчание (30 с) — исключение, подпись для него — `infrastructure/presentation`
+  (ключ отказа из `error.ts` или `store.uploadFailed`);
 - `render-socket.port.ts` — `connect(handlers)` и два запроса, `render(graph)` / `renderAnimation(graph)`;
   id запроса выдаёт адаптер, ответ приходит под тем же id. Кадр шлёт `render-frame`; соединение и экспорт
-  анимации store ведёт сам — это его UI-состояние (`connected`, `serverUnavailable`, `exporting`);
+  анимации store ведёт сам — это его UI-состояние (`connected`, `serverUnavailable`, `exporting`).
+  Открытый сокет — не ответ: молчание рендера ограничено 60 с, экспорта — 120 с между кадрами
+  (`deadline.util.ts`, arch-rel-05);
 - `file-download.port.ts` — `save(blob, extension)`; имя файла (`xtc-toaster_<YYYYMMDD-HHmmss>.<ext>`) —
   дело адаптера. Юс-кейсы — `download-file` (png рендера, gif / mp4 экспорта) и `export-toast` (тост-файл).
 
