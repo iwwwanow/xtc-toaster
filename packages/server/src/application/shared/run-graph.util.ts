@@ -3,6 +3,8 @@ import {
   validateGraph,
   type AnimationNode,
   type DelayNode,
+  type ErrorKey,
+  type ErrorParams,
   type LayersNode,
   type GraphEdge,
   type GraphNode,
@@ -26,17 +28,20 @@ import {
 // The port to where pictures live, the adapter comes from outside (render-worker.ts); null — no such picture
 export type LoadImage = (imageId: string) => Promise<({ data: ImageRawDataArray } & LayerDimensions) | null>;
 
-// becomes render-error; nodeId points the client at the node to highlight
+// becomes render-error: the key and its values cross the boundary, the text lives in web's localization (arch-txt-02);
+// nodeId points the client at the node to highlight
 export class GraphError extends Error {
   constructor(
-    message: string,
-    readonly nodeId?: NodeId,
+    readonly key: ErrorKey,
+    readonly options: { params?: ErrorParams; nodeId?: NodeId } = {},
   ) {
-    super(message);
+    super(key);
+  }
+
+  get nodeId(): NodeId | undefined {
+    return this.options.nodeId;
   }
 }
-
-const NO_PATH = "connect the input to the output";
 
 // a hidden layers row is skipped like an unlinked one: its chain isn't evaluated, its layer isn't counted
 const shownLinks = ({ data: { layers } }: LayersNode, links: GraphEdge[]) =>
@@ -57,12 +62,12 @@ const ancestry = (byId: Map<NodeId, GraphNode>, into: Map<NodeId, GraphEdge[]>, 
     const linked = into.get(id) ?? [];
     const links = node.type === "layers" ? shownLinks(node, linked) : linked;
     if (node.type === "layers") {
-      if (linked.length === 0) throw new GraphError("link a layer", id);
-      if (links.length === 0) throw new GraphError("show a layer", id);
+      if (linked.length === 0) throw new GraphError("error.link_layer", { nodeId: id });
+      if (links.length === 0) throw new GraphError("error.show_layer", { nodeId: id });
       // over all layers nodes of the render — a per-node cap is bypassed by nesting
       layers += links.length;
-      if (layers > maxLayers) throw new GraphError(`over ${maxLayers} layers in one render`, id);
-    } else if (node.type !== "input" && links.length === 0) throw new GraphError(NO_PATH, id);
+      if (layers > maxLayers) throw new GraphError("error.layer_limit", { params: { max: maxLayers }, nodeId: id });
+    } else if (node.type !== "input" && links.length === 0) throw new GraphError("error.no_path", { nodeId: id });
 
     for (const { source } of links) {
       if (!pulls.has(source)) queue.push(source);
@@ -102,9 +107,9 @@ const CHANNEL: Record<ChannelNode["data"]["channel"], Channel> = {
 };
 
 const loadInput = async ({ id, data: { imageId } }: InputNode, loadImage: LoadImage) => {
-  if (imageId === null) throw new GraphError("upload an image", id);
+  if (imageId === null) throw new GraphError("error.no_image", { nodeId: id });
   const image = await loadImage(imageId);
-  if (!image) throw new GraphError("image not found", id);
+  if (!image) throw new GraphError("error.image_not_found", { nodeId: id });
   return image;
 };
 
@@ -182,7 +187,7 @@ export const runGraph = async (
   maxLayers = RENDER_MAX_LAYERS_DEFAULT,
 ): Promise<{ data: ImageRawDataArray } & LayerDimensions> => {
   const issue = validateGraph(toast);
-  if (issue) throw new GraphError(issue.message, issue.nodeId);
+  if (issue) throw new GraphError(issue.key, { params: issue.params, nodeId: issue.nodeId });
   // node groups → their insides, wired in (`<instance>/<inner>` ids); the web sends a frame expanded already
   const graph = expandGroups(toast);
 
@@ -248,7 +253,7 @@ export const runGraph = async (
       return { data: layer.imageData, opacity };
     } catch (error) {
       // lib throws plain errors (a singular matrix of a degenerate perspective / homography) — point them at the node
-      throw error instanceof GraphError ? error : new GraphError(error instanceof Error ? error.message : String(error), node.id);
+      throw error instanceof GraphError ? error : new GraphError("error.render_failed", { nodeId: node.id });
     }
   };
 

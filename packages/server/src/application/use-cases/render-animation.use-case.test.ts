@@ -65,7 +65,7 @@ describe("renderAnimation", () => {
   test("more frames than the cap → a graph error on the node, nothing rendered", async () => {
     const error = await renderAnimation(options(animation({ frames: 49 }), 48)).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(GraphError);
-    expect(error).toMatchObject({ nodeId: "anim", message: "frames: at most 48" });
+    expect(error).toMatchObject({ nodeId: "anim", key: "error.frame_limit", options: { params: { max: 48 } } });
   });
 
   test("the window: only its frames rendered, numbered from 0 in the sequence; the cap counts them", async () => {

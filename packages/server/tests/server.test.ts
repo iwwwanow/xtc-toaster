@@ -87,7 +87,7 @@ describe("POST /api/images", () => {
   test("rejects a non-image as unsupported-format", async () => {
     const response = await upload(new Blob(["not an image"]), "notes.txt");
     expect(response.status).toBe(400);
-    expect(await response.json()).toEqual({ error: "unsupported-format" });
+    expect(await response.json()).toEqual({ key: "upload.unsupported_format" });
   });
 });
 
@@ -107,9 +107,9 @@ describe("ws render", () => {
     expect(await nextMessage()).toMatchObject({ type: "render-error", requestId: null });
   });
 
-  test("foreign version → reload the page", async () => {
+  test("foreign version → the message asks for a reload", async () => {
     send({ type: "render", requestId: 2, graph: { ...graph(imageId), version: 2 } });
-    expect(await nextMessage()).toEqual({ type: "render-error", requestId: 2, message: "reload the page" });
+    expect(await nextMessage()).toEqual({ type: "render-error", requestId: 2, key: "error.version_mismatch" });
   });
 
   test("param out of range → render-error on that node", async () => {
@@ -545,7 +545,7 @@ describe("ws render-animation", () => {
 
   test("more frames than RENDER_MAX_FRAMES → render-error on the animation node, no progress", async () => {
     send({ type: "render-animation", requestId: 101, graph: animated(49) });
-    expect(await nextMessage()).toMatchObject({ type: "render-error", requestId: 101, nodeId: "anim", message: "frames: at most 48" });
+    expect(await nextMessage()).toMatchObject({ type: "render-error", requestId: 101, nodeId: "anim", key: "error.frame_limit", params: { max: 48 } });
   });
 
   test("a gif that isn't there → 404", async () => {

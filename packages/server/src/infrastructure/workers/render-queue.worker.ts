@@ -37,8 +37,8 @@ export const createRenderQueue = (workerUrl: URL) => {
       failRender = reject;
       worker.onmessage = ({ data: reply }: MessageEvent<RenderReply>) => {
         if (!("error" in reply)) return resolve(reply);
-        const { message, nodeId } = reply.error;
-        reject(nodeId ? new GraphError(message, nodeId) : new Error(message));
+        const { key, params, nodeId } = reply.error;
+        reject(new GraphError(key, { params, nodeId }));
       };
       worker.postMessage(request);
     });

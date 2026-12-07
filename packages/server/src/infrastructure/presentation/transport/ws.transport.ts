@@ -75,7 +75,7 @@ const handleMessage = async (text: string, send: Send, options: RenderOptions): 
   try {
     raw = JSON.parse(text);
   } catch {
-    return error({ requestId: null, message: "invalid json" });
+    return error({ requestId: null, key: "error.invalid_message" });
   }
 
   const requestId = readRequestId(raw);
@@ -83,11 +83,11 @@ const handleMessage = async (text: string, send: Send, options: RenderOptions): 
   if (!parsed.success) {
     const { issues } = parsed.error;
     const versionMismatch = issues.some(({ path }) => path[0] === "graph" && path[1] === "version");
-    if (versionMismatch) return error({ requestId, message: "reload the page" });
+    if (versionMismatch) return error({ requestId, key: "error.version_mismatch" });
 
-    const [{ path, message }] = issues as [(typeof issues)[number]];
+    const [{ path }] = issues as [(typeof issues)[number]];
     const nodeId = readNodeId(raw, path);
-    return error({ requestId, ...(nodeId && { nodeId }), message: `${path.join(".")}: ${message}` });
+    return error({ requestId, ...(nodeId && { nodeId }), key: "error.invalid_graph", params: { path: path.join(".") } });
   }
 
   const { graph } = parsed.data;
@@ -100,8 +100,14 @@ const handleMessage = async (text: string, send: Send, options: RenderOptions): 
     // never without png: no outPath
     return { type: "rendered", requestId: parsed.data.requestId, width, height, png: png! };
   } catch (e) {
-    if (e instanceof GraphError) return error({ requestId, ...(e.nodeId && { nodeId: e.nodeId }), message: e.message });
-    return error({ requestId, message: e instanceof Error ? e.message : String(e) });
+    if (e instanceof GraphError)
+      return error({
+        requestId,
+        ...(e.nodeId && { nodeId: e.nodeId }),
+        key: e.key,
+        ...(e.options.params && { params: e.options.params }),
+      });
+    return error({ requestId, key: "error.render_failed" });
   }
 };
 

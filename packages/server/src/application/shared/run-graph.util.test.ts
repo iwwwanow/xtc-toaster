@@ -99,7 +99,7 @@ describe("runGraph: the picture", () => {
   test("the port has no such picture → image not found on the input", async () => {
     const rendering = runGraph(plainGraph, async () => null);
     await expect(rendering).rejects.toBeInstanceOf(GraphError);
-    await expect(rendering).rejects.toMatchObject({ message: "image not found", nodeId: "in" });
+    await expect(rendering).rejects.toMatchObject({ key: "error.image_not_found", nodeId: "in" });
   });
 });
 
@@ -160,7 +160,7 @@ describe("runGraph: layersNode", () => {
     const hidden = { ...layersNode("cmp", "normal"), data: { layers: [{ id: "r0", blendMode: "normal", visible: false }] } } as GraphNode;
     await expect(render([input, hidden, output], [edge("in", "cmp", "r0"), edge("cmp", "out")])).rejects.toMatchObject({
       nodeId: "cmp",
-      message: "show a layer",
+      key: "error.show_layer",
     });
   });
 

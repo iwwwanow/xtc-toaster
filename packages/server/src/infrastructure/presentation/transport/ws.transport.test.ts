@@ -13,7 +13,7 @@ const setup = () => {
   const handle = (text: string) => {
     started.push(text);
     return new Promise<ServerMessage>((resolve) =>
-      finishers.push(() => resolve({ type: "render-error", requestId: Number(text), message: "done" })),
+      finishers.push(() => resolve({ type: "render-error", requestId: Number(text), key: "error.render_failed" })),
     );
   };
   const finishCurrent = async () => {

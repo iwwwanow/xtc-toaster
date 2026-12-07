@@ -1,5 +1,5 @@
 // Render worker: the whole render (runGraph + png encoding) off the main thread, see render-queue.ts
-import type { NodeId, ToastGraph } from "@xtc-toaster/contract";
+import type { ErrorKey, ErrorParams, NodeId, ToastGraph } from "@xtc-toaster/contract";
 import { render } from "../../application";
 import { GraphError } from "../../application";
 import { loadUpload } from "../repositories";
@@ -8,7 +8,7 @@ import { loadUpload } from "../repositories";
 export type RenderRequest = { graph: ToastGraph; uploadsDir: string; maxLayers?: number; outPath?: string };
 export type RenderReply =
   | { width: number; height: number; png?: string } // base64; none with `outPath`
-  | { error: { message: string; nodeId?: NodeId } };
+  | { error: { key: ErrorKey; params?: ErrorParams; nodeId?: NodeId } };
 
 declare const self: Worker;
 
@@ -19,8 +19,11 @@ self.onmessage = async ({ data: { graph, uploadsDir, maxLayers, outPath } }: Mes
     if (outPath) await Bun.write(outPath, png);
     reply = outPath ? { width, height } : { width, height, png: png.toString("base64") };
   } catch (e) {
-    const nodeId = e instanceof GraphError ? e.nodeId : undefined;
-    reply = { error: { message: e instanceof Error ? e.message : String(e), ...(nodeId && { nodeId }) } };
+    // the key crosses the worker boundary, not the text (arch-txt-02)
+    reply =
+      e instanceof GraphError
+        ? { error: { key: e.key, ...(e.options.params && { params: e.options.params }), ...(e.nodeId && { nodeId: e.nodeId }) } }
+        : { error: { key: "error.render_failed" } };
   }
   self.postMessage(reply);
 };

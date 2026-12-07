@@ -60,11 +60,11 @@ export const renderAnimation = async ({
   onFrame,
 }: RenderAnimationOptions) => {
   const node = graph.nodes.find((node): node is AnimationNode => node.type === "animation");
-  if (!node) throw new GraphError("add an animation node");
+  if (!node) throw new GraphError("error.no_animation");
   const { fps } = node.data;
   // the cap counts what is rendered: the window, wherever it starts
   const { first, count } = timelineWindow(node.data);
-  if (count > maxFrames) throw new GraphError(`frames: at most ${maxFrames}`, node.id);
+  if (count > maxFrames) throw new GraphError("error.frame_limit", { params: { max: maxFrames }, nodeId: node.id });
 
   // groups expanded once: a track wired to a group's param drives the inner node's param through the plain graphAtFrame.
   // The sequence is numbered from 0 whatever frame it starts on — it is the file's cycle
