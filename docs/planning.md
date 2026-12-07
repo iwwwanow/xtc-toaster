@@ -12,7 +12,9 @@
 - functionality is tested; the last tag is `v0.12.0` (19.11)
 - [ ] архитектурный остаток — `iwwwanow_architecture/docs/plans/2026-12-07_playbook-v1.4-and-service.md`:
       плейбук 1.4, сервер (реестр кодов ошибок, хранилище и юс-кейсы), web (таймауты, id через порт,
-      нода анимации); отчёт аудита — `docs/backlog/2026-12-07_architecture-audit.md`
+      нода анимации); отчёт аудита — `docs/backlog/2026-12-07_architecture-audit.md`. 07.12: фазы 1–6
+      закрыты (плейбук `1.5.0`, конфиг `1.6.0`), остаток — фазы 7–9 в web, дневник —
+      `docs/diary/2026-12-07_server-storage-use-cases.md`
 
 ## readiness criteria
 
