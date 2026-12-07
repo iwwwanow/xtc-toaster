@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { mkdir, readdir, rm, utimes, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { loadUpload, removeExpired, saveUpload } from "./uploads";
+import { loadUpload, removeExpired, saveUpload } from "./uploads.repository";
 
 // its own dir: beforeEach wipes it, tests/server.test.ts keeps its pictures in output/uploads
 const DIR = resolve(import.meta.dirname, "../../../tests/output/uploads-repository");

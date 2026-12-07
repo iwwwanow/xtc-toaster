@@ -5,7 +5,7 @@ import {
   type UploadResponse,
 } from "@xtc-toaster/contract";
 import { decodeImage, isPngOrJpeg } from "@xtc-toaster/lib";
-import { saveUpload } from "../repository/uploads";
+import { saveUpload } from "../../repositories";
 
 const uploadError = (error: UploadError["error"]) =>
   Response.json({ error } satisfies UploadError, { status: 400 });

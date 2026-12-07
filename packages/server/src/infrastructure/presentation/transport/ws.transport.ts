@@ -6,10 +6,10 @@ import {
   type RenderErrorMessage,
   type ServerMessage,
 } from "@xtc-toaster/contract";
-import { animationFormat, renderAnimation } from "../../application/render-animation";
-import { GraphError } from "../../application/run-graph";
-import { createAnimationJob, removeFile, removeFrames } from "../repository/animations";
-import { render } from "../workers/render-queue";
+import { animationFormat, renderAnimation } from "../../../application";
+import { GraphError } from "../../../application";
+import { createAnimationJob, removeFile, removeFrames } from "../../repositories";
+import { render } from "../../workers";
 
 // Renders run in a worker and can't be aborted → per connection one render
 // runs, at most one waits; a newer message replaces the waiting one. A render-animation is one long entry:

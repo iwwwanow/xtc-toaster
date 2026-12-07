@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { ServerMessage } from "@xtc-toaster/contract";
-import { enqueue, initialWsData } from "./ws";
+import { enqueue, initialWsData } from "./ws.transport";
 
 type ReadyState = Parameters<typeof enqueue>[0]["readyState"];
 

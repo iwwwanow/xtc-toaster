@@ -1,9 +1,9 @@
 import { mkdir } from "node:fs/promises";
-import { findAnimation, removeLeftoverFrames } from "../repository/animations";
-import { removeExpired, type UploadsLimits } from "../repository/uploads";
-import { createStaticHandler } from "./static";
-import { handleUpload } from "./upload";
-import { createWsHandler, initialWsData } from "./ws";
+import { findAnimation, removeLeftoverFrames } from "../../repositories";
+import { removeExpired, type UploadsLimits } from "../../repositories";
+import { createStaticHandler } from "../handlers";
+import { handleUpload } from "../handlers";
+import { createWsHandler, initialWsData } from "./ws.transport";
 
 export type ServerOptions = {
   port: number;

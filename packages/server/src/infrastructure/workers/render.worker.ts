@@ -1,8 +1,8 @@
 // Render worker: the whole render (runGraph + png encoding) off the main thread, see render-queue.ts
 import type { NodeId, ToastGraph } from "@xtc-toaster/contract";
-import { render } from "../../application/render";
-import { GraphError } from "../../application/run-graph";
-import { loadUpload } from "../repository/uploads";
+import { render } from "../../application";
+import { GraphError } from "../../application";
+import { loadUpload } from "../repositories";
 
 // `outPath` — the png goes to that file (a frame of an animation), not back in the reply
 export type RenderRequest = { graph: ToastGraph; uploadsDir: string; maxLayers?: number; outPath?: string };

@@ -2,9 +2,9 @@ import { describe, expect, test } from "bun:test";
 import { resolve } from "node:path";
 import { TOAST_GRAPH_VERSION, graphAtFrame, type BlendMode, type GraphEdge, type GraphNode, type GroupDefinition } from "@xtc-toaster/contract";
 import { imageFileToRawData } from "@xtc-toaster/lib";
-import { GraphError, RENDER_MAX_LAYERS_DEFAULT, focalLengthPx, percentPx, cornersQuad, runGraph } from "./run-graph";
+import { GraphError, RENDER_MAX_LAYERS_DEFAULT, focalLengthPx, percentPx, cornersQuad, runGraph } from "./run-graph.util";
 
-const FIXTURE_PATH = resolve(import.meta.dirname, "../../../lib/tests/fixtures/poppies.jpg");
+const FIXTURE_PATH = resolve(import.meta.dirname, "../../../../lib/tests/fixtures/poppies.jpg");
 const IMAGE_ID = "3f6c1a52-8e0b-4c1d-9a7e-2b5f4d6e8a90";
 const loadImage = () => imageFileToRawData(FIXTURE_PATH);
 

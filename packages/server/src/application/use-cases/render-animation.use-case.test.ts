@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { TOAST_GRAPH_VERSION, type AnimationNode, type ToastGraph } from "@xtc-toaster/contract";
-import { animationLength, renderAnimation } from "./render-animation";
+import { animationLength, renderAnimation } from "./render-animation.use-case";
 import { sequenceFrameName } from "@xtc-toaster/lib";
-import { GraphError } from "./run-graph";
+import { GraphError } from "../shared/run-graph.util";
 
 const animation = (data: Partial<AnimationNode["data"]> = {}): AnimationNode => ({
   id: "anim",

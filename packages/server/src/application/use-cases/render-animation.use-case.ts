@@ -1,7 +1,6 @@
 // The render-animation use case: one cycle of the graph's animation node — its timeline's window — → a gif or an mp4. Every frame is the
 // usual render of `graphAtFrame`, written as a png into a sequence on disk — the container's memory has no room
 // for the clip (docs/backlog/2026-11-06_animation-frames-in-memory.md) — then lib assembles the file from it.
-import { join } from "node:path";
 import {
   expandGroups,
   graphAtFrame,
@@ -12,7 +11,7 @@ import {
   type ToastGraph,
 } from "@xtc-toaster/contract";
 import { assembleGifFromFrames, assembleMp4FromFrames, sequenceFrameName } from "@xtc-toaster/lib";
-import { GraphError } from "./run-graph";
+import { GraphError } from "../shared/run-graph.util";
 
 // the frame cap when RENDER_MAX_FRAMES is unset
 export const RENDER_MAX_FRAMES_DEFAULT = 48;
@@ -71,7 +70,7 @@ export const renderAnimation = async ({
   // The sequence is numbered from 0 whatever frame it starts on — it is the file's cycle
   const plain = expandGroups(graph);
   for (let i = 0; i < count; i++) {
-    await renderFrameTo(graphAtFrame(plain, first + i), join(framesDir, sequenceFrameName(i)));
+    await renderFrameTo(graphAtFrame(plain, first + i), `${framesDir}/${sequenceFrameName(i)}`);
     onFrame?.(i + 1, count);
   }
   const length = animationLength({ fps, frames: count }, graph.export);
