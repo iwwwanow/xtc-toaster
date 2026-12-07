@@ -10,6 +10,9 @@
 
 - moved from 28.11: first the architecture refactor (`refactor/architecture`) and the manual tests, then 1.0
 - functionality is tested; the last tag is `v0.12.0` (19.11)
+- [ ] архитектурный остаток — `iwwwanow_architecture/docs/plans/2026-12-07_playbook-v1.4-and-service.md`:
+      плейбук 1.4, сервер (реестр кодов ошибок, хранилище и юс-кейсы), web (таймауты, id через порт,
+      нода анимации); отчёт аудита — `docs/backlog/2026-12-07_architecture-audit.md`
 
 ## readiness criteria
 
