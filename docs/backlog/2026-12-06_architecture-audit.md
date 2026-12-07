@@ -50,7 +50,7 @@ CI, гоняет те же три команды.
 | arch-doc-01 | `README.md:52-75` | пример lib использует снятый API: `mask`, `applyEffect`, `setTransform`, `setOpacity`; с 01.11 у `Layer` плоские методы (`selectBright`, `blur`, `move`, …) | безопасно |
 | arch-doc-01 | `README.md:9` | «1.0 planned for 28.11» — релиз перенесён на 07.12 (`docs/planning.md`) | безопасно |
 | arch-doc-01 | `CLAUDE.md:34` | «No linting tools are configured» — lint есть: `packages/web/eslint.config.js`, `bun run lint` в Dockerfile `test` и CI | безопасно |
-| arch-doc-01 | `CLAUDE.md:51` | «target structure … `docs/sprints/sprint-1.spec.md` (the spec wins over this file)» — спека спринта 1 описывает `web/src/session.svelte.ts`, `src/socket.ts`, `src/nodes/`, `server/src/run-graph.ts`; ни одного из путей нет | безопасно |
+| arch-doc-01 | `CLAUDE.md:51` | «target structure … `docs/backlog/sprints/sprint-1.spec.md` (the spec wins over this file)» — спека спринта 1 описывает `web/src/session.svelte.ts`, `src/socket.ts`, `src/nodes/`, `server/src/run-graph.ts`; ни одного из путей нет | безопасно |
 | arch-doc-01 | `docs/specs/segmentation.spec.ts:1` | файл `.spec.ts` из одного комментария-заглушки, кода в нём нет | безопасно |
 | arch-doc-01 | `docs/specs/lib.spec.md:7-40` | описывает как структуру проекта то, чего нет: `lib/infrastructure/ffi/*`, `lib-native/src/*.zig`; это план переезда, а не текущее устройство | обсуждаемое |
 | arch-doc-04 | корень репозитория | версия и профиль есть только у `packages/web`; профиль `lib` и `service` нигде не записан, корневого `AGENTS.md` нет | обсуждаемое |
@@ -110,9 +110,9 @@ CI, гоняет те же три команды.
    Предлагается: «внешний вызов не оставляет UI в вечном ожидании: таймаут, отмена или явное
    состояние недоступности; для длинной операции — прогресс, а не фиксированный срок». `minor`.
 4. **doc-01 — спеки закрытых спринтов.** Правило говорит «устаревший спек удаляется», но
-   `docs/sprints/sprint-1..7` — история, и удалять её нельзя. Доказательство: корневой `CLAUDE.md`
+   `docs/backlog/sprints/sprint-1..7` — история, и удалять её нельзя. Доказательство: корневой `CLAUDE.md`
    до сих пор отправляет читателя в `sprint-1.spec.md` как в текущую структуру. Предлагается
-   исключение: `docs/sprints/*` — история, источником истины не являются; живые документы
+   исключение: `docs/backlog/sprints/*` — история, источником истины не являются; живые документы
    ссылаются на код и `AGENTS.md`. `patch`.
 5. **bnd-03 — платформенные глобалы.** Правило перечисляет `node:*` / `Bun.*`, но молчит про Web
    API (`crypto`, `Date`, `performance`), которые тоже недетерминизм и платформа. Доказательство:

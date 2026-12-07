@@ -114,7 +114,7 @@ the output of a node may be linked to any number of nodes (xyflow allows several
 - [x] composers of 4 and 7 rows on a 2 MP picture under the prod limits (`read_only`, 512m, `cpu_shares: 256`): render time and cgroup `memory.peak` measured, peak < 512 MiB; numbers in `docs/diary/`; the prod `RENDER_MAX_LAYERS` set from them — 29.10 measured, 30.10 `8` in the prod compose
 - [x] uiu: the rule in `CLAUDE.md`, uiu a bun git dependency on a release tag (CI and the prod image build with it), the node frame hand-written from uiu tokens, existing buttons / selects / sliders / inputs styled from it, every hand-written style — `TODO(uiu)` + a backlog note — 30.10 (sliders became a hand-written number field, not uiu's range)
 - [ ] `bun run typecheck` and `bun run test` green; dev docker compose works; a `feat` release (`0.5.0`) reached prod by itself
-- [ ] QA list `docs/sprints/sprint-4.qa.md` checked by hand (like sprint 3)
+- [ ] QA list `docs/backlog/sprints/sprint-4.qa.md` checked by hand (like sprint 3)
 
 ### order (week plan)
 

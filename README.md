@@ -6,7 +6,7 @@
 
 Node editor for layer-based pixel processing. Upload a picture, build a toast — a graph `input → … → output` of effect, mask and transform nodes — the server renders it, download the png, export / import the toast as a file.
 
-Status: `0.x`, 1.0 planned for 07.12. Nodes — every single-layer operation lib has: hue noise, blur; hue / saturation / value mask; isolate channel; fill, tint, opacity; translate, rotate, scale, skew, perspective, homography, y-rotation. Plan and sprints — [`docs/planning.md`](docs/planning.md), [`docs/sprints/`](docs/sprints/).
+Status: `0.x`, 1.0 planned for 07.12. Nodes — every single-layer operation lib has: hue noise, blur; hue / saturation / value mask; isolate channel; fill, tint, opacity; translate, rotate, scale, skew, perspective, homography, y-rotation. Plan and sprints — [`docs/planning.md`](docs/planning.md), [`docs/backlog/sprints/`](docs/backlog/sprints/).
 
 ## Packages
 
@@ -46,7 +46,7 @@ docker build -t xtc-toaster .  # runtime
 docker run -p 3000:3000 xtc-toaster
 ```
 
-Server env: `PORT`, `HOST`, `UPLOADS_DIR`, `UPLOADS_TTL_HOURS` (24), `UPLOADS_MAX_TOTAL_MB` (512), `STATIC_DIR`.
+Server env: `PORT`, `HOST`, `UPLOADS_DIR`, `UPLOADS_TTL_HOURS` (24), `UPLOADS_MAX_TOTAL_MB` (512), `RENDER_MAX_LAYERS` (4), `RENDER_MAX_FRAMES` (48), `STATIC_DIR`.
 
 Releases: push to `master` → CI → semantic-release (`feat` → minor, `fix` → patch) → `ghcr.io/iwwwanow/xtc-toaster:<version>`.
 

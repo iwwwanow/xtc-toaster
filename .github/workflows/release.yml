@@ -1,6 +1,6 @@
 name: Release
 
-# any branch → test; master → test → release → docker (docs/sprints/sprint-3.spec.md, CI)
+# any branch → test; master → test → release → docker (docs/backlog/sprints/sprint-3.spec.md, CI)
 on:
   push:
     branches:

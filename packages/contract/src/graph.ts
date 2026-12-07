@@ -249,7 +249,7 @@ export const FactorNodeSchema = z.object({
   data: z.object({ factor: ranged(PARAMS.factor.factor) }),
 });
 
-// an instance of a group (docs/sprints/sprint-5.spec.md, «node groups»): `group` — the definition's id; `params` — this
+// an instance of a group (docs/backlog/sprints/sprint-5.spec.md, «node groups»): `group` — the definition's id; `params` — this
 // instance's own values of the exposed params by the group input's row id, a missing one — the inner node's value.
 // Linked: an edit inside changes every instance. One pixel in, one out, a param output per exposed param (the row id)
 export const GroupNodeSchema = z.object({

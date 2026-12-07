@@ -1,4 +1,4 @@
-# One file for CI and prod (docs/sprints/sprint-3.spec.md, slice: hosting).
+# One file for CI and prod (docs/backlog/sprints/sprint-3.spec.md, slice: hosting).
 #   docker build --target test .   — typecheck + lint + tests of every package, what CI runs
 #   docker build .                 — runtime image: bun server on top of lib sources + the web build
 # debian, not alpine: canvas prebuilds are glibc.

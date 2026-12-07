@@ -10,11 +10,14 @@
 
 - moved from 28.11: first the architecture refactor (`refactor/architecture`) and the manual tests, then 1.0
 - functionality is tested; the last tag is `v0.12.0` (19.11)
+- [ ] архитектурный остаток — `iwwwanow_architecture/docs/plans/2026-12-07_playbook-v1.4-and-service.md`:
+      плейбук 1.4, сервер (реестр кодов ошибок, хранилище и юс-кейсы), web (таймауты, id через порт,
+      нода анимации); отчёт аудита — `docs/backlog/2026-12-07_architecture-audit.md`
 
 ## readiness criteria
 
 - [x] public link available — 23.10: https://xtc-toaster.iwwwanow.ru
-- [ ] project works with all current backend filters — 23.10: every single-layer operation is a node (`feat/single-layer-nodes`, merged → `0.3.0`): batch 1 (blur, saturation / value mask, isolate channel, translate, rotate, scale) checked by the user by hand — works; batch 2 (skew, perspective, homography, fill, tint, opacity) checked by the user by hand 24.10 — works (`docs/sprints/sprint-3.qa.md`). Left for sprint 4: blend modes (need two layers)
+- [ ] project works with all current backend filters — 23.10: every single-layer operation is a node (`feat/single-layer-nodes`, merged → `0.3.0`): batch 1 (blur, saturation / value mask, isolate channel, translate, rotate, scale) checked by the user by hand — works; batch 2 (skew, perspective, homography, fill, tint, opacity) checked by the user by hand 24.10 — works (`docs/backlog/sprints/sprint-3.qa.md`). Left for sprint 4: blend modes (need two layers)
   - effects:
   1. noize (addHueNoise): случайно сдвигает hue каждого пикселя, сила сдвига задаётся deviationCoefficient (0–1). В ui — нода «hue noise»; переименование типа в `hueNoise` — `docs/backlog/2026-10-15_rename-noize-to-hue-noise.md`.
   2. blur (boxBlur): box blur с радиусом radius.
@@ -50,8 +53,8 @@
    - websocket-contract
    - datatypes
    - draft ui
-   - done 11.10: + noize slider (render on release), server render in a worker thread; live render while dragging → next release — `docs/sprints/sprint-1.spec.md`
-2. [x] 12.10-18.10. ui & one-layer toast — closed 16.10; replanned 12.10–13.10, spec `docs/sprints/sprint-2.spec.md`
+   - done 11.10: + noize slider (render on release), server render in a worker thread; live render while dragging → next release — `docs/backlog/sprints/sprint-1.spec.md`
+2. [x] 12.10-18.10. ui & one-layer toast — closed 16.10; replanned 12.10–13.10, spec `docs/backlog/sprints/sprint-2.spec.md`
    - 14.10: done — server renders the path input → output, node editor (menu drag & drop, link / unlink, delete), canvas, right panel (download png), errors visible in the ui, plain html look; left — hue mask (closes the minimum), y-rotation, export / import toast — `docs/diary/2026-10-14_sprint-2-path-render-node-editor.md`
    - 15.10: done — hue mask node (minimum closed), ui labels «hue noise» / «hue mask», one frame on input / output; left — y-rotation, export / import toast; rename `noize → hueNoise` before export ships (otherwise toast files need a migration) — `docs/diary/2026-10-15_hue-mask-node.md`
    - 15.10 evening: done — y-rotation node (lib transform → contract → server → web); left — before export ships (both change the toast file format):
@@ -79,7 +82,7 @@
 3. [x] 19.10-25.10. hosting - public access — closed 26.10: the sister's feedback in, manual review + refactoring → sprint 7
    - 1 week
    - user test
-   - 19.10: spec written — `docs/sprints/sprint-3.spec.md`: one image (Bun serves `dist`), CI test → semantic-release → ghcr, Renovate + doco-cd on `ru-timeweb`, uploads TTL + quota (disk budget 1–2 GB), user test — the sister, 3 pictures; stretch — the rest of the single-layer nodes first
+   - 19.10: spec written — `docs/backlog/sprints/sprint-3.spec.md`: one image (Bun serves `dist`), CI test → semantic-release → ghcr, Renovate + doco-cd on `ru-timeweb`, uploads TTL + quota (disk budget 1–2 GB), user test — the sister, 3 pictures; stretch — the rest of the single-layer nodes first
    - [x] 20.10: CI — test (`docker build --target test`) on every branch, `master` → semantic-release → ghcr; `v0.1.0` tagged by hand, first release `v0.1.1` (`ghcr.io/iwwwanow/xtc-toaster:0.1.1`, public)
    - [x] 21.10: app — `/healthz`, `HOST`, `STATIC_DIR`, uploads TTL + quota, image healthcheck; dev compose checked by hand (sprint 2 scenario), `feat/server-prod` merged → `0.2.0`
    - [x] infra: DNS, caddy `127.0.0.1:8097`, stack with `0.2.0` (`iwwwanow_infrastructure`, own branch) — 23.10: https://xtc-toaster.iwwwanow.ru live, scenario checked by the user, `healthy`, 2 MP render ~1 s, memory peak 212 MiB of 512 (cgroup `memory.peak`)
@@ -91,14 +94,14 @@
      - 22.10 decided: owo evix isn't pinned to `1.7.0` — updates, but only within `1.x` (`allowedVersions: "<2"` for `ghcr.io/iwwwanow/owo`)
    - [x] own test on prod — 23.10: the scenario by hand, 2 MP render ~1 s, memory peak 212 MiB of 512, the host keeps answering; `UPLOAD_MAX_MEGAPIXELS` stays 2
    - [x] user test (the sister) — 23.10 decided: async, by text (no call), open-form feedback; the message names the 2 MP limit and the EXIF rotation up front. 24.10: sent to her (on `0.4.0`), the feedback came the same evening (a +/− table) — written down and sorted 26.10: `docs/backlog/2026-10-26_sprint-3-user-test-feedback.md`; quick fixes → sprint 4 stretch 1
-   - [x] stretch 1 — the rest of the single-layer nodes: `feat/single-layer-nodes` merged 23.10 → `0.3.0` (13 nodes, beyond the spec's 7 — skew, perspective, homography, fill, tint, opacity added 23.10); batch 1 checked by hand 23.10, batch 2 — 24.10 (`docs/sprints/sprint-3.qa.md`, 2б)
+   - [x] stretch 1 — the rest of the single-layer nodes: `feat/single-layer-nodes` merged 23.10 → `0.3.0` (13 nodes, beyond the spec's 7 — skew, perspective, homography, fill, tint, opacity added 23.10); batch 1 checked by hand 23.10, batch 2 — 24.10 (`docs/backlog/sprints/sprint-3.qa.md`, 2б)
    - [x] favicon — 24.10: `feat/favicon` merged → `0.4.0`. Source — `packages/web/favicon/favicon.svg` (Inkscape, pages `light` / `dark`), a vite plugin generates ico / themed svg / apple-touch / manifest pngs on every dev start and build (sharp), nothing generated is committed
    - [x] app version in the bottom-right corner of the ui — 24.10, same branch: the docker job passes `APP_VERSION` (build arg) → vite `define`; dev / a local build — `dev`
    - [x] the next `feat` / `fix` release reaches prod by Renovate's own schedule, no dashboard checkbox — 24.10: `0.4.0` push 09:46 UTC → ghcr 09:48:58 → Renovate PR #7 09:49:41 (nobody ticked the box), automerged → prod 09:51 (favicon, `v0.4.0` in the corner, `/healthz` 200). `0.3.0` 23.10 went the same way, PR 4 h after the release
    - [ ] manual review + refactoring (server → contract → web → lib) — moved to the end of the sprint 24.10; 26.10 → sprint 7, the last week (the server's `run-graph` is rewritten in sprint 4 anyway)
    - 24.10 decided: no Renovate on this repo for now — infra is enough
    - details — `docs/diary/2026-10-21_sprint-3-ci-cd-and-server-prod.md`, `docs/diary/2026-10-23_sprint-3-public-link-renovate-rollback.md`, `docs/diary/2026-10-24_favicon-and-app-version.md` (+ infra: `iwwwanow_infrastructure/docs/diary/2026-10-23_xtc-toaster-stack-renovate-rbw.md`)
-4. [x] 26.10-01.11. two-layers toast — closed 01.11 (QA 2.4–7 not passed by hand → sprint 6); spec `docs/sprints/sprint-4.spec.md`, diagram `docs/sprints/sprint-4.diagram.d2`; planned 26.10, work starts 27.10 — `docs/diary/2026-10-26_sprint-4-planning.md`
+4. [x] 26.10-01.11. two-layers toast — closed 01.11 (QA 2.4–7 not passed by hand → sprint 6); spec `docs/backlog/sprints/sprint-4.spec.md`, diagram `docs/backlog/sprints/sprint-4.diagram.d2`; planned 26.10, work starts 27.10 — `docs/diary/2026-10-26_sprint-4-planning.md`
    - 1 week
    - ~~layer composing on output node~~ → a separate **composer** node: layer rows (handle, blend mode select, drag to reorder, `+` / `×`), the top row is the top layer; chains stay outside it. Composer as a group of nodes — `docs/backlog/2026-10-26_composer-as-node-group.md`
    - the graph is a DAG: one output → many links (fan-out), edges carry `targetHandle`; the server evaluates from the output with a memo per node
@@ -108,7 +111,7 @@
      - done 30.10 (`feat/uiu` → `0.6.0`): uiu classes on what exists, gaps in `app.css` with `TODO(uiu)` → `docs/backlog/2026-10-30_uiu-gaps-from-web.md`; on top, from the user's look: a blender-like number field instead of range sliders, node menu items as buttons, handles easier to hit (4px square out of the frame, hit area, `connectionRadius`) — `docs/diary/2026-10-30_uiu-number-field-handles.md`
      - [x] a link dropped onto a whole node connects to its input — `docs/backlog/2026-10-30_drop-link-onto-node.md` (stretch, after checking that the handles of 30.10 are enough) → 10.11 into sprint 5, before the release; done 10.11
    - prod `RENDER_MAX_LAYERS=8` (agreed 29.10): covers degas (7 layers), peak ~430 of 512 MiB; the limit is render time (~1.2 s per row, one worker per process), not memory — `docs/diary/2026-10-29_sprint-4-qa-and-measurement.md`. In the prod compose (`iwwwanow_infrastructure`, `stacks/ru-timeweb/xtc-toaster/compose.yml`) since 30.10 (infra `60bc170`)
-   - 29.10: QA sections 1 + 2.1–2.3 passed, the rest of QA → **sat 31.10** on `0.5.0` (`docs/sprints/sprint-4.qa.md`, test toasts `tests/toasts/`); measured → prod `RENDER_MAX_LAYERS=8` (below); `feat/composer` merged → `0.5.0` before QA ends (decided by the user 29.10)
+   - 29.10: QA sections 1 + 2.1–2.3 passed, the rest of QA → **sat 31.10** on `0.5.0` (`docs/backlog/sprints/sprint-4.qa.md`, test toasts `tests/toasts/`); measured → prod `RENDER_MAX_LAYERS=8` (below); `feat/composer` merged → `0.5.0` before QA ends (decided by the user 29.10)
    - from QA 29.10, done the same day before the merge (one contract change, both optional fields → `TOAST_GRAPH_VERSION` stays 1):
      - composer layer **name** — fixed to the layer (moves with the row, not `layer N` by position), renamable in the row
      - composer layer **`visible: boolean`** — an eye toggle in the row; a hidden row is skipped like an unlinked one (not evaluated, not counted in `RENDER_MAX_LAYERS`)
@@ -127,7 +130,7 @@
      - (#4) blend-modes: normal + add only
 5. [ ] 03.11-15.11. animation node with export
    - 2 weeks; 02.11 went to the server refactor and its review (see sprint 7)
-   - plan fixed 03.11: `docs/sprints/sprint-5.spec.md`, `sprint-5.diagram.d2`; details — `docs/diary/2026-11-03_sprint-5-planning.md`
+   - plan fixed 03.11: `docs/backlog/sprints/sprint-5.spec.md`, `sprint-5.diagram.d2`; details — `docs/diary/2026-11-03_sprint-5-planning.md`
    - 04.11: [x] contract — the node, param links, `validateGraph`, `graphAtFrame`, tests; the ws messages moved to the server step. Vertical scroll over the tracks removed — the node grows with them, handles and styles as they are now (`docs/backlog/2026-11-04_animation-tracks-vertical-scroll.md`). Keys count in frames — confirmed. Next — web, 05–08.11. Details — `docs/diary/2026-11-04_animation-contract.md`
    - a separate node without a pixel output, one track = one numeric param, linear, keys by hand in the ui
    - 04.11, decided: tracks as the `layers` rows — `+ track`, a new row on top, drag to reorder, the param comes by a wire. Keys outlive a shorter `frames` and a removed or rewired link: `frames` is only the render range, a frame clamps the value to the param's bounds. Both rules left `validateGraph`
@@ -140,7 +143,7 @@
    - [x] 07.11 web: `render animation` (off without a linked track with keys), `frame n / N` on the button, the gif downloads as `<toast>_<YYYYMMDD-HHmmss>.gif`, the editor and the animation node locked during an export; gifs on the server kept for good (decided 07.11, no TTL — only leftover frame directories are cleaned) — `docs/diary/2026-11-07_animation-export-web.md`
    - [x] 07.11 gif alpha: gif has 1-bit alpha, a semi-transparent frame blinked out — every frame is flattened onto white before the palette (`assembleGifFromFrames`, decided 07.11): a fade goes into white — `docs/diary/2026-11-07_animation-export-web.md`
    - [x] 08.11 toasts: degas animated — 24 tracks (3 `corners` × 6, 3 `move` × 2), 24 frames at 36 fps, a 15 s loop; at frame 0 still bit for bit with the script. Nodes arranged with elk (`arrange.ts`): after import / `?toast=` / clear and a button in the controls. The user ran it locally 09.11 — works. `docs/diary/2026-11-08_degas-animated-elk-arrange.md`
-   - [ ] 09.11 extension before the release (asked by the user) — `docs/sprints/sprint-5.spec.md`, «extension 09.11»; planning — `docs/diary/2026-11-09_sprint-5-extension-planning.md`:
+   - [ ] 09.11 extension before the release (asked by the user) — `docs/backlog/sprints/sprint-5.spec.md`, «extension 09.11»; planning — `docs/diary/2026-11-09_sprint-5-extension-planning.md`:
      - [x] 09.11 blender timeline, first half: the header (transport `start` / `‹ key` / `‹` / `play` / `›` / `key ›` / `end`, a frame field, fps / frames, `fit`), playhead drag on the ruler, zoom (fit by default, Ctrl+wheel, `fit`); text buttons instead of icons
      - [x] 09.11 key drag (whole frames, an occupied frame refused — the key waits on the last free one) and the summary diamonds' drag (the group's keys of that frame together)
      - [x] 09.11 the export panel keeps its width in every loop mode (asked by the user)
@@ -171,8 +174,8 @@
      - [x] 11.11 **factor** (`feat/value`) — a share 0–1 of each param's range (`min + v·(max − min)`), a node of its own next to value, wired the same way; value ↔ factor chain; a param wired into an empty factor gives it where it sits in its range — `docs/diary/2026-11-11_value-node.md`; 13.11 decided (the user): a position in the range — the meaning stays as it is, no `multiply` — `docs/backlog/2026-11-11_factor-meaning-range-or-multiply.md`
      - [x] 12.11 **groups** (`feat/groups`, merged 19.11 — `defd83e`, `v0.12.0`): contract + server 11.11 (`docs/diary/2026-11-11_node-groups.md`); web 12.11 — group from the selection (a toolbar over it: `group` / `ungroup` / `open`), the instance node (its group's name, exposed params as fields, `open`, double click), group input / output inside, `toast / name` (uiu breadcrumbs, the name renamable) and back, a viewport per level, the `groups` section of the left menu (drag out an instance, `×` on an unused group), undo / reload / export with groups — `docs/diary/2026-11-12_node-groups-web.md`. 13.11 done (decided 12–13.11, the user): a group's params are wires into the group input — rows like a delay's, one param per row (several → a `value` inside), named `node.param`, an unwired row exposes nothing and takes the instances' values / links out of it along; the output keeps pixels only; inside a group every field's param dot is on the left; no delay inside a group — `docs/diary/2026-11-13_group-params-by-wires.md`, `docs/backlog/2026-11-12_group-params-by-wires.md`; one canvas vs a level of its own — the level stays for now, the simplest — `docs/backlog/2026-11-12_groups-one-canvas-or-level.md`. Not in v1: the right-click menu on a selection
      - cut if behind: groups → 1.1, no migration needed (an optional field)
-   - [ ] `docs/sprints/sprint-5.qa.md`, sprint close
-   - stretch, after all of the above (07.11): manual ui pass — the user goes over the ui by hand and redraws it (`CLAUDE.md`, «Sprint process»); first in the stretch list of `docs/sprints/sprint-5.spec.md`
+   - [ ] `docs/backlog/sprints/sprint-5.qa.md`, sprint close
+   - stretch, after all of the above (07.11): manual ui pass — the user goes over the ui by hand and redraws it (`CLAUDE.md`, «Sprint process»); first in the stretch list of `docs/backlog/sprints/sprint-5.spec.md`
    - [x] extend contract
    - without live-preview
    - [x] render current frame view
@@ -185,7 +188,7 @@
    - 1 week
    - 3 toasts
    - new user test (+ the sister's cursor lag: Windows + Chrome)
-   - QA: every open item of `docs/sprints/sprint-*.qa.md` at once (sprint 4: sections 2.4–7; sprint 5 — its own list) — decided 01.11, confirmed 06.11: QA only at the end of the release, never during a sprint (`CLAUDE.md`)
+   - QA: every open item of `docs/backlog/sprints/sprint-*.qa.md` at once (sprint 4: sections 2.4–7; sprint 5 — its own list) — decided 01.11, confirmed 06.11: QA only at the end of the release, never during a sprint (`CLAUDE.md`)
    - final fixes
      - [x] 19.11 (the user) **nested groups + a delay inside a group** (`feat/nested-groups`, merged into master 19.11): an instance inside a group, any depth, a group can't hold itself; `group` / `ungroup` at any level, breadcrumbs `toast / outer / inner`; a delay inside, its row exposed straight into the group input (the param plays later); the animation stays one, at the root. Same branch: a value dropped onto a param wire goes into it; a track's curve (linear / constant / ease in / out / in-out); `cycle` — the timeline's window goes round for a delay (a trail looping one way); the window `start` / `end` on the animation node (the export's `frames` range it replaced is gone); no export fps, `stretch` tried and reverted — `docs/diary/2026-11-19_nested-groups-and-delay-inside.md`
      - [x] 18.11 (the user) a delay links into a value / factor: the param takes the driver's number `frames` later (contract `driverValues` reads it on `frame − shift`, like a track; a loop through a delay is still refused); a delay dropped onto a param wire goes into it through its first free row (`param → delay → track / value`, `insertOnLink`)

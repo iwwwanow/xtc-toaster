@@ -77,7 +77,7 @@ export const instanceOf = (graph: ToastGraph, id: NodeId): NodeId => {
 
 type End = { node: NodeId; handle?: string };
 
-// A plain graph out of one with groups (docs/sprints/sprint-5.spec.md, «node groups»): every instance becomes copies of
+// A plain graph out of one with groups (docs/backlog/sprints/sprint-5.spec.md, «node groups»): every instance becomes copies of
 // its definition's nodes (`<instance>/<inner>`, the instance's own param values written in), the inside's links copied;
 // a pixel link into an instance goes to what its groupInput feeds, one out of it leaves from what feeds its groupOutput
 // (groupInput → groupOutput straight — A → B); a param link out of an instance leaves what is wired into its row (a

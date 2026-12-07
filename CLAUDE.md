@@ -11,7 +11,7 @@ Dependencies: always the latest released version, pinned exactly (`"zod": "4.6.5
 ```bash
 bun install          # install workspace deps
 bun run typecheck    # each package's own `typecheck` via `bun run --filter` (one root tsconfig.json, packages extend it)
-bun run lint         # each package's own `lint` via `bun run --filter` (only web has one)
+bun run lint         # each package's own `lint` via `bun run --filter` (web and server: `@iwwwanow/eslint-config`)
 bun run test         # each package's own `bun test` via `bun run --filter`
 bun run toast-1      # bake toast-1 (degas) → baked/*.mp4
 bun run web:dev      # web: vite dev server, proxies /api + /ws to SERVER_HOST (default localhost:3000)
@@ -31,7 +31,7 @@ Versions (decided 01.11):
 - **toast format** (`TOAST_GRAPH_VERSION`) — stays `1` until 1.0, the format breaks freely without migrations (an old file → «not a toast file», a saved editor → the default graph). From 1.0 it is frozen: an optional field keeps the version, a breaking change is `+1` with a migration
 - **packages** — private, all `0.0.0`, versioned together with the app (one image, one deploy); contract gets its own semver only if web and server ever deploy apart (`docs/backlog/2026-10-19_split-web-server-contract.md`)
 
-Tests: `bun test` in `packages/lib` — unit tests sit next to the code (`*.test.ts`), integration/visual tests in `packages/lib/tests/`. The visual run writes every filter applied to `tests/fixtures/poppies.jpg` into `tests/output/` (gitignored, overwritten each run; `filters/_contact-sheet.png` shows all of them). Golden hashes of the toast-1 pipeline live in `tests/__snapshots__/` — update with `bun test --update-snapshots` only after an intentional change. `packages/server`: unit tests next to the code, integration in `tests/server.test.ts` (real `Bun.serve` on a random port, uploads into `tests/output/uploads`). `bun run lint` — ESLint in `packages/web` only (`packages/web/eslint.config.js`: boundaries, file names, packages); the other packages have no linter.
+Tests: `bun test` in `packages/lib` — unit tests sit next to the code (`*.test.ts`), integration/visual tests in `packages/lib/tests/`. The visual run writes every filter applied to `tests/fixtures/poppies.jpg` into `tests/output/` (gitignored, overwritten each run; `filters/_contact-sheet.png` shows all of them). Golden hashes of the toast-1 pipeline live in `tests/__snapshots__/` — update with `bun test --update-snapshots` only after an intentional change. `packages/server`: unit tests next to the code, integration in `tests/server.test.ts` (real `Bun.serve` on a random port, uploads into `tests/output/uploads`). `bun run lint` — ESLint in `packages/web` and `packages/server` (`@iwwwanow/eslint-config/web` and `/service`: boundaries, file names, packages); the other packages have no linter.
 
 Test toasts: `tests/toasts/*.json` (repo root) — graphs for checking the editor / render by hand, kept across sprints (never in `docs/`). Dev only: `http://localhost:5173/?toast=<name>` imports one on open, `?menu` — the page listing every one of them (the `menu` button top-left of the editor) (`vite.config.ts`, plugin `debug-toasts`). `packages/web/tests/test-toasts.test.ts` imports them all — `broken-*` must be refused. What each one checks — `tests/toasts/README.md`; a new one gets a row there.
 
@@ -39,16 +39,16 @@ Test toasts: `tests/toasts/*.json` (repo root) — graphs for checking the edito
 
 Bun workspace, packages in `packages/*`:
 
-- `lib` (`@xtc-toaster/lib`) — pixel processing, DDD-lite: `domain/` (entities, services, utils), `infrastructure/` (image I/O via `canvas`, ffmpeg video assembly), `application/` (`Toast` — stub). Not compiled: `main.ts` exports `.ts` source directly
+- `lib` (`@xtc-toaster/lib`) — pixel processing, DDD-lite: `domain/` (entities, services, utils), `infrastructure/` (image I/O via `canvas`, ffmpeg video assembly). Not compiled: `main.ts` exports `.ts` source directly
 - `contract` (`@xtc-toaster/contract`) — shared zod schemas / types: toast graph, ws messages, upload (unit tests next to the code)
 - `toasts` (`@xtc-toaster/toasts`) — toasts. Graph toasts are exported from the root barrel (`toast1degas`, `toast2signac`) — each a `toast.json` in its directory. `toast-1_degas/index.ts` is a CLI script on top of lib (runs on import — never import it from other packages, never put it into the barrel); its graph is `toast-1_degas/graph.ts`
 - `server` (`@xtc-toaster/server`) — `Bun.serve`: `POST /api/images` (upload into `assets/uploads/<imageId>`), `/ws` (render a `ToastGraph`, per-connection latest-wins queue). `src/index.ts` is the composition root (env → config → `createServer`). `application/shared/run-graph.util.ts` evaluates the graph (a DAG pulled from the output, `layers` rows → lib layers; one node type → one lib `Layer` method) on top of lib, `application/use-cases/render.use-case.ts` wraps it in `encodePng`. Pictures reach application through the `LoadImage` port (`run-graph.util.ts`), `infrastructure/workers/render.worker.ts` plugs `loadUpload` into it — application imports nothing from infrastructure. The whole render (`runGraph` + png encoding) runs in **one** worker thread (`infrastructure/workers/render-queue.worker.ts` → `render.worker.ts`) so ws messages reach the queue during a render — never a second worker that uses `canvas`: bun crashes (NAPI fatal error). HTTP/WS lives in `infrastructure/presentation/`, uploads files (quota / TTL / serialized save) in `infrastructure/repositories/uploads.repository.ts`. The server no longer touches `canvas` directly — the codec lives in `lib/infrastructure/image-codec.ts`
 
-- `web` (`@xtc-toaster/web`) — Svelte + Vite SPA on `@xyflow/svelte`: fixed graph from `toast2signac`, upload, ws render, png download. Three layers: `application/` (use cases — `use-cases/animation/`, `layers`, `delay`, `graph`, `groups`, `history`; `mappers/`, `shared/`), `infrastructure/repositories/` (toast file, render socket, image upload, file download), `presentation/` (`state/editor.store.svelte.ts` — the `Session` facade the ui speaks to, its state in sub-stores by responsibility (`flow`, `graph`, `playback`, `renderStore`, `export`, `io`, `groupStore`, `edits`, `animation`), `localization/` — the user texts, `components/{nodes,panels,controls,edges}`, `hooks/`, `layouts/`, `styles/`); `composition/` holds the per-layer assembly modules and `root.module.ts` (`composeApp(config)`), so `entrypoints/main.ts` only loads the config (`src/config.ts` — the one `import.meta.env` read), mounts the page and connects the socket (`index.html`), the root component is `entrypoints/app.entrypoint.svelte`. Never imports `lib`. Favicon: the source is `favicon/favicon.svg` (Inkscape, two opaque pages labeled `light` / `dark`); the plugin in `favicon/favicon.ts` generates ico / svg (theme via `prefers-color-scheme`) / apple-touch / manifest pngs (light page) on every dev start and build — nothing generated is committed
+- `web` (`@xtc-toaster/web`) — Svelte + Vite SPA on `@xyflow/svelte`: fixed graph from `toast2signac`, upload, ws render, png download. Three layers: `application/` (use cases — `use-cases/animation/`, `layers`, `delay`, `graph`, `groups`, `history`, `editor`; `entities/`, `mappers/`, `shared/`, `ports/` and `repositories/` — contracts only), `infrastructure/repositories/` (toast file, history, persist — the editor state), `infrastructure/adapters/` (render socket, image upload, file download), `infrastructure/presentation/` (`state/editor.store.svelte.ts` — the `Session` facade the ui speaks to, its state in sub-stores by responsibility (`flow`, `graph`, `playback`, `renderStore`, `export`, `io`, `groupStore`, `edits`, `animation`), `localization/` — the user texts, `components/{nodes,panels,controls,edges}`, `hooks/`, `layouts/`, `styles/`); `composition/` holds the per-layer assembly modules and `root.module.ts` (`composeApp(config)`), so `entrypoints/main.ts` only loads the config (`src/config.ts` — the one `import.meta.env` read), mounts the page and connects the socket (`index.html`), the root component is `entrypoints/app.entrypoint.svelte`. Never imports `lib`. Favicon: the source is `favicon/favicon.svg` (Inkscape, two opaque pages labeled `light` / `dark`); the plugin in `favicon/favicon.ts` generates ico / svg (theme via `prefers-color-scheme`) / apple-touch / manifest pngs (light page) on every dev start and build — nothing generated is committed
 
 Layer rules and the running layout plan — `packages/web/AGENTS.md`, `docs/backlog/2026-11-30_web-architecture.md`.
 
-Target structure, layer rules and the ws/http contract — `packages/web/AGENTS.md` and the code itself; sprint specs in `docs/sprints/` are history, not a source of truth.
+Target structure, layer rules and the ws/http contract — `packages/web/AGENTS.md` and the code itself; sprint specs in `docs/backlog/sprints/` are history, not a source of truth.
 
 ## Project-wide conventions
 
@@ -57,7 +57,7 @@ Target structure, layer rules and the ws/http contract — `packages/web/AGENTS.
 
 ## Sprint process
 
-- **QA runs once, at the end of the release** (sprint 6, before 28.11 — decided 01.11, confirmed 06.11). During a sprint nobody runs QA, and a sprint closes without it: each sprint only writes its `docs/sprints/sprint-N.qa.md` list, the open items of every list are run all at once at the end. Checks while implementing (tests, a headless browser) are not QA and stay
+- **QA runs once, at the end of the release** (sprint 6, before 28.11 — decided 01.11, confirmed 06.11). During a sprint nobody runs QA, and a sprint closes without it: each sprint only writes its `docs/backlog/sprints/sprint-N.qa.md` list, the open items of every list are run all at once at the end. Checks while implementing (tests, a headless browser) are not QA and stay
 - **The UI will be redrawn by the user by hand** (06.11). Until then the ui only has to work: no visual polish, no layout rework beyond what a feature needs
 
 ## UI styles — uiu first
@@ -89,7 +89,7 @@ Public surface is `domain/entities` + `domain/types`; services and utils are int
 
 ## Docs
 
-- `docs/sprints/` — current sprint spec + d2 diagram (`d2 --watch docs/sprints/sprint-1.diagram.d2 docs/sprints/sprint-1.diagram.svg`)
+- `docs/backlog/sprints/` — current sprint spec + d2 diagram (`d2 --watch docs/backlog/sprints/sprint-1.diagram.d2 docs/backlog/sprints/sprint-1.diagram.svg`)
 - `docs/backlog/` — open ideas, frozen plans, tech debt (native Zig + Skia backend, hot-loop allocations, lib tech debt, …)
 - `docs/diary/` — session logs
 - `docs/specs/` — lib specs
