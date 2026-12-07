@@ -1,22 +1,16 @@
 <script lang="ts">
   import { t } from "../../../localization";
-  import { Handle, Position, useUpdateNodeInternals, type NodeProps } from "@xyflow/svelte";
+  import { useUpdateNodeInternals, type NodeProps } from "@xyflow/svelte";
   import { tick } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
-  import { INTERPOLATIONS, timelineWindow, type AnimationTrack, type Interpolation } from "@xtc-toaster/contract";
+  import { timelineWindow } from "@xtc-toaster/contract";
   import {
-    AddKeyUseCase,
-    AddTrackUseCase,
-    KeyValueAtUseCase,
     MoveKeyUseCase,
     MoveKeysUseCase,
-    MoveRowUseCase,
     ParamBoundsOfUseCase,
     RemoveKeyUseCase,
     SetKeyValueUseCase,
-    SetTrackInterpolationUseCase,
     TimelineEndUseCase,
-    TrackLinkUseCase,
     TrackParamUseCase,
   } from "../../../../application";
   import { getEditorSession, type ViewNodeOf } from "../../state";
@@ -31,7 +25,6 @@
     movePlayhead,
     NODE_LABELS,
     numberField,
-    RowDrag,
     rulerLabels,
     selectedKeyOf,
     selectedTrackOf,
@@ -41,21 +34,15 @@
     type SelectedKey,
   } from "../../hooks";
   import { DRAG_THRESHOLD } from "../controls";
-  import { AnimationTransport } from "./animation";
+  import { AnimationChannels, AnimationTransport } from "./animation";
 
   // the animation rules and the timeline's helpers; the store and the stage-5 DI take over the instances
-  const addKey = new AddKeyUseCase();
-  const addTrack = new AddTrackUseCase();
-  const keyValueAt = new KeyValueAtUseCase();
   const moveKey = new MoveKeyUseCase();
-  const moveRow = new MoveRowUseCase();
   const moveKeys = new MoveKeysUseCase();
   const paramBoundsOf = new ParamBoundsOfUseCase();
   const removeKey = new RemoveKeyUseCase();
   const setKeyValue = new SetKeyValueUseCase();
-  const setTrackInterpolation = new SetTrackInterpolationUseCase();
   const timelineEnd = new TimelineEndUseCase();
-  const trackLink = new TrackLinkUseCase();
   const trackParam = new TrackParamUseCase();
 
   // the store of the editor this node is drawn in (editor.context.ts)
@@ -67,10 +54,7 @@
 
   // the handles are inside the rows — xyflow re-measures them once the rows change
   const updateNodeInternals = useUpdateNodeInternals();
-  const setTracks = (tracks: AnimationTrack[]) => {
-    setData({ tracks });
-    queueMicrotask(() => updateNodeInternals(id));
-  };
+  const remeasure = () => queueMicrotask(() => updateNodeInternals(id));
 
   // tracks grouped by the node they animate (blender's channel groups); a collapsed group keeps its summary row,
   // its tracks' handles move onto the legend's line. Collapsing is ui only, not in the toast
@@ -78,16 +62,8 @@
   const collapsed = new SvelteSet<string>();
   const toggleGroup = (group: string) => {
     if (!collapsed.delete(group)) collapsed.add(group);
-    queueMicrotask(() => updateNodeInternals(id));
+    remeasure();
   };
-  const groupOf = (index: number) => groups.find(({ rows }) => rows.some((row) => row.index === index))?.id;
-
-  // a track is dragged inside its group only — across groups the order means nothing
-  const drag = new RowDrag(
-    "application/x-xtc-animation-track",
-    (from, to) => setTracks(moveRow.execute(data.tracks, from, to)),
-    (from, to) => groupOf(from) === groupOf(to),
-  );
 
   let end = $derived(timelineEnd.execute(data));
   // the window (19.11, blender's start / end): what plays, renders, exports and, with `cycle`, goes round
@@ -145,12 +121,6 @@
   });
   const clampToParam = (value: number) => clampToBounds(value, selectedBounds);
 
-  const addKeyAt = (track: AnimationTrack) => {
-    const value = keyValueAt.execute(track, session.frame, session.trackParamValue(id, track.id));
-    if (value === null) return;
-    setData({ tracks: addKey.execute(data.tracks, track.id, session.frame, value) });
-    selected = { track: track.id, frame: session.frame };
-  };
   const moveSelectedKey = (frame: number) => {
     if (!selected) return;
     const tracks = moveKey.execute(data.tracks, selected.track, selected.frame, frame);
@@ -214,100 +184,16 @@
   <AnimationTransport {id} {data} {view} />
 
   <div class="animation__body">
-    <!-- outside the scroll: it would clip the handles, they stick out of the node's frame -->
-    <div class="animation__channels">
-      <div class="animation__row animation__head">
-        <button
-          class="nodrag btn_ai-generated btn-sm_ai-generated btn-dashed_ai-generated"
-          type="button"
-          title={t("animation.addTrackTitle")}
-          data-track-drop
-          disabled={locked}
-          onclick={() => setTracks(addTrack.execute(data.tracks))}>{t("animation.addTrack")}</button
-        >
-      </div>
-      {#each groups as group (group.id)}
-        {@const open = !collapsed.has(group.id)}
-        <!-- TODO(uiu): hand-written — a group of tracks in the node frame's look (.frame), nested -->
-        <fieldset class="animation__group">
-          <legend class="animation__group-legend">
-            <button
-              class="nodrag animation__toggle"
-              type="button"
-              title={open ? t("animation.collapse") : t("animation.expand")}
-              aria-expanded={open}
-              onclick={() => toggleGroup(group.id)}
-              ><span class="animation__toggle-mark">{open ? "▾" : "▸"}</span>{group.name}{open ? "" : ` (${group.rows.length})`}</button
-            >
-          </legend>
-          {#if !open}
-            <!-- the hidden rows' inputs sit on the legend's line, one over another: their wires still land -->
-            {#each group.rows as { track } (track.id)}
-              <Handle type="target" position={Position.Left} id={track.id} class="animation__group-handle" />
-            {/each}
-          {:else}
-            {#each group.rows as { track, index, name } (track.id)}
-              {@const linked = trackLink.execute(session.edges, id, track.id) !== undefined}
-              <div
-                class="nodrag animation__row"
-                role="listitem"
-                style:outline={drag.over === index && drag.dragged !== index ? "1px dashed currentColor" : "none"}
-                style:opacity={drag.dragged === index ? 0.4 : 1}
-                ondragover={drag.dragover(index)}
-                ondrop={drag.drop(index)}
-              >
-                <!-- the track's input, out of the node's left edge like a layers row's (past the group's frame too) -->
-                <Handle type="target" position={Position.Left} id={track.id} class="animation__track-handle" />
-                <span
-                  draggable={!locked}
-                  role="button"
-                  tabindex="-1"
-                  title={t("animation.reorderTitle")}
-                  style="cursor: grab; user-select: none"
-                  ondragstart={drag.start(index)}
-                  ondragend={drag.end}>⠿</span
-                >
-                <span class="animation__name" title={name}>{name}</span>
-                <!-- the track's curve between every two keys (interpolation, 19.11) -->
-                <select
-                  class="select_ai-generated input-sm_ai-generated animation__curve"
-                  aria-label={t("animation.curveAria", { name })}
-                  title={t("animation.interpolationTitle")}
-                  value={track.interpolation ?? "linear"}
-                  disabled={locked}
-                  onchange={({ currentTarget }) =>
-                    setData({ tracks: setTrackInterpolation.execute(data.tracks, track.id, currentTarget.value as Interpolation) })}
-                >
-                  {#each INTERPOLATIONS as interpolation (interpolation)}
-                    <option value={interpolation}>{interpolation.replaceAll("-", " ")}</option>
-                  {/each}
-                </select>
-                {#if linked}
-                  <button
-                    class="btn_ai-generated btn-sm_ai-generated"
-                    type="button"
-                    title={t("animation.addKeyTitle")}
-                    disabled={locked || track.keys.some((key) => key.frame === session.frame)}
-                    onclick={() => addKeyAt(track)}>{t("animation.addKey")}</button>
-                  >
-                {/if}
-                <button
-                  class="btn_ai-generated btn-sm_ai-generated"
-                  type="button"
-                  title={t("animation.removeTrackTitle")}
-                  disabled={locked}
-                  onclick={() => {
-                    session.removeTrack(id, track.id);
-                    queueMicrotask(() => updateNodeInternals(id));
-                  }}>×</button
-                >
-              </div>
-            {/each}
-          {/if}
-        </fieldset>
-      {/each}
-    </div>
-
+    <AnimationChannels
+      {id}
+      {data}
+      {groups}
+      {collapsed}
+      {toggleGroup}
+      {setData}
+      {remeasure}
+      bind:selected
+    />
     <div class="animation__timeline nowheel nodrag nopan" bind:clientWidth={view.width} {@attach wheel}>
       <div
         class="animation__content"
