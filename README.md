@@ -46,7 +46,7 @@ docker build -t xtc-toaster .  # runtime
 docker run -p 3000:3000 xtc-toaster
 ```
 
-Server env: `PORT`, `HOST`, `UPLOADS_DIR`, `UPLOADS_TTL_HOURS` (24), `UPLOADS_MAX_TOTAL_MB` (512), `STATIC_DIR`.
+Server env: `PORT`, `HOST`, `UPLOADS_DIR`, `UPLOADS_TTL_HOURS` (24), `UPLOADS_MAX_TOTAL_MB` (512), `RENDER_MAX_LAYERS` (4), `RENDER_MAX_FRAMES` (48), `STATIC_DIR`.
 
 Releases: push to `master` → CI → semantic-release (`feat` → minor, `fix` → patch) → `ghcr.io/iwwwanow/xtc-toaster:<version>`.
 
