@@ -24,13 +24,10 @@ import {
 import type { Session } from "./editor.store.svelte";
 
 const insertOnLinkUseCase = new InsertOnLinkUseCase();
-const leaveCopiesBehindUseCase = new LeaveCopiesBehindUseCase();
 const removeLayerUseCase = new RemoveLayerUseCase();
 const removeRowEdges = new RemoveRowEdgesUseCase();
 const withLinkUseCase = new WithLinkUseCase();
 const canConnectUseCase = new CanConnectUseCase();
-const createInstance = new CreateInstanceUseCase();
-const createNode = new CreateNodeUseCase();
 
 // The edits of the level on screen: a node from the menu, a param, a drag or a link — each one write through a use
 // case, one history step.
@@ -44,6 +41,9 @@ export class EditsState {
   private readonly deleteNodesUseCase: DeleteNodesUseCase;
   private readonly unlinkUseCase: UnlinkUseCase;
   private readonly connectLinkUseCase: ConnectLinkUseCase;
+  private readonly leaveCopiesBehindUseCase: LeaveCopiesBehindUseCase;
+  private readonly createInstance: CreateInstanceUseCase;
+  private readonly createNode: CreateNodeUseCase;
 
   constructor(session: Session) {
     this.store = session;
@@ -51,6 +51,11 @@ export class EditsState {
     this.deleteNodesUseCase = new DeleteNodesUseCase(session.repository);
     this.unlinkUseCase = new UnlinkUseCase(session.repository);
     this.connectLinkUseCase = new ConnectLinkUseCase(session.repository);
+    this.leaveCopiesBehindUseCase = new LeaveCopiesBehindUseCase(
+      session.idPort,
+    );
+    this.createInstance = new CreateInstanceUseCase(session.idPort);
+    this.createNode = new CreateNodeUseCase(session.idPort);
   }
 
   // a node from the left menu, dropped at a flow position — unlinked until the user links it, or dropped onto a
@@ -68,11 +73,11 @@ export class EditsState {
     const group = itemGroup(item);
     if (group !== null)
       return this.session.groupStore.canNest(group) && this.session.flow.groups.some(({ id }) => id === group)
-        ? createInstance.execute(group, position)
+        ? this.createInstance.execute(group, position)
         : null;
     if (item === "animation" && (this.session.graph.animationNode || this.session.flow.openGroup))
       return null;
-    return createNode.execute(item as MenuNodeType, position);
+    return this.createNode.execute(item as MenuNodeType, position);
   }
 
   // a node dragged onto a link and let go goes into it: A → node → B. A value onto a param link takes the param's
@@ -105,7 +110,11 @@ export class EditsState {
 
   // Alt + drag: copies left where the dragged nodes stood, with their links; the dragged ones go on as the copies
   leaveCopiesBehind(dragged: string[]) {
-    const result = leaveCopiesBehindUseCase.execute(this.session.flow.nodes, this.session.flow.edges, dragged);
+    const result = this.leaveCopiesBehindUseCase.execute(
+      this.session.flow.nodes,
+      this.session.flow.edges,
+      dragged,
+    );
     if (!result) return;
     this.session.flow.writeLevel(result.nodes, result.edges);
   }

@@ -4,7 +4,11 @@ import type { FlowEdge } from "../../entities";
 import { toFlow, toGraph } from "../../mappers/flow.mapper";
 import { LeaveCopiesBehindUseCase } from "./leave-copies-behind.use-case";
 
-const leaveCopiesBehind = new LeaveCopiesBehindUseCase();
+const ids = () => {
+  let n = 0;
+  return { generate: () => `c${++n}` };
+};
+const leaveCopiesBehind = (id = ids()) => new LeaveCopiesBehindUseCase(id);
 
 // in → nz → cmp:top, in → cmp:bottom, cmp → out; nz's param animated
 const flow = () => {
@@ -46,10 +50,6 @@ const flow = () => {
   });
   return toFlow(graph);
 };
-const ids = () => {
-  let n = 0;
-  return () => `c${++n}`;
-};
 const links = (edges: FlowEdge[]) =>
   edges
     .map(
@@ -63,7 +63,7 @@ const valid = (nodes: Parameters<LeaveCopiesBehindUseCase["execute"]>[0], edges:
 describe("leaveCopiesBehind", () => {
   test("one node: the copy left behind takes every link, the dragged one goes bare", () => {
     const { nodes, edges } = flow();
-    const result = leaveCopiesBehind.execute(nodes, edges, ["nz"], ids())!;
+    const result = leaveCopiesBehind().execute(nodes, edges, ["nz"])!;
     expect(result.nodes.map(({ id }) => id)).toEqual([
       ...nodes.map(({ id }) => id),
       "c1",
@@ -87,7 +87,7 @@ describe("leaveCopiesBehind", () => {
 
   test("several: links between them are kept and cloned between the copies, links out go to the copies", () => {
     const { nodes, edges } = flow();
-    const result = leaveCopiesBehind.execute(nodes, edges, ["nz", "cmp"], ids())!;
+    const result = leaveCopiesBehind().execute(nodes, edges, ["nz", "cmp"])!;
     expect(links(result.edges)).toEqual([
       "c1.deviationCoefficient>an:t",
       "c1>c2:top",
@@ -101,7 +101,7 @@ describe("leaveCopiesBehind", () => {
 
   test("the copy's data is its own", () => {
     const { nodes, edges } = flow();
-    const result = leaveCopiesBehind.execute(nodes, edges, ["cmp"], ids())!;
+    const result = leaveCopiesBehind().execute(nodes, edges, ["cmp"])!;
     const copy = result.nodes.find(({ id }) => id === "c1")!;
     expect(copy.data).not.toBe(nodes.find(({ id }) => id === "cmp")!.data);
   });
@@ -109,9 +109,9 @@ describe("leaveCopiesBehind", () => {
   test("input, output and animation are never copied — dragged alone, nothing", () => {
     const { nodes, edges } = flow();
     expect(
-      leaveCopiesBehind.execute(nodes, edges, ["in", "out", "an"], ids()),
+      leaveCopiesBehind().execute(nodes, edges, ["in", "out", "an"]),
     ).toBeNull();
-    const result = leaveCopiesBehind.execute(nodes, edges, ["in", "nz"], ids())!;
+    const result = leaveCopiesBehind().execute(nodes, edges, ["in", "nz"])!;
     expect(result.nodes).toHaveLength(nodes.length + 1);
     // the input only moves: its link to the dragged node is a link out of the copies, it goes to the one left
     expect(links(result.edges)).toContain("in>c1");

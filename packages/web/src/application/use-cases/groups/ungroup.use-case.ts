@@ -9,6 +9,7 @@ import {
   type FlowRoot,
 } from "../../entities";
 import { toGraph } from "../../mappers/flow.mapper";
+import type { IdPort } from "../../ports";
 
 // The instance back into its nodes (blender's Alt+G), in its level — the root or a group's inside: copies of its
 // group's inside under new ids — an inner instance stays an instance — its own param values written in, wired where
@@ -22,11 +23,12 @@ const cornerOf = (nodes: readonly FlowNode[]): FlowPosition => ({
 });
 
 export class UngroupUseCase {
+  constructor(private readonly id: IdPort) {}
+
   execute(
     root: FlowRoot,
     instanceId: string,
     level: string | null = null,
-    newId: () => string = () => crypto.randomUUID(),
   ): Ungrouped | null {
     const { groups } = root;
     const { nodes, edges } = levelIn(root, level);
@@ -35,7 +37,7 @@ export class UngroupUseCase {
     if (!instance || !group) return null;
     const renamed = new Map<string, string>();
     const id = (_: string, inner: string) => {
-      if (!renamed.has(inner)) renamed.set(inner, newId());
+      if (!renamed.has(inner)) renamed.set(inner, this.id.generate());
       return renamed.get(inner)!;
     };
     const graph = expandGroups(toGraph(nodes, edges, undefined, groups), {

@@ -2,12 +2,19 @@ import { describe, expect, test } from "bun:test";
 import { INITIAL_DATA, PARAMS } from "@xtc-toaster/contract";
 import { CreateNodeUseCase } from "./create-node.use-case";
 
-const createNode = new CreateNodeUseCase();
+const ids = (prefix = "n") => {
+  let n = 0;
+  return { generate: () => `${prefix}${++n}` };
+};
+const createNode = new CreateNodeUseCase(ids());
 
 describe("createNode", () => {
-  test("a uuid, the drop position and the initial params", () => {
-    const node = createNode.execute("colorNoise", { x: 10, y: 20 });
-    expect(node.id).toMatch(/^[0-9a-f-]{36}$/);
+  test("an id from the port, the drop position and the initial params", () => {
+    const node = new CreateNodeUseCase(ids()).execute("colorNoise", {
+      x: 10,
+      y: 20,
+    });
+    expect(node.id).toBe("n1");
     expect(node.position).toEqual({ x: 10, y: 20 });
     expect(node.data).toEqual({
       deviationCoefficient: PARAMS.colorNoise.deviationCoefficient.initial,

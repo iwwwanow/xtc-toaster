@@ -65,8 +65,9 @@ use case   → repository | port (application) → repository | adapter (infrast
 дело адаптера (`local-storage-persist.repository.ts`). Юс-кейсы — `save-editor` / `load-editor`; пауза
 300 мс перед записью — `infrastructure/presentation` (`workspace.layout.svelte`).
 
-Ещё три — то, что редактор берёт у сервера и у браузера: порты `application/ports/*.port.ts` с адаптерами
-`http-image-upload.adapter.ts`, `ws-render-socket.adapter.ts`, `browser-file-download.adapter.ts`:
+Ещё четыре — то, что редактор берёт у сервера, у браузера и у платформы: порты `application/ports/*.port.ts` с адаптерами
+`http-image-upload.adapter.ts`, `ws-render-socket.adapter.ts`, `browser-file-download.adapter.ts`,
+`crypto-id.adapter.ts`:
 
 - `image-upload.port.ts` — `upload(file)` → id картинки на сервере. Юс-кейс `upload-image` пишет id в
   input-узел корня; отказ сервера и молчание (30 с) — исключение, подпись для него — `infrastructure/presentation`
@@ -77,7 +78,10 @@ use case   → repository | port (application) → repository | adapter (infrast
   Открытый сокет — не ответ: молчание рендера ограничено 60 с, экспорта — 120 с между кадрами
   (`deadline.util.ts`, arch-rel-05);
 - `file-download.port.ts` — `save(blob, extension)`; имя файла (`xtc-toaster_<YYYYMMDD-HHmmss>.<ext>`) —
-  дело адаптера. Юс-кейсы — `download-file` (png рендера, gif / mp4 экспорта) и `export-toast` (тост-файл).
+  дело адаптера. Юс-кейсы — `download-file` (png рендера, gif / mp4 экспорта) и `export-toast` (тост-файл);
+- `id.port.ts` — `generate()` → новый id ноды, группы или связи; адаптер — `crypto.randomUUID()`. Порт в
+  конструкторе у пяти юс-кейсов (`create-node`, `group-selection`, `ungroup`, `create-instance`,
+  `leave-copies-behind`), платформенного дефолта в `application` нет (arch-bnd-03).
 
 ## Юс-кейс или хук
 

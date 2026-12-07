@@ -11,6 +11,7 @@ import type {
   FlowNode,
   FlowPosition,
   HistoryRepository,
+  IdPort,
   ImageUploadPort,
   Link,
   MenuItem,
@@ -40,6 +41,8 @@ export type SessionDependencies = {
   upload: ImageUploadPort;
   socket: RenderSocketPort;
   download: FileDownloadPort;
+  // new ids of the nodes, groups and links the editor makes
+  id: IdPort;
   // read once in src/config.ts, passed down from the entrypoint
   config: AppConfig;
 };
@@ -67,6 +70,7 @@ export class Session {
   readonly persist: PersistRepository;
   readonly uploadPort: ImageUploadPort;
   readonly downloadPort: FileDownloadPort;
+  readonly idPort: IdPort;
 
   readonly flow: FlowState;
   readonly graph: GraphState;
@@ -86,6 +90,7 @@ export class Session {
     upload,
     socket,
     download,
+    id,
     config,
   }: SessionDependencies) {
     this.repository = repository;
@@ -94,6 +99,7 @@ export class Session {
     this.persist = persist;
     this.uploadPort = upload;
     this.downloadPort = download;
+    this.idPort = id;
     this.appVersion = config.appVersion;
     this.menuHref = config.debugToastsUrl ? "/?menu" : undefined;
 

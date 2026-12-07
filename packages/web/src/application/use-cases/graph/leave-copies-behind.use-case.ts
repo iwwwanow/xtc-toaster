@@ -1,5 +1,6 @@
 import type { FlowEdge, FlowNode } from "../../entities";
 import { isFixed, toGraphEdge } from "../../mappers/flow.mapper";
+import type { IdPort } from "../../ports";
 import { linkId } from "../../shared/link.util";
 
 // Alt + drag a node — a copy, like Illustrator (28.10, 10.11): the original stays with its links, the copy goes with
@@ -9,15 +10,16 @@ import { linkId } from "../../shared/link.util";
 // input and output and animation (one per graph) are never copied — dragged along, they just move. A group's
 // instance is copied as another instance of the same group. The nodes and edges, or null — nothing to copy
 export class LeaveCopiesBehindUseCase {
+  constructor(private readonly id: IdPort) {}
+
   execute(
     nodes: FlowNode[],
     edges: FlowEdge[],
     dragged: readonly string[],
-    newId: () => string = () => crypto.randomUUID(),
   ): { nodes: FlowNode[]; edges: FlowEdge[] } | null {
     const copied = new Map<string, string>();
     for (const { id, type } of nodes)
-      if (dragged.includes(id) && !isFixed(type) && type !== "animation") copied.set(id, newId());
+      if (dragged.includes(id) && !isFixed(type) && type !== "animation") copied.set(id, this.id.generate());
     if (copied.size === 0) return null;
     const left = nodes.flatMap((node) => {
       const id = copied.get(node.id);

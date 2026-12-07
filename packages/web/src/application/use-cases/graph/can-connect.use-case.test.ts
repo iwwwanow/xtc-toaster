@@ -9,7 +9,11 @@ import { CreateNodeUseCase } from "./create-node.use-case";
 import { CanConnectUseCase } from "./can-connect.use-case";
 
 const canConnect = new CanConnectUseCase();
-const createNode = new CreateNodeUseCase();
+const ids = () => {
+  let n = 0;
+  return { generate: () => `n${++n}` };
+};
+const createNode = new CreateNodeUseCase(ids());
 
 // input fans out: one row straight, one through hue noise; the layers node into the output
 const fanOut = () => ({

@@ -4,12 +4,11 @@ import { validateGraph } from "@xtc-toaster/contract";
 import { toGraph } from "../../mappers/flow.mapper";
 import { UngroupUseCase } from "./ungroup.use-case";
 
-const ungroup = new UngroupUseCase();
-
 const ids = (prefix = "n") => {
   let n = 0;
-  return () => `${prefix}${++n}`;
+  return { generate: () => `${prefix}${++n}` };
 };
+const ungroup = (id = ids()) => new UngroupUseCase(id);
 const links = (edges: readonly FlowEdge[]) =>
   edges
     .map(
@@ -84,7 +83,7 @@ const root = () => ({
 
 describe("ungroup", () => {
   test("an instance back into its nodes under new ids, its own values in, wired where it stood", () => {
-    const result = ungroup.execute(root(), "inst", null, ids())!;
+    const result = ungroup().execute(root(), "inst", null)!;
     const move = result.nodes.find(({ id }) => id === "n1")!;
     expect(move.data).toEqual({ x: 9, y: 2 });
     expect(result.nodes.find(({ id }) => id === "n2")?.data).toEqual({
@@ -110,7 +109,7 @@ describe("ungroup", () => {
   });
 
   test("the inside keeps its layout, its corner where the instance stood", () => {
-    const result = ungroup.execute(root(), "inst", null, ids())!;
+    const result = ungroup().execute(root(), "inst", null)!;
     const position = (nodeId: string) =>
       result.nodes.find(({ id }) => id === nodeId)?.position;
     expect(position("n1")).toEqual({ x: 1000, y: 2000 });
@@ -118,6 +117,6 @@ describe("ungroup", () => {
   });
 
   test("not an instance — null", () => {
-    expect(ungroup.execute(root(), "v")).toBeNull();
+    expect(ungroup().execute(root(), "v")).toBeNull();
   });
 });

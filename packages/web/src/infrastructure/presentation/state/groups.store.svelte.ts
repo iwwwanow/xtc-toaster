@@ -7,8 +7,6 @@ import {
 } from "../../../application";
 import type { Session } from "./editor.store.svelte";
 
-const groupSelection = new GroupSelectionUseCase();
-const ungroupUseCase = new UngroupUseCase();
 const holds = new HoldsUseCase();
 
 // A group: the selection into one, an instance back into nodes, its name and whether it still holds an instance.
@@ -19,8 +17,13 @@ export class GroupsState {
     return this.store;
   }
 
+  private readonly groupSelection: GroupSelectionUseCase;
+  private readonly ungroupUseCase: UngroupUseCase;
+
   constructor(session: Session) {
     this.store = session;
+    this.groupSelection = new GroupSelectionUseCase(session.idPort);
+    this.ungroupUseCase = new UngroupUseCase(session.idPort);
   }
 
   // why the last `group` was refused — shown in the selection's toolbar until the selection changes
@@ -38,7 +41,12 @@ export class GroupsState {
       edges: flow.rootEdges,
       groups: flow.groups,
     };
-    const result = groupSelection.execute(root, selected, flow.level, undefined, sizes);
+    const result = this.groupSelection.execute(
+      root,
+      selected,
+      flow.level,
+      sizes,
+    );
     if ("error" in result) {
       this.groupError = result.error;
       return;
@@ -58,7 +66,7 @@ export class GroupsState {
       edges: flow.rootEdges,
       groups: flow.groups,
     };
-    const result = ungroupUseCase.execute(root, instance, flow.level);
+    const result = this.ungroupUseCase.execute(root, instance, flow.level);
     if (!result) return;
     flow.groups = result.groups;
     flow.rootNodes = result.nodes;
