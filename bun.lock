@@ -32,7 +32,7 @@
         "@xtc-toaster/lib": "workspace:*",
       },
       "devDependencies": {
-        "@iwwwanow/eslint-config": "1.6.0",
+        "@iwwwanow/eslint-config": "1.7.0",
         "@xtc-toaster/toasts": "workspace:*",
         "eslint": "10.16.0",
         "typescript": "6.0.3",
@@ -58,7 +58,7 @@
         "uiu": "github:iwwwanow/uiu#v0.3.0",
       },
       "devDependencies": {
-        "@iwwwanow/eslint-config": "1.4.0",
+        "@iwwwanow/eslint-config": "1.7.0",
         "@sveltejs/vite-plugin-svelte": "7.3.1",
         "eslint": "10.16.0",
         "sharp": "0.35.5",
@@ -164,7 +164,7 @@
 
     "@isaacs/nonrecursive-glob-match": ["@isaacs/nonrecursive-glob-match@1.1.0", "", {}, "sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw=="],
 
-    "@iwwwanow/eslint-config": ["@iwwwanow/eslint-config@1.6.0", "https://npm.pkg.github.com/download/@iwwwanow/eslint-config/1.6.0/1e684807119436163b9ff006d3a1ef68e542469e", { "dependencies": { "eslint-import-resolver-typescript": "4.4.5", "eslint-plugin-boundaries": "7.4.5", "eslint-plugin-check-file": "3.3.2", "eslint-plugin-import-x": "4.18.1", "eslint-plugin-svelte": "3.24.1", "typescript-eslint": "8.74.0" }, "peerDependencies": { "eslint": ">=9", "svelte": ">=5", "typescript": ">=4.8.4 <6.1.0" } }, "sha512-ApTBdiGs3ZLzIWSOqVl4fLujfNB78c8GsNMjWOR2Y5aA4RBQRAql/6m3ghAitiYA2n+j33RQCH27mHAKWqhXqg=="],
+    "@iwwwanow/eslint-config": ["@iwwwanow/eslint-config@1.7.0", "https://npm.pkg.github.com/download/@iwwwanow/eslint-config/1.7.0/54454aaf88c8d7f2340bb28dc63fb68e030811d7", { "dependencies": { "eslint-import-resolver-typescript": "4.4.5", "eslint-plugin-boundaries": "7.4.5", "eslint-plugin-check-file": "3.3.2", "eslint-plugin-import-x": "4.18.1", "eslint-plugin-svelte": "3.24.1", "typescript-eslint": "8.74.0" }, "peerDependencies": { "eslint": ">=9", "svelte": ">=5", "typescript": ">=4.8.4 <6.1.0" } }, "sha512-v3EKsmthxS2zWfZ8XSCFghSZfOdSQ6BO319YqELdWOJlcRT33x/rgjb05WU2bqfIYrsiQ2t8mLGsBa8MJo45SQ=="],
 
     "@jridgewell/gen-mapping": ["@jridgewell/gen-mapping@0.3.13", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.0", "@jridgewell/trace-mapping": "^0.3.24" } }, "sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA=="],
 
@@ -769,8 +769,6 @@
     "@typescript-eslint/eslint-plugin/ignore": ["ignore@7.0.17", "", {}, "sha512-0c3zcBRlWmcKhcIQWckzkYncJRv5HHB8O32wO/FcWL8DDXWDJgiEF6SX9ThbTv5h/eZ+xJK+VvDjjQ+cQJhp3Q=="],
 
     "@xtc-toaster/server/typescript": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
-
-    "@xtc-toaster/web/@iwwwanow/eslint-config": ["@iwwwanow/eslint-config@1.4.0", "https://npm.pkg.github.com/download/@iwwwanow/eslint-config/1.4.0/a63e6c4cdfb503accaa4efc4b91f37441998836b", { "dependencies": { "eslint-import-resolver-typescript": "4.4.5", "eslint-plugin-boundaries": "7.4.5", "eslint-plugin-check-file": "3.3.2", "eslint-plugin-import-x": "4.18.1", "eslint-plugin-svelte": "3.24.1", "typescript-eslint": "8.74.0" }, "peerDependencies": { "eslint": ">=9", "svelte": ">=5", "typescript": ">=4.8.4 <6.1.0" } }, "sha512-BGFFtZ9IFDhZpLZYcCBATjL2tc/hFW9DaT0+ynPfhmWCm72v0BUl5spWk3MC1q7/4HXx9v8FYR12T/wJkrWxVA=="],
 
     "@xtc-toaster/web/typescript": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
 
