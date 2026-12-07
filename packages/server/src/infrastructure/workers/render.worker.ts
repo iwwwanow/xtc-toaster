@@ -1,8 +1,9 @@
 // Render worker: the whole render (runGraph + png encoding) off the main thread, see render-queue.ts
 import type { ErrorKey, ErrorParams, NodeId, ToastGraph } from "@xtc-toaster/contract";
-import { render } from "../../application";
-import { GraphError } from "../../application";
+import { GraphError, RenderUseCase } from "../../application";
 import { loadUpload } from "../repositories";
+
+const renderUseCase = new RenderUseCase();
 
 // `outPath` — the png goes to that file (a frame of an animation), not back in the reply
 export type RenderRequest = { graph: ToastGraph; uploadsDir: string; maxLayers?: number; outPath?: string };
@@ -15,7 +16,11 @@ declare const self: Worker;
 self.onmessage = async ({ data: { graph, uploadsDir, maxLayers, outPath } }: MessageEvent<RenderRequest>) => {
   let reply: RenderReply;
   try {
-    const { png, width, height } = await render(graph, (imageId) => loadUpload(uploadsDir, imageId), maxLayers);
+    const { png, width, height } = await renderUseCase.execute(
+      graph,
+      (imageId) => loadUpload(uploadsDir, imageId),
+      maxLayers,
+    );
     if (outPath) await Bun.write(outPath, png);
     reply = outPath ? { width, height } : { width, height, png: png.toString("base64") };
   } catch (e) {

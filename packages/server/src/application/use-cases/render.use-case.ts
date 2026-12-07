@@ -3,7 +3,12 @@ import { encodePng } from "@xtc-toaster/lib";
 import type { ToastGraph } from "@xtc-toaster/contract";
 import { runGraph, type LoadImage } from "../shared/run-graph.util";
 
-export const render = async (graph: ToastGraph, loadImage: LoadImage, maxLayers?: number) => {
-  const { data, width, height } = await runGraph(graph, loadImage, maxLayers);
-  return { png: encodePng(data, { width, height }), width, height };
-};
+export class RenderUseCase {
+  execute(graph: ToastGraph, loadImage: LoadImage, maxLayers?: number) {
+    return runGraph(graph, loadImage, maxLayers).then(({ data, width, height }) => ({
+      png: encodePng(data, { width, height }),
+      width,
+      height,
+    }));
+  }
+}

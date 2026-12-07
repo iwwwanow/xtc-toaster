@@ -1,15 +1,12 @@
 import type { ServerWebSocket, WebSocketHandler } from "bun";
 import {
   ClientMessageSchema,
-  type ClientMessage,
   RequestIdSchema,
   type RenderErrorMessage,
   type ServerMessage,
+  type ToastGraph,
 } from "@xtc-toaster/contract";
-import { animationFormat, renderAnimation } from "../../../application";
-import { GraphError } from "../../../application";
-import { createAnimationJob, removeFile, removeFrames } from "../../repositories";
-import { render } from "../../workers";
+import { GraphError, type ExportAnimationUseCase } from "../../../application";
 
 // Renders run in a worker and can't be aborted → per connection one render
 // runs, at most one waits; a newer message replaces the waiting one. A render-animation is one long entry:
@@ -21,6 +18,18 @@ export type WsData = {
 };
 
 export const initialWsData = (): WsData => ({ busy: false, pending: null });
+
+// One render of the graph off the main thread — the render queue in front of the worker (render.worker.ts): the png
+// back, or none when `outPath` is given (an animation frame). The queue and its knobs are assembled in src/index.ts.
+export type RenderFrame = (request: {
+  graph: ToastGraph;
+  outPath?: string;
+}) => Promise<{ width: number; height: number; png?: string }>;
+
+export type WsOptions = {
+  render: RenderFrame;
+  exportAnimation: ExportAnimationUseCase;
+};
 
 type RenderError = Omit<RenderErrorMessage, "type">;
 
@@ -36,39 +45,9 @@ const readNodeId = (raw: unknown, path: PropertyKey[]): string | undefined => {
   return typeof id === "string" ? id : undefined;
 };
 
-export type RenderOptions = {
-  uploadsDir: string;
-  // linked layers rows over one render; unset — RENDER_MAX_LAYERS_DEFAULT
-  maxLayers?: number;
-  // frames of one render-animation; unset — RENDER_MAX_FRAMES_DEFAULT
-  maxFrames?: number;
-};
-
 type Send = (message: ServerMessage) => void;
 
-// each frame is its own entry in the render queue: renders of other connections wait one frame, not the clip
-const animate = async (graph: ClientMessage["graph"], requestId: number, send: Send, options: RenderOptions) => {
-  const { uploadsDir, maxLayers, maxFrames } = options;
-  const job = await createAnimationJob(uploadsDir, animationFormat(graph));
-  try {
-    await renderAnimation({
-      graph,
-      renderFrameTo: (graph, outPath) => render({ graph, uploadsDir, maxLayers, outPath }).then(() => {}),
-      framesDir: job.framesDir,
-      outputPath: job.filePath,
-      maxFrames,
-      onFrame: (frame, frames) => send({ type: "animation-progress", requestId, frame, frames }),
-    });
-  } catch (e) {
-    await removeFile(job);
-    throw e;
-  } finally {
-    await removeFrames(job);
-  }
-  return `/api/animations/${job.name}`;
-};
-
-const handleMessage = async (text: string, send: Send, options: RenderOptions): Promise<ServerMessage> => {
+const handleMessage = async (text: string, send: Send, options: WsOptions): Promise<ServerMessage> => {
   const error = (e: RenderError): ServerMessage => ({ type: "render-error", ...e });
 
   let raw: unknown;
@@ -93,10 +72,14 @@ const handleMessage = async (text: string, send: Send, options: RenderOptions): 
   const { graph } = parsed.data;
   try {
     if (parsed.data.type === "render-animation") {
-      const url = await animate(graph, parsed.data.requestId, send, options);
-      return { type: "animation-rendered", requestId: parsed.data.requestId, url };
+      // the url is the ws contract's business; the file's name comes from the use case
+      const { name } = await options.exportAnimation.execute({
+        graph,
+        onFrame: (frame, frames) => send({ type: "animation-progress", requestId: parsed.data.requestId, frame, frames }),
+      });
+      return { type: "animation-rendered", requestId: parsed.data.requestId, url: `/api/animations/${name}` };
     }
-    const { width, height, png } = await render({ graph, uploadsDir: options.uploadsDir, maxLayers: options.maxLayers });
+    const { width, height, png } = await options.render({ graph });
     // never without png: no outPath
     return { type: "rendered", requestId: parsed.data.requestId, width, height, png: png! };
   } catch (e) {
@@ -138,7 +121,7 @@ export const enqueue = (ws: Socket, text: string, handle: Handle): void => {
   void drain(ws, handle);
 };
 
-export const createWsHandler = (options: RenderOptions): WebSocketHandler<WsData> => ({
+export const createWsHandler = (options: WsOptions): WebSocketHandler<WsData> => ({
   data: initialWsData(),
   message(ws, message) {
     const text = typeof message === "string" ? message : message.toString();
