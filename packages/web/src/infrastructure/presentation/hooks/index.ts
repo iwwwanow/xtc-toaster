@@ -8,4 +8,5 @@ export * from "./number-field.hook";
 export * from "./row-drag.hook.svelte";
 export * from "./timeline.hook";
 export * from "./timeline-view.hook";
+export * from "./timeline-zoom.hook.svelte";
 export * from "./track-groups.hook";

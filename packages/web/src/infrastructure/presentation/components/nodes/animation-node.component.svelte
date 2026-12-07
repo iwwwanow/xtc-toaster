@@ -3,7 +3,7 @@
   import { Handle, Position, useUpdateNodeInternals, type NodeProps } from "@xyflow/svelte";
   import { tick } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
-  import { ANIMATION_FPS, INTERPOLATIONS, timelineWindow, type AnimationTrack, type Interpolation } from "@xtc-toaster/contract";
+  import { INTERPOLATIONS, timelineWindow, type AnimationTrack, type Interpolation } from "@xtc-toaster/contract";
   import {
     AddKeyUseCase,
     AddTrackUseCase,
@@ -22,29 +22,26 @@
   import { getEditorSession, type ViewNodeOf } from "../../state";
   import {
     blockedFrames,
-    clampPlayhead,
     clampToBounds,
     dragKeyTo,
-    fitPxPerFrame,
     frameAt,
     groupKeyFrames,
     keyFrameFits,
     localX,
+    movePlayhead,
     NODE_LABELS,
-    nextKeyFrame,
     numberField,
-    prevKeyFrame,
     RowDrag,
     rulerLabels,
     selectedKeyOf,
     selectedTrackOf,
+    TimelineZoom,
     trackGroups,
     wholeFrom,
-    windowFrom,
-    zoomPxPerFrame,
     type SelectedKey,
   } from "../../hooks";
   import { DRAG_THRESHOLD } from "../controls";
+  import { AnimationTransport } from "./animation";
 
   // the animation rules and the timeline's helpers; the store and the stage-5 DI take over the instances
   const addKey = new AddKeyUseCase();
@@ -95,37 +92,18 @@
   let end = $derived(timelineEnd.execute(data));
   // the window (19.11, blender's start / end): what plays, renders, exports and, with `cycle`, goes round
   let win = $derived(timelineWindow(data));
-  // a new window from its first and last frame; start 0 leaves the toast (setNodeData — setData would keep the field)
-  const setWindow = (first: number, last: number) => {
-    const { start: _, ...rest } = data;
-    session.setNodeData(id, { ...rest, ...windowFrom(first, last) });
-  };
-
-  // zoom — px a frame takes: fit (blender's View All) until Ctrl+wheel sets one; `fit` goes back to fit.
-  // The timeline's width in layout px (clientWidth isn't scaled by the canvas zoom)
-  let timelineWidth = $state(0);
-  let zoom = $state<number | null>(null);
-  let fit = $derived(fitPxPerFrame(timelineWidth, end));
-  let px = $derived(zoom ?? fit);
-  const frameX = (frame: number) => frame * px + px / 2;
+  // zoom — px a frame takes: fit (blender's View All) until Ctrl+wheel sets one; the header's `fit` goes back to fit
+  const view = new TimelineZoom(() => end);
 
   let locked = $derived(session.animationLocked);
   // the playhead moves while a render runs (latest-wins), not during an export
   let canMove = $derived(session.connected && session.exporting === null);
 
-  // the transport: every move stops play and stays in the window; null — nowhere to go
-  const go = (frame: number | null) => {
-    if (frame === null || !canMove) return;
-    session.stop();
-    session.setPlayhead(clampPlayhead(frame, data));
-  };
-  let prevKey = $derived(prevKeyFrame(data, session.frame));
-  let nextKey = $derived(nextKeyFrame(data, session.frame));
-
   // scrubbing, blender's: press on the ruler and drag — every whole frame passed is rendered (latest-wins)
   let scrubbing = false;
+  const go = (frame: number | null) => movePlayhead(session, data, frame, canMove);
   const scrubTo = (event: PointerEvent & { currentTarget: HTMLElement }) =>
-    go(frameAt(localX(event.clientX, event.currentTarget), px));
+    go(frameAt(localX(event.clientX, event.currentTarget), view.px));
   const onrulerdown = (event: PointerEvent & { currentTarget: HTMLElement }) => {
     if (!canMove || event.button !== 0) return;
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -147,10 +125,9 @@
       }
       event.preventDefault();
       const cursor = localX(event.clientX, element);
-      const at = (element.scrollLeft + cursor) / px;
-      const next = zoomPxPerFrame(px, event.deltaY < 0 ? 1 : -1, fit);
-      zoom = next;
-      void tick().then(() => (element.scrollLeft = at * next - cursor));
+      const at = (element.scrollLeft + cursor) / view.px;
+      view.step(event.deltaY < 0 ? 1 : -1);
+      void tick().then(() => (element.scrollLeft = at * view.px - cursor));
     };
     element.addEventListener("wheel", onwheel, { passive: false });
     return () => element.removeEventListener("wheel", onwheel);
@@ -205,7 +182,7 @@
     if (!keyDrag || !content) return;
     if (!keyDrag.dragging && Math.abs(event.clientX - keyDrag.x) < DRAG_THRESHOLD) return;
     keyDrag.dragging = true;
-    keyDrag.to = dragKeyTo(keyDrag.blocked, keyDrag.to, frameAt(localX(event.clientX, content), px));
+    keyDrag.to = dragKeyTo(keyDrag.blocked, keyDrag.to, frameAt(localX(event.clientX, content), view.px));
   };
   const onkeysup = () => {
     const drag = keyDrag;
@@ -234,93 +211,7 @@
 <fieldset class="frame frame_span-6 animation">
   <legend><h6>{NODE_LABELS.animation}</h6></legend>
 
-  <!-- blender's timeline header: the transport in the middle, the frame and the range on the right; text buttons
-       instead of its icons, the key in the title -->
-  <div class="animation__header">
-    <div class="animation__transport">
-      <button class="nodrag btn_ai-generated btn-sm_ai-generated" type="button" title={t("animation.startTitle")} disabled={!canMove} onclick={() => go(win.first)}>{t("animation.start")}</button>
-      <button class="nodrag btn_ai-generated btn-sm_ai-generated" type="button" title={t("animation.prevKeyTitle")} disabled={!canMove || prevKey === null} onclick={() => go(prevKey)}>{t("animation.prevKey")}</button>
-      <button class="nodrag btn_ai-generated btn-sm_ai-generated" type="button" title={t("animation.frameBackTitle")} disabled={!canMove} onclick={() => go(session.frame - 1)}>{t("animation.frameBack")}</button>
-      <button
-        class="nodrag btn_ai-generated btn-sm_ai-generated animation__play"
-        type="button"
-        title={session.playing ? t("animation.stopTitle") : t("animation.playTitle")}
-        disabled={!session.playing && (locked || !session.canRender)}
-        onclick={() => session.togglePlay()}>{session.playing ? t("animation.stop") : t("animation.play")}</button
-      >
-      <button class="nodrag btn_ai-generated btn-sm_ai-generated" type="button" title={t("animation.frameForwardTitle")} disabled={!canMove} onclick={() => go(session.frame + 1)}>{t("animation.frameForward")}</button>
-      <button class="nodrag btn_ai-generated btn-sm_ai-generated" type="button" title={t("animation.nextKeyTitle")} disabled={!canMove || nextKey === null} onclick={() => go(nextKey)}>{t("animation.nextKey")}</button>
-      <button class="nodrag btn_ai-generated btn-sm_ai-generated" type="button" title={t("animation.endTitle")} disabled={!canMove} onclick={() => go(win.last)}>{t("animation.end")}</button>
-    </div>
-    <label class="field__label_ai-generated" for="{id}-frame">{t("animation.frame")}</label>
-    <input
-      id="{id}-frame"
-      class="nodrag input_ai-generated input-sm_ai-generated animation__number"
-      type="number"
-      min={win.first}
-      max={win.last}
-      value={session.frame}
-      disabled={!canMove}
-      onchange={numberField(() => session.frame, wholeFrom(win.first, win.last), go)}
-    />
-    <label class="field__label_ai-generated" for="{id}-fps">{t("animation.fps")}</label>
-    <input
-      id="{id}-fps"
-      class="nodrag input_ai-generated input-sm_ai-generated animation__number"
-      type="number"
-      min={ANIMATION_FPS.min}
-      max={ANIMATION_FPS.max}
-      value={data.fps}
-      disabled={locked}
-      onchange={numberField(() => data.fps, wholeFrom(ANIMATION_FPS.min, ANIMATION_FPS.max), (fps) => setData({ fps }))}
-    />
-    <!-- the window, both ends included: start keeps the end, the end keeps the start -->
-    <label class="field__label_ai-generated" for="{id}-start" title={t("animation.startInputTitle")}>{t("animation.start")}</label>
-    <input
-      id="{id}-start"
-      class="nodrag input_ai-generated input-sm_ai-generated animation__number"
-      type="number"
-      min="0"
-      max={win.last}
-      value={win.first}
-      disabled={locked}
-      onchange={numberField(() => win.first, wholeFrom(0, win.last), (first) => setWindow(first, win.last))}
-    />
-    <label class="field__label_ai-generated" for="{id}-end" title={t("animation.endInputTitle")}>{t("animation.end")}</label>
-    <input
-      id="{id}-end"
-      class="nodrag input_ai-generated input-sm_ai-generated animation__number"
-      type="number"
-      min={win.first}
-      value={win.last}
-      disabled={locked}
-      onchange={numberField(() => win.last, wholeFrom(win.first), (last) => setWindow(win.first, last))}
-    />
-    <!-- the window goes round: a delay before start reads the cycle before — a trail loops seamlessly (19.11) -->
-    <label
-      class="nodrag checkbox_ai-generated"
-      title={t("animation.cycleTitle")}
-    >
-      <input
-        type="checkbox"
-        checked={data.cycle === true}
-        disabled={locked}
-        onchange={({ currentTarget }) => {
-          const { cycle: _, ...rest } = data;
-          // off leaves the toast — setData merges, it would keep the old field
-          session.setNodeData(id, currentTarget.checked ? { ...rest, cycle: true } : rest);
-        }}
-      />
-      {t("animation.cycle")}
-    </label>
-    <button
-      class="nodrag btn_ai-generated btn-sm_ai-generated"
-      type="button"
-      title={t("animation.fitTitle")}
-      disabled={zoom === null}
-      onclick={() => (zoom = null)}>{t("animation.fit")}</button
-    >
-  </div>
+  <AnimationTransport {id} {data} {view} />
 
   <div class="animation__body">
     <!-- outside the scroll: it would clip the handles, they stick out of the node's frame -->
@@ -417,11 +308,11 @@
       {/each}
     </div>
 
-    <div class="animation__timeline nowheel nodrag nopan" bind:clientWidth={timelineWidth} {@attach wheel}>
+    <div class="animation__timeline nowheel nodrag nopan" bind:clientWidth={view.width} {@attach wheel}>
       <div
         class="animation__content"
-        style:--frame-width="{px}px"
-        style:width="{end * px}px"
+        style:--frame-width="{view.px}px"
+        style:width="{end * view.px}px"
         role="group"
         aria-label={t("animation.keysAria")}
         bind:this={content}
@@ -443,8 +334,8 @@
           onpointerup={() => (scrubbing = false)}
           onpointercancel={() => (scrubbing = false)}
         >
-          {#each rulerLabels(end, px) as frame (frame)}
-            <span class="animation__label" style:left="{frameX(frame)}px">{frame}</span>
+          {#each rulerLabels(end, view.px) as frame (frame)}
+            <span class="animation__label" style:left="{view.frameX(frame)}px">{frame}</span>
           {/each}
         </div>
         {#each shownGroups as group (group.id)}
@@ -458,7 +349,7 @@
                   class:animation__key_selected={selected?.frame === frame && group.rows.some(({ track }) => track.id === selected?.track)}
                   class:animation__key_past={frame < win.first || frame > win.last}
                   type="button"
-                  style:left="{frameX(frame)}px"
+                  style:left="{view.frameX(frame)}px"
                   aria-label={t("animation.groupKeysAria", { name: group.name, frame })}
                   title={t("animation.groupKeysTitle", { frame, name: group.name })}
                   onpointerdown={onkeydown(
@@ -476,8 +367,8 @@
                     {@const frames = track.keys.map((key) => key.frame)}
                     <div
                       class="animation__span"
-                      style:left="{frameX(Math.min(...frames))}px"
-                      style:width="{(Math.max(...frames) - Math.min(...frames)) * px}px"
+                      style:left="{view.frameX(Math.min(...frames))}px"
+                      style:width="{(Math.max(...frames) - Math.min(...frames)) * view.px}px"
                     ></div>
                   {/if}
                   {#each track.keys as key (key.frame)}
@@ -486,7 +377,7 @@
                       class:animation__key_selected={selected?.track === track.id && selected.frame === key.frame}
                       class:animation__key_past={key.frame < win.first || key.frame > win.last}
                       type="button"
-                      style:left="{frameX(key.frame)}px"
+                      style:left="{view.frameX(key.frame)}px"
                       aria-label={t("animation.keyAria", { frame: key.frame })}
                       title={t("animation.keyTitle", { frame: key.frame, value: key.value })}
                       onpointerdown={onkeydown([track.id], key.frame, track.id)}
@@ -499,10 +390,10 @@
         {/each}
         <!-- outside the window: before start, past the end only as far as a key goes -->
         {#if win.first > 0}
-          <div class="animation__past animation__past_before" style:width="{win.first * px}px"></div>
+          <div class="animation__past animation__past_before" style:width="{win.first * view.px}px"></div>
         {/if}
-        <div class="animation__past" style:left="{(win.last + 1) * px}px"></div>
-        <div class="animation__playhead" style:left="{frameX(session.frame)}px"></div>
+        <div class="animation__past" style:left="{(win.last + 1) * view.px}px"></div>
+        <div class="animation__playhead" style:left="{view.frameX(session.frame)}px"></div>
       </div>
     </div>
   </div>

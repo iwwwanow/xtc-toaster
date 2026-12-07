@@ -45,6 +45,22 @@ export const clampPlayhead = (frame: number, window: Window): number => {
   return Math.max(first, Math.min(last, frame));
 };
 
+// what a move of the playhead needs of the store
+type Playback = { stop(): void; setPlayhead(frame: number): void };
+
+// a move of the playhead: play stops and the playhead stays in the window; nowhere to go (null, or a move is not
+// allowed) — nothing happens
+export const movePlayhead = (
+  playback: Playback,
+  data: Window,
+  frame: number | null,
+  canMove: boolean,
+): void => {
+  if (frame === null || !canMove) return;
+  playback.stop();
+  playback.setPlayhead(clampPlayhead(frame, data));
+};
+
 // play: the frame after this one, the window's last goes back to its first
 export const nextFrame = (frame: number, window: Window): number => {
   const { first, last } = timelineWindow(window);
