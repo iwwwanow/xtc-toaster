@@ -1,4 +1,4 @@
-import { UPLOAD_MAX_MEGAPIXELS } from "@xtc-toaster/contract";
+import { UploadErrorSchema } from "@xtc-toaster/contract";
 import {
   EmptyFlowUseCase,
   FromToastFileUseCase,
@@ -10,13 +10,7 @@ import {
 } from "../../../application";
 import { t } from "../../localization";
 import type { Session } from "./editor.store.svelte";
-
-const UPLOAD_ERRORS: Record<string, string> = {
-  // the server checks megapixels and bytes; MP read like MB (the sister's test), so one number in MB: a photo
-  // jpeg is ≈ 0.5 MB per MP — the pixel limit binds first. Approximate: a png of the same size passes at several MB
-  "too-large": t("store.uploadTooLarge", { megapixels: UPLOAD_MAX_MEGAPIXELS * 0.5 }),
-  "unsupported-format": t("store.uploadUnsupportedFormat"),
-};
+import { errorText } from "./message.util";
 
 // The editor's files and the server: the toast is saved (persist), a picture is uploaded, a toast is imported or
 // cleared. A replaced graph is arranged by Editor.
@@ -64,9 +58,11 @@ export class IoState {
       return true;
     } catch (error) {
       console.error("upload failed", error);
-      this.uploadError =
-        (error instanceof Error && UPLOAD_ERRORS[error.message]) ||
-        t("store.uploadFailed");
+      // the server refused the file with a key of the error registry (error.ts), anything else is a failed request
+      const rejected = UploadErrorSchema.safeParse(error instanceof Error ? error.cause : null);
+      this.uploadError = rejected.success
+        ? errorText(rejected.data)
+        : t("store.uploadFailed");
       return false;
     } finally {
       this.uploading = false;
@@ -99,7 +95,7 @@ export class IoState {
       if (!(error instanceof ToastFileError))
         console.error("toast import failed", error);
       this.importError =
-        error instanceof ToastFileError ? error.message : t("store.importFailed");
+        error instanceof ToastFileError ? errorText(error) : t("store.importFailed");
       return false;
     }
   }

@@ -2,7 +2,7 @@
   import { t } from "../../../localization";
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import { nodeLabel } from "../../hooks";
-  import { getEditorSession, type ViewNodeOf } from "../../state";
+  import { errorText, getEditorSession, type ViewNodeOf } from "../../state";
 
   // node data is not used here — state lives in session
   // the store of the editor this node is drawn in (editor.context.ts)
@@ -23,7 +23,7 @@
     <div class="field__hint_ai-generated">{t("output.uploadHint")}</div>
   {:else if session.renderError}
     <div class="field__error_ai-generated">
-      {#if errorNode}{errorNode}: {/if}{session.renderError.message}
+      {#if errorNode}{errorNode}: {/if}{errorText(session.renderError)}
     </div>
   {:else if session.rendered}
     <!-- rendered at the stored image size, shown scaled down -->

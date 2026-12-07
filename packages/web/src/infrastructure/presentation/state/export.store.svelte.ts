@@ -8,6 +8,7 @@ import {
 import { nodeLabel } from "../hooks";
 import { t } from "../../localization";
 import type { Session } from "./editor.store.svelte";
+import { errorText } from "./message.util";
 
 const animatedParams = new AnimatedParamsUseCase();
 
@@ -101,10 +102,9 @@ export class ExportState {
           ({ id }) =>
             id === (message.nodeId && instanceOf(this.session.graph.exportGraph, message.nodeId)),
         );
+        const text = errorText(message);
         this.endExport(
-          node
-            ? `${nodeLabel(node, this.session.flow.groups)}: ${message.message}`
-            : message.message,
+          node ? `${nodeLabel(node, this.session.flow.groups)}: ${text}` : text,
         );
         return;
       }

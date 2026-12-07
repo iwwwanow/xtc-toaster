@@ -116,7 +116,8 @@ use case   → repository | port (application) → repository | adapter (infrast
 `en.localization.json` с плоскими ключами `actions.downloadPng`, `t.localization.ts` с
 `t(key, params)` (`{name}` в шаблоне, отсутствующее значение — исключение),
 `t.localization.test.ts` — ключи и плейсхолдеры всех локалей совпадают, ни один ключ не забыт.
-Сообщения ошибок из `application` и сервера показываются как есть — им нужен код, а не текст.
+Сообщения об ошибках сервера и общих правил приходят как `{ key, params? }` из реестра
+`@xtc-toaster/contract` (`error.ts`); ui переводит их через `errorText`/`t` (`arch-txt-02`).
 
 ## Баррели
 

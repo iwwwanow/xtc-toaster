@@ -83,12 +83,12 @@ describe("uploadImage", () => {
     const before = repository.flow;
     const port: ImageUploadPort = {
       async upload() {
-        throw new Error("too-large");
+        throw new Error("upload.too_large");
       },
     };
     await expect(
       new UploadImageUseCase(repository, port).execute(new File([], "big.png")),
-    ).rejects.toThrow("too-large");
+    ).rejects.toThrow("upload.too_large");
     expect(repository.flow).toBe(before);
   });
 

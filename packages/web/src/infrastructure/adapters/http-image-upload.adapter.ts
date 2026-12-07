@@ -15,8 +15,9 @@ export class HttpImageUploadAdapter implements ImageUploadPort {
 
     if (response.status === 201)
       return UploadResponseSchema.parse(payload).imageId;
+    // the refusal as { key, params? } (error.ts) — the store renders it through t()
     const error = UploadErrorSchema.safeParse(payload);
-    throw new Error(error.success ? error.data.error : `http ${response.status}`, {
+    throw new Error(error.success ? error.data.key : `http ${response.status}`, {
       cause: payload,
     });
   }

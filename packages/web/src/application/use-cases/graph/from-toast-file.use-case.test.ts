@@ -6,6 +6,7 @@ import {
   type GraphNode,
 } from "@xtc-toaster/contract";
 import { toFlow, toGraph } from "../../mappers/flow.mapper";
+import type { MessageKey } from "../../shared";
 import { FromToastFileUseCase, ToastFileError } from "./from-toast-file.use-case";
 import { ToToastFileUseCase } from "./to-toast-file.use-case";
 
@@ -65,8 +66,8 @@ describe("fromToastFile", () => {
 
   const onlyInput = toast2signac.nodes.filter(({ type }) => type === "input");
   test.each([
-    ["not json", "{", "not a json file"],
-    ["another json", JSON.stringify({ hello: "world" }), "not a toast file"],
+    ["not json", "{", "toast.not_json"],
+    ["another json", JSON.stringify({ hello: "world" }), "toast.not_toast"],
     [
       "a param out of range",
       JSON.stringify({
@@ -77,17 +78,17 @@ describe("fromToastFile", () => {
             : node,
         ),
       }),
-      "not a toast file",
+      "toast.not_toast",
     ],
     [
       "a newer version",
       JSON.stringify({ ...toast2signac, version: 2 }),
-      "not a toast file",
+      "toast.not_toast",
     ],
     [
       "no output",
       JSON.stringify({ ...toast2signac, nodes: onlyInput, edges: [] }),
-      "a toast needs exactly one input and one output",
+      "error.one_input_output",
     ],
     [
       "two inputs",
@@ -95,7 +96,7 @@ describe("fromToastFile", () => {
         ...toast2signac,
         nodes: [...toast2signac.nodes, { ...onlyInput[0], id: "in2" }],
       }),
-      "a toast needs exactly one input and one output",
+      "error.one_input_output",
     ],
     [
       "a cycle",
@@ -106,7 +107,7 @@ describe("fromToastFile", () => {
           { id: "cmp-nz", source: "cmp", target: "nz" },
         ],
       }),
-      "the graph loops",
+      "error.graph_loop",
     ],
     [
       "duplicate ids",
@@ -116,11 +117,11 @@ describe("fromToastFile", () => {
           node.type === "selectColor" ? { ...node, id: "nz" } : node,
         ),
       }),
-      "duplicate node id",
+      "error.duplicate_node",
     ],
   ])("import rejects %s with a message for the ui", (_, text, message) => {
     expect(() => fromToastFile.execute(text, null)).toThrow(
-      new ToastFileError(message),
+      new ToastFileError(message as MessageKey),
     );
   });
 });

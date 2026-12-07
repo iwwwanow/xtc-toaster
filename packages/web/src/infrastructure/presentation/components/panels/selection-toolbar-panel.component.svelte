@@ -3,7 +3,7 @@
   import { untrack } from "svelte";
   import { isFixed } from "../../../../application";
   import { t } from "../../../localization";
-  import type { Session } from "../../state";
+  import { errorText, type Session } from "../../state";
 
   let { session }: { session: Session } = $props();
 
@@ -52,7 +52,7 @@
       {/if}
     </div>
     {#if session.groupError}
-      <div class="field__error_ai-generated selection-toolbar__error">{session.groupError}</div>
+      <div class="field__error_ai-generated selection-toolbar__error">{errorText(session.groupError)}</div>
     {/if}
   </NodeToolbar>
 {/if}

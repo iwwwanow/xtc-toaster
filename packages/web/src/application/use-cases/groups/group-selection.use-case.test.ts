@@ -7,6 +7,7 @@ import {
   type ToastGraph,
 } from "@xtc-toaster/contract";
 import { toFlow, toGraph } from "../../mappers/flow.mapper";
+import type { MessageKey } from "../../shared";
 import {
   GroupSelectionUseCase,
   type Grouped,
@@ -69,7 +70,7 @@ const links = (edges: readonly FlowEdge[]) =>
     .sort();
 const grouped = (selected: string[], graph = toast()): Grouped => {
   const result = groupSelection.execute(root(graph), selected, null, ids());
-  if ("error" in result) throw new Error(result.error);
+  if ("error" in result) throw new Error(result.error.key);
   return result;
 };
 const whole = ({
@@ -184,13 +185,13 @@ describe("groupSelection", () => {
   });
 
   test.each([
-    [[], "select the nodes to group"],
-    [["in", "bl"], "the input stays outside a group"],
-    [["anim"], "the animation stays outside a group"],
+    [[], "group.empty_selection"],
+    [["in", "bl"], "group.fixed_node"],
+    [["anim"], "group.fixed_node"],
     [["free"], null],
   ])("%j → %s", (selected, error) => {
     const result = groupSelection.execute(root(), selected, null, ids());
-    expect("error" in result ? result.error : null).toBe(error);
+    expect("error" in result ? result.error.key : null).toBe(error as MessageKey | null);
   });
 
   test("pixels from two sources, or out of two nodes — refused", () => {
@@ -215,18 +216,18 @@ describe("groupSelection", () => {
     expect(
       groupSelection.execute(root(graph), ["ly"], null, ids()),
     ).toEqual({
-      error: "a group takes pixels from one node",
+      error: { key: "group.pixels_in" },
     });
     expect(
       groupSelection.execute(root(graph), ["bl", "op"], null, ids()),
     ).toEqual({
-      error: "a group gives pixels out of one node",
+      error: { key: "group.pixels_out" },
     });
   });
 
   test("a param wired in from outside — refused", () => {
     expect(groupSelection.execute(root(), ["v"], null, ids())).toEqual({
-      error: "a param wired in from outside — wire it inside the group",
+      error: { key: "group.param_outside" },
     });
     // wired inside the selection — stays inside
     expect(
@@ -289,7 +290,7 @@ describe("groupSelection", () => {
   test("an instance in the selection nests: its param wired out — the outer group's row", () => {
     const first = grouped(["bl", "op"]);
     const result = groupSelection.execute(first, ["id2"], null, ids("n"));
-    if ("error" in result) throw new Error(result.error);
+    if ("error" in result) throw new Error(result.error.key);
     expect(result.groups.map(({ name }) => name)).toEqual([
       "group 1",
       "group 2",
@@ -327,7 +328,7 @@ describe("groupSelection", () => {
     // id1 group, id2 instance, id3 group input, id4 group output; now `op` inside id1 into a group of its own
     // n1 group, n2 instance, n3 its group input, n4 its group output
     const result = groupSelection.execute(first, ["op"], "id1", ids("n"));
-    if ("error" in result) throw new Error(result.error);
+    if ("error" in result) throw new Error(result.error.key);
     const [outer, inner] = result.groups;
     expect(inner!.nodes.map(({ id }) => id).sort()).toEqual(["n3", "n4", "op"]);
     // within group 1: bl → the new instance → group output; the instance's row exposed in group 1's row-1
@@ -365,7 +366,7 @@ describe("groupSelection", () => {
     expect(
       groupSelection.execute(first, ["id3", "bl"], "id1", ids()),
     ).toEqual({
-      error: "the group input stays outside a group",
+      error: { key: "group.fixed_node", params: { node: "group input" } },
     });
   });
 

@@ -3,6 +3,7 @@ import {
   HoldsUseCase,
   UngroupUseCase,
   type FlowNode,
+  type Message,
 } from "../../../application";
 import type { Session } from "./editor.store.svelte";
 
@@ -23,7 +24,7 @@ export class GroupsState {
   }
 
   // why the last `group` was refused — shown in the selection's toolbar until the selection changes
-  groupError = $state<string | null>(null);
+  groupError = $state<Message | null>(null);
 
   // the selected nodes of the level on screen into a new group, an instance in their place (groupSelection) — inside
   // a group it nests there; one step. `sizes` — what xyflow measured the selected nodes at, for the box they stand in

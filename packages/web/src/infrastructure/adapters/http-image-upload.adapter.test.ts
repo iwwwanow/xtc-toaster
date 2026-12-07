@@ -29,11 +29,11 @@ describe("HttpImageUploadAdapter", () => {
     );
   });
 
-  test("400 — the server's reason, as the message the ui makes a caption of", async () => {
-    answer(400, { error: "too-large" });
+  test("400 — the server's key, the ui renders its text", async () => {
+    answer(400, { key: "upload.too_large", params: { megapixels: 4 } });
     await expect(
       new HttpImageUploadAdapter().upload(file()),
-    ).rejects.toThrow("too-large");
+    ).rejects.toThrow("upload.too_large");
   });
 
   test("an answer that is no upload response — the status, nothing invented", async () => {

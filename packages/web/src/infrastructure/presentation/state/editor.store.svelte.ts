@@ -14,6 +14,7 @@ import type {
   ImageUploadPort,
   Link,
   MenuItem,
+  Message,
   PersistRepository,
   RenderSocketPort,
 } from "../../../application";
@@ -327,7 +328,7 @@ export class Session {
   get groupError() {
     return this.groupStore.groupError;
   }
-  set groupError(groupError: string | null) {
+  set groupError(groupError: Message | null) {
     this.groupStore.groupError = groupError;
   }
   groupSelected(selected: readonly string[], sizes?: SelectionSizes) {

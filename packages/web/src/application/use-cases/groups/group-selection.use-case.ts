@@ -8,6 +8,7 @@ import {
   type FlowRoot,
 } from "../../entities";
 import { scopeOf, toGraph } from "../../mappers/flow.mapper";
+import type { Message } from "../../shared";
 import { CreateInstanceUseCase } from "./create-instance.use-case";
 
 // A group made from the selected nodes of a level — the root or a group's inside, then the new group nests in it
@@ -62,11 +63,11 @@ export class GroupSelectionUseCase {
     level: string | null = null,
     newId: () => string = () => crypto.randomUUID(),
     sizes?: ReadonlyMap<string, Size>,
-  ): Grouped | { error: string } {
+  ): Grouped | { error: Message } {
     const { groups } = root;
     const { nodes, edges } = levelIn(root, level);
     const inside = nodes.filter(({ id }) => selected.includes(id));
-    if (inside.length === 0) return { error: "select the nodes to group" };
+    if (inside.length === 0) return { error: { key: "group.empty_selection" } };
     const ids = new Set(inside.map(({ id }) => id));
     const stays = inside.find(({ type }) =>
       ["input", "output", "animation", "groupInput", "groupOutput"].includes(
@@ -75,7 +76,10 @@ export class GroupSelectionUseCase {
     );
     if (stays)
       return {
-        error: `the ${FIXED_LABELS[stays.type] ?? stays.type} stays outside a group`,
+        error: {
+          key: "group.fixed_node",
+          params: { node: FIXED_LABELS[stays.type] ?? stays.type },
+        },
       };
 
     const within = edges.filter(
@@ -88,14 +92,12 @@ export class GroupSelectionUseCase {
       ({ source, target }) => ids.has(source) && !ids.has(target),
     );
     if (into.some(({ sourceHandle }) => sourceHandle))
-      return {
-        error: "a param wired in from outside — wire it inside the group",
-      };
+      return { error: { key: "group.param_outside" } };
     const sources = new Set(into.map(({ source }) => source));
-    if (sources.size > 1) return { error: "a group takes pixels from one node" };
+    if (sources.size > 1) return { error: { key: "group.pixels_in" } };
     const pixelOut = out.filter(({ sourceHandle }) => !sourceHandle);
     if (new Set(pixelOut.map(({ source }) => source)).size > 1)
-      return { error: "a group gives pixels out of one node" };
+      return { error: { key: "group.pixels_out" } };
     const paramOut = out.filter(({ sourceHandle }) => sourceHandle);
 
     // a row per param wired out (a param has one link out — the contract's «one track per param»)
@@ -190,7 +192,7 @@ export class GroupSelectionUseCase {
     const issue = validateGraph(
       scopeOf(next, null)(toGraph(next.nodes, next.edges)),
     );
-    if (issue) return { error: issue.message };
+    if (issue) return { error: { key: issue.key, params: issue.params } };
     return { ...next, group, instance };
   }
 

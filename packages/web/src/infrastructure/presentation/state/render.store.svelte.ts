@@ -1,9 +1,13 @@
-import { instanceOf, type RenderErrorMessage, type ServerMessage } from "@xtc-toaster/contract";
+import { instanceOf, type ServerMessage } from "@xtc-toaster/contract";
 import { RenderFrameUseCase, type RenderSocketPort } from "../../../application";
 import { nodeLabel } from "../hooks";
 import { t } from "../../localization";
 import { base64ToBlob } from "./rendered.util";
+import type { MessageParams } from "../../../application";
 import type { Session } from "./editor.store.svelte";
+
+// a key of the contract's error registry (error.ts) — every one is a text here
+type ServerMessageKey = Extract<ServerMessage, { type: "render-error" }>["key"];
 
 // The connection to the render socket and the last render: when the server is reachable, the png of the last request
 // or the error it answered with. The socket only carries messages; what they show lives here.
@@ -32,11 +36,9 @@ export class RenderState {
   rendering = $state(false);
   // png of the last sent requestId — output shows it, download saves the same bytes
   rendered = $state.raw<{ blob: Blob; url: string } | null>(null);
-  // render-error of the last sent requestId — the only error shown in the ui, the rest is console.error
-  renderError = $state.raw<Pick<
-    RenderErrorMessage,
-    "message" | "nodeId"
-  > | null>(null);
+  // render-error of the last sent requestId — the only error shown in the ui, the rest is console.error; the key
+  // names its text, `nodeId` the node to blame
+  renderError = $state.raw<{ key: ServerMessageKey; params?: MessageParams; nodeId?: string } | null>(null);
 
   canRender = $derived(this.connected && this.session.graph.imageId !== null);
   locked = $derived(
@@ -102,7 +104,11 @@ export class RenderState {
     console.error("render-error", message);
     // an issue inside an instance (`<instance>/<inner>`) is shown on the instance
     const nodeId = message.nodeId && instanceOf(this.session.graph.exportGraph, message.nodeId);
-    this.renderError = { message: message.message, ...(nodeId && { nodeId }) };
+    this.renderError = {
+      key: message.key,
+      ...(message.params && { params: message.params }),
+      ...(nodeId && { nodeId }),
+    };
     // the old picture no longer matches the graph
     this.setRendered(null);
   }

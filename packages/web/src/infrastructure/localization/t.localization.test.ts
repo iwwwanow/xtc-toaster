@@ -1,12 +1,17 @@
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { ERROR_PARAMS } from "@xtc-toaster/contract";
+import { EDITOR_TEXT_PARAMS } from "../../application";
 import { t, type TextKey } from "./t.localization";
 
 const DIR = import.meta.dir;
 const FILES = readdirSync(DIR).filter((name) => name.endsWith(".localization.json"));
 const read = (file: string) => JSON.parse(readFileSync(resolve(DIR, file), "utf8")) as Record<string, string>;
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map(([, name]) => name).sort();
+
+// every message that crosses a layer boundary (arch-txt-02): the contract registry plus the editor's own keys
+const registry: Record<string, readonly string[]> = { ...ERROR_PARAMS, ...EDITOR_TEXT_PARAMS };
 
 describe("localization", () => {
   test("found", () => expect(FILES.length).toBeGreaterThan(0));
@@ -28,6 +33,15 @@ describe("localization", () => {
     for (const key of Object.keys(base)) expect(placeholders(texts[key]!), key).toEqual(placeholders(base[key]!));
   });
 
+  test("the message registry has a text here, with exactly its placeholders", () => {
+    const texts = read("en.localization.json");
+    for (const [key, params] of Object.entries(registry)) {
+      const text = texts[key];
+      expect(typeof text, key).toBe("string");
+      expect(placeholders(text!), key).toEqual([...params].sort());
+    }
+  });
+
   test("a placeholder gets its value", () => {
     expect(t("selection.groupTitle")).toBe("the selected nodes into a group");
     expect(t("groupPanel.backTo", { name: "group 2" })).toBe("back to group 2");
@@ -44,7 +58,10 @@ describe("localization", () => {
       .map((name) => readFileSync(resolve(DIR, "../..", name), "utf8"))
       .join("\n");
     const texts = read("en.localization.json");
-    for (const key of Object.keys(texts) as TextKey[])
+    for (const key of Object.keys(texts) as TextKey[]) {
+      // a registry key is reached through its message ({ key }), not a literal in a component
+      if (key in registry) continue;
       expect(source.includes(`"${key}"`), `unused localization key "${key}"`).toBe(true);
+    }
   });
 });
