@@ -92,7 +92,7 @@ Not decided, on purpose. Each one first, before the code that depends on it:
 - `render animation` downloads a gif that plays the keys, `reps` / `seconds` work and exclude each other
 - degas animated exports on the prod limits with no OOM (`docker compose` with `mem_limit` or prod), the numbers in the diary
 - a toast with animation survives export → import → reload
-- `docs/sprints/sprint-5.qa.md` written (run in sprint 6)
+- `docs/backlog/sprints/sprint-5.qa.md` written (run in sprint 6)
 
 ### order
 

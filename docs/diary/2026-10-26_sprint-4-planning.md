@@ -1,6 +1,6 @@
 # 2026-10-26 — планирование спринта 4 (composer)
 
-Сессия планирования. Исходные данные: заглушка `docs/sprints/sprint-4.spec.md` на 5 строк, пункт 4 в `docs/planning.md` и схема `sprint-4.diagram.d2` с TODO пользователя (коммит `000a74c`). Код не трогали. Итог: полная спека (`docs/sprints/sprint-4.spec.md`), переписанная схема (+ svg), закрытый спринт 3, правило uiu в `CLAUDE.md`, три бэклога.
+Сессия планирования. Исходные данные: заглушка `docs/backlog/sprints/sprint-4.spec.md` на 5 строк, пункт 4 в `docs/planning.md` и схема `sprint-4.diagram.d2` с TODO пользователя (коммит `000a74c`). Код не трогали. Итог: полная спека (`docs/backlog/sprints/sprint-4.spec.md`), переписанная схема (+ svg), закрытый спринт 3, правило uiu в `CLAUDE.md`, три бэклога.
 
 ## Несоответствия и дыры, которые нашлись
 
@@ -33,7 +33,7 @@
 
 ## Что дальше
 
-Ничего из спринта 4 в коде ещё не начато, всё лежит в документах: спека `docs/sprints/sprint-4.spec.md`, схема `sprint-4.diagram.d2` / `.svg`, правило uiu в `CLAUDE.md`.
+Ничего из спринта 4 в коде ещё не начато, всё лежит в документах: спека `docs/backlog/sprints/sprint-4.spec.md`, схема `sprint-4.diagram.d2` / `.svg`, правило uiu в `CLAUDE.md`.
 
 Завтра (27.10) — ветка `feat/composer`, шаг 1 из «order» спеки:
 

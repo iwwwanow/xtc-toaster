@@ -69,7 +69,7 @@ doco-cd в логах ругается «skipping file that could not be decrypt
 Ветка `feat/single-layer-nodes`, двумя партиями, по образцу hue mask: params + схема в contract → `run-graph.ts` → нода в web + меню, тесты на схему (границы, шаг за границу → ошибка на param) и рендер на poppies.
 
 - Партия 1 (из спеки): blur, saturation mask, value mask, isolate channel, translate, rotate, scale. Пользователь проверил руками — всё работает.
-- Партия 2 (решено по ходу — «добавь всё, что есть в lib»): skew, perspective, homography, fill, tint, opacity. Проверено автотестами и в headless Chrome; ручная проверка — раздел 2б `docs/sprints/sprint-3.qa.md`, пользователь смержил до неё.
+- Партия 2 (решено по ходу — «добавь всё, что есть в lib»): skew, perspective, homography, fill, tint, opacity. Проверено автотестами и в headless Chrome; ручная проверка — раздел 2б `docs/backlog/sprints/sprint-3.qa.md`, пользователь смержил до неё.
 - Не нодами остались только blend modes — им нужны два слоя (спринт 4).
 
 Решения (для оценки — раздел 6 QA):
@@ -89,6 +89,6 @@ doco-cd в логах ругается «skipping file that could not be decrypt
 ## Остаток спринта 3 (до 25.10)
 
 1. Отправить сообщение сестре, её отзыв — в `docs/diary/`, список правок интерфейса — на спринты 4+. Теперь в меню 16 нод — сообщение стоит дополнить (или оставить как есть: в нём про цепочку и меню в общем виде).
-2. QA партии 2 нод (раздел 2б `docs/sprints/sprint-3.qa.md`) — уже на проде после релиза `0.3.0`.
+2. QA партии 2 нод (раздел 2б `docs/backlog/sprints/sprint-3.qa.md`) — уже на проде после релиза `0.3.0`.
 3. DoD «красные тесты → нет релиза» — по `release.yml` гарантировано (`release` needs `test`), вживую не проверялось.
 4. Stretch: ревью кода, Renovate на этом репо, favicon, версия в углу.

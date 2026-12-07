@@ -9,7 +9,7 @@
 - рефакторинг `packages/lib/domain/services/` под новую архитектуру — **до** переноса, не одновременно
 - биндинг-слой `packages/lib/infrastructure/ffi/*.binding.ts`: handle-паттерн и contract-test на рассинхрон сигнатур
 - Bun-инфра: dev-loop через `watchexec`, `lib-native` как Zig-пакет вне npm-воркспейса, собирается в `.so`/`.dylib`
-- замена `node-canvas` (декодирование и кодирование изображений) на Skia (`SkCodec` и энкодеры через Zig), без второй нативной зависимости на ту же задачу. Заодно закроет webp и поворот по EXIF, которые `canvas` не умеет (см. `docs/sprints/sprint-1.spec.md`)
+- замена `node-canvas` (декодирование и кодирование изображений) на Skia (`SkCodec` и энкодеры через Zig), без второй нативной зависимости на ту же задачу. Заодно закроет webp и поворот по EXIF, которые `canvas` не умеет (см. `docs/backlog/sprints/sprint-1.spec.md`)
 - последним и с низким приоритетом: `package.json` для `packages/lib` и GitHub Actions на сборку npm-пакета
 
 Когда интерфейс обкатается: замерить задержку рендера и переключить сервер на нативный бэк через границу рендера — `docs/backlog/2026-10-06_render-boundary.md`.

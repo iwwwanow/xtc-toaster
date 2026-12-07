@@ -4,7 +4,7 @@
 
 **Находки ревью, которые не брали в работу**
 
-- **Спека и backlog описывают старые пути.** `docs/sprints/sprint-1.spec.md:162` всё ещё про `src/run-graph.ts` и `src/render.ts`, хотя по `CLAUDE.md` спека главнее него. Хуже всего в `2026-10-11_render-pipeline-evolution.md`: `render.ts` там означает очередь, а теперь это `application/render.ts` с другой сигнатурой. Старые пути есть и в `render-boundary`, `decoded-source-cache`, `run-graph-mixed-responsibilities` и других заметках.
+- **Спека и backlog описывают старые пути.** `docs/backlog/sprints/sprint-1.spec.md:162` всё ещё про `src/run-graph.ts` и `src/render.ts`, хотя по `CLAUDE.md` спека главнее него. Хуже всего в `2026-10-11_render-pipeline-evolution.md`: `render.ts` там означает очередь, а теперь это `application/render.ts` с другой сигнатурой. Старые пути есть и в `render-boundary`, `decoded-source-cache`, `run-graph-mixed-responsibilities` и других заметках.
 - **Дублирование кодека в lib.** `rawDataToImageFile` повторяет `encodePng`. Новый `decodePixels` добавил второй такой случай: `imageFileToRawData` при `scale = 1` делает то же самое. При замене на Skia копии могут разойтись.
 - **`return evicted.length` в `makeRoom`** никто не читает: либо убрать, либо логировать вытеснения, как истёкшие файлы.
 - **У `application/` нет barrel `index.ts`**, импорты идут в `run-graph` и `render` напрямую. Правило из `CLAUDE.md` можно понимать по-разному: решить, нужен ли он внутри пакета.
@@ -22,5 +22,5 @@
 **Окружение и процесс**
 
 - **Старый симлинк `packages/server/node_modules/canvas` (от 10.10) всё ещё лежит локально.** Он уже скрыл поломку чистой установки и скроет следующую такую же. Лечится чистым `bun install`; а локальный зелёный прогон после правки зависимостей ничего не доказывает, проверять надо через `docker build --target test .`.
-- **Итоговая раскладка слоёв не решена.** В черновике пользователя `docs/sprints/sprint-5.refactor-planning.md` (в git не попал, к концу 02.11 в рабочем дереве его нет) была другая раскладка: `infra/handlers`, `infra/entrypoints`, `application/use-case`. В коде сейчас `presentation/`, `repository/`, `workers/`.
+- **Итоговая раскладка слоёв не решена.** В черновике пользователя `docs/backlog/sprints/sprint-5.refactor-planning.md` (в git не попал, к концу 02.11 в рабочем дереве его нет) была другая раскладка: `infra/handlers`, `infra/entrypoints`, `application/use-case`. В коде сейчас `presentation/`, `repository/`, `workers/`.
 - **`ubuntu-latest` в `.github/workflows/release.yml`.** CI предупреждает о переходе метки на Ubuntu 26. Пока всё зелёное, но образ раннера может смениться без коммита в репо.

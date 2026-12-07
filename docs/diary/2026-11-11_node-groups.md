@@ -1,6 +1,6 @@
 # 2026-11-11 — группы нод: формат, контракт, сервер
 
-Пункт «groups + value» (`docs/planning.md`, спринт 5), часть «группы». Value и factor уже сделаны (`docs/diary/2026-11-11_value-node.md`). Ветка `feat/groups` от `feat/value`, обе не слиты. Что и зачем, какой ui согласован 10.11 — `docs/backlog/2026-11-09_node-groups-variables.md`. Формат и правила — `docs/sprints/sprint-5.spec.md`, раздел «node groups (v1, 11.11)».
+Пункт «groups + value» (`docs/planning.md`, спринт 5), часть «группы». Value и factor уже сделаны (`docs/diary/2026-11-11_value-node.md`). Ветка `feat/groups` от `feat/value`, обе не слиты. Что и зачем, какой ui согласован 10.11 — `docs/backlog/2026-11-09_node-groups-variables.md`. Формат и правила — `docs/backlog/sprints/sprint-5.spec.md`, раздел «node groups (v1, 11.11)».
 
 ## Формат (решено 11.11, после 1.0 замораживается)
 

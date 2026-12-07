@@ -36,6 +36,6 @@
 
 ## Что дальше
 
-- 29.10: QA-лист `docs/sprints/sprint-4.qa.md` руками в dev compose; замер composer на 4 / 7 строк на 2 МП под лимитами прода (`read_only`, 512m, `cpu_shares: 256`) → prod `RENDER_MAX_LAYERS` (в `iwwwanow_infrastructure`); merge → `0.5.0` → DoD-сценарий на проде
+- 29.10: QA-лист `docs/backlog/sprints/sprint-4.qa.md` руками в dev compose; замер composer на 4 / 7 строк на 2 МП под лимитами прода (`read_only`, 512m, `cpu_shares: 256`) → prod `RENDER_MAX_LAYERS` (в `iwwwanow_infrastructure`); merge → `0.5.0` → DoD-сценарий на проде
 - 30.10: uiu (ветка `feat/uiu`) — план из спеки снова на своём месте, день отыгран
 - потом stretch по списку спеки (быстрые фиксы сестры, degas t=0 как граф)

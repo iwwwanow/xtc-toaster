@@ -1,5 +1,5 @@
 // Groups: a definition's inside is a level of its own, an instance at the root stands for it
-// (docs/sprints/sprint-5.spec.md, «node groups»). The layout of the module — docs/backlog/2026-11-30_web-architecture.md,
+// (docs/backlog/sprints/sprint-5.spec.md, «node groups»). The layout of the module — docs/backlog/2026-11-30_web-architecture.md,
 // «Раскладка groups».
 
 export * from "./create-instance.use-case";

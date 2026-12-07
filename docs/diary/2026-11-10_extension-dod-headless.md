@@ -1,6 +1,6 @@
 # 2026-11-10 — сводный прогон DoD расширения спринта 5
 
-Пользователь посмотрел новый UI (шапку таймлайна, группы, ширины, шахматку, handle, mp4) и сказал, что всё в порядке. После этого весь список «definition of done (extension)» из `docs/sprints/sprint-5.spec.md` прогнан одним заходом в headless Chrome на dev-стеке (`?toast=toast-1_degas`, порт 5174). Каждый шаг проверялся отдельным bun-скриптом поверх CDP. Мышь работала через `Input.dispatchMouseEvent`, поэтому pointer capture и xyflow вели себя как при живом курсоре.
+Пользователь посмотрел новый UI (шапку таймлайна, группы, ширины, шахматку, handle, mp4) и сказал, что всё в порядке. После этого весь список «definition of done (extension)» из `docs/backlog/sprints/sprint-5.spec.md` прогнан одним заходом в headless Chrome на dev-стеке (`?toast=toast-1_degas`, порт 5174). Каждый шаг проверялся отдельным bun-скриптом поверх CDP. Мышь работала через `Input.dispatchMouseEvent`, поэтому pointer capture и xyflow вели себя как при живом курсоре.
 
 ## Результаты
 
@@ -35,4 +35,4 @@
 
 ## Что осталось
 
-- 14.11 — проверка 2 на проде (degas на лимитах прода, `RENDER_MAX_FRAMES`), `docs/sprints/sprint-5.qa.md`, слияние в master, релиз.
+- 14.11 — проверка 2 на проде (degas на лимитах прода, `RENDER_MAX_FRAMES`), `docs/backlog/sprints/sprint-5.qa.md`, слияние в master, релиз.

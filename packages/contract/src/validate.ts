@@ -237,7 +237,7 @@ const nestingOrder = (groups: readonly GroupDefinition[]): { order: GroupDefinit
   return { order };
 };
 
-// The group rules zod can't check (docs/sprints/sprint-5.spec.md, «node groups»): unique definitions, none holding
+// The group rules zod can't check (docs/backlog/sprints/sprint-5.spec.md, «node groups»): unique definitions, none holding
 // itself (nestingOrder), each one sound (definitionIssue, the inner ones first), group inputs / outputs only inside,
 // the root's instances (instancesIssue)
 const groupsIssue = ({ nodes, edges, groups = [] }: ToastGraph): GraphIssue | null => {

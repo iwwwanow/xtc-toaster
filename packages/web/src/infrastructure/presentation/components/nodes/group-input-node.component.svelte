@@ -9,7 +9,7 @@
 
   // inside a group: where the pixels wired into its instance come in, and its exposed params — a row per param wired
   // into it (`node.param`), a field of that name on every instance; an unwired row exposes nothing. One per group,
-  // never deleted (docs/sprints/sprint-5.spec.md, «node groups», 13.11)
+  // never deleted (docs/backlog/sprints/sprint-5.spec.md, «node groups», 13.11)
   // the store of the editor this node is drawn in (editor.context.ts)
   const session = getEditorSession();
   let { id, data }: NodeProps<ViewNodeOf<"groupInput">> = $props();

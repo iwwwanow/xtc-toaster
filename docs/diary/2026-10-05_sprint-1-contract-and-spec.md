@@ -17,7 +17,7 @@
 
 ## Решения
 
-Всё зафиксировано в `docs/sprints/spec.md` и `docs/sprints/diagram.d2` — там же сам контракт, здесь только суть:
+Всё зафиксировано в `docs/backlog/sprints/spec.md` и `docs/backlog/sprints/diagram.d2` — там же сам контракт, здесь только суть:
 
 - срез `input → noize → output`, граф фиксированный
 - must: загрузка → рендер превью; кнопка download png (`render` с `size: "full"`); ошибки на output. Noize без stretch — с фиксированным значением 0.5
@@ -34,7 +34,7 @@
 Ветка `sprint/1-architecture-draft-ui` от master, два коммита, не запушена:
 
 - `9d2ad83` — удалены `packages/web` (будет нарисован заново на Svelte Flow), `pnpm-lock.yaml`, `package-lock.json`, `pnpm-workspace.yaml`, черновик `docs/specs/animation.spec.ts`; в пустой `packages/server/package.json` — минимальный манифест `@xtc-toaster/server` (без него `bun install` падал); `bun.lock` пересобран, 180 тестов lib зелёные
-- `e70ff51` — `docs/sprints/spec.md` и `docs/sprints/diagram.d2` (d2 компилируется)
+- `e70ff51` — `docs/backlog/sprints/spec.md` и `docs/backlog/sprints/diagram.d2` (d2 компилируется)
 
 ## Подводные камни
 
@@ -44,7 +44,7 @@
 
 ## Остаток спринта 1
 
-- `packages/contract`: zod-схемы + типы по `docs/sprints/spec.md`, `TOAST_GRAPH_VERSION`, `parseToastGraph`, `parseClientMessage`; unit-тесты на парсинг (валидный граф, без `edges`, чужая версия, мусор)
+- `packages/contract`: zod-схемы + типы по `docs/backlog/sprints/spec.md`, `TOAST_GRAPH_VERSION`, `parseToastGraph`, `parseClientMessage`; unit-тесты на парсинг (валидный граф, без `edges`, чужая версия, мусор)
 - `packages/server`: `Bun.serve` — `POST /api/images` (png/jpeg/webp, проверка декодированием, лимиты размера/мегапикселей — выбрать) + ws `render` → `rendered | render-error`
 - серверный исполнитель графа: цепочка input → noize → output поверх `lib` (класс `Toast` из остатка 03.10), превью ≤1024 по длинной стороне
 - новый `packages/web` на SvelteKit + `@xyflow/svelte`: три ноды, upload, превью, download png, ошибки; `toGraph()`

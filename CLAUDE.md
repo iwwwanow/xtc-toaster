@@ -48,7 +48,7 @@ Bun workspace, packages in `packages/*`:
 
 Layer rules and the running layout plan — `packages/web/AGENTS.md`, `docs/backlog/2026-11-30_web-architecture.md`.
 
-Target structure, layer rules and the ws/http contract — `packages/web/AGENTS.md` and the code itself; sprint specs in `docs/sprints/` are history, not a source of truth.
+Target structure, layer rules and the ws/http contract — `packages/web/AGENTS.md` and the code itself; sprint specs in `docs/backlog/sprints/` are history, not a source of truth.
 
 ## Project-wide conventions
 
@@ -57,7 +57,7 @@ Target structure, layer rules and the ws/http contract — `packages/web/AGENTS.
 
 ## Sprint process
 
-- **QA runs once, at the end of the release** (sprint 6, before 28.11 — decided 01.11, confirmed 06.11). During a sprint nobody runs QA, and a sprint closes without it: each sprint only writes its `docs/sprints/sprint-N.qa.md` list, the open items of every list are run all at once at the end. Checks while implementing (tests, a headless browser) are not QA and stay
+- **QA runs once, at the end of the release** (sprint 6, before 28.11 — decided 01.11, confirmed 06.11). During a sprint nobody runs QA, and a sprint closes without it: each sprint only writes its `docs/backlog/sprints/sprint-N.qa.md` list, the open items of every list are run all at once at the end. Checks while implementing (tests, a headless browser) are not QA and stay
 - **The UI will be redrawn by the user by hand** (06.11). Until then the ui only has to work: no visual polish, no layout rework beyond what a feature needs
 
 ## UI styles — uiu first
@@ -89,7 +89,7 @@ Public surface is `domain/entities` + `domain/types`; services and utils are int
 
 ## Docs
 
-- `docs/sprints/` — current sprint spec + d2 diagram (`d2 --watch docs/sprints/sprint-1.diagram.d2 docs/sprints/sprint-1.diagram.svg`)
+- `docs/backlog/sprints/` — current sprint spec + d2 diagram (`d2 --watch docs/backlog/sprints/sprint-1.diagram.d2 docs/backlog/sprints/sprint-1.diagram.svg`)
 - `docs/backlog/` — open ideas, frozen plans, tech debt (native Zig + Skia backend, hot-loop allocations, lib tech debt, …)
 - `docs/diary/` — session logs
 - `docs/specs/` — lib specs
