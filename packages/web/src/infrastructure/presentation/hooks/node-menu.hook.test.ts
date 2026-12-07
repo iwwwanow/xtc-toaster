@@ -8,7 +8,11 @@ import {
   NODE_HINTS,
 } from "./node-menu.hook";
 
-const createNode = new CreateNodeUseCase();
+const ids = () => {
+  let n = 0;
+  return { generate: () => `n${++n}` };
+};
+const createNode = new CreateNodeUseCase(ids());
 
 describe("the left menu", () => {
   test("every menu type in exactly one category", () => {

@@ -8,6 +8,7 @@ import {
   type FlowRoot,
 } from "../../entities";
 import { scopeOf, toGraph } from "../../mappers/flow.mapper";
+import type { IdPort } from "../../ports";
 import type { Message } from "../../shared";
 import { CreateInstanceUseCase } from "./create-instance.use-case";
 
@@ -55,13 +56,16 @@ const FIXED_LABELS: Record<string, string> = {
 };
 
 export class GroupSelectionUseCase {
-  private readonly createInstance = new CreateInstanceUseCase();
+  private readonly createInstance: CreateInstanceUseCase;
+
+  constructor(private readonly id: IdPort) {
+    this.createInstance = new CreateInstanceUseCase(id);
+  }
 
   execute(
     root: FlowRoot,
     selected: readonly string[],
     level: string | null = null,
-    newId: () => string = () => crypto.randomUUID(),
     sizes?: ReadonlyMap<string, Size>,
   ): Grouped | { error: Message } {
     const { groups } = root;
@@ -110,10 +114,10 @@ export class GroupSelectionUseCase {
       id,
     }));
 
-    const group = newId();
-    const instance = newId();
-    const input = newId();
-    const output = newId();
+    const group = this.id.generate();
+    const instance = this.id.generate();
+    const input = this.id.generate();
+    const output = this.id.generate();
     const box = boxOf(inside, sizes);
     const middle = (box.top + box.bottom) / 2;
     const definition: FlowGroup = {

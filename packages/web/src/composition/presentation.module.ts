@@ -22,6 +22,7 @@ export function buildPresentation(
       upload: infra.upload,
       socket: infra.socket,
       download: infra.download,
+      id: infra.id,
       config,
     }),
   };

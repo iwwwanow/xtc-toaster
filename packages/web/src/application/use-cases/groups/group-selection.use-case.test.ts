@@ -15,8 +15,12 @@ import {
 import { ExposedParamsUseCase } from "./exposed-params.use-case";
 import { UngroupUseCase } from "./ungroup.use-case";
 
-const groupSelection = new GroupSelectionUseCase();
-const ungroup = new UngroupUseCase();
+const ids = (prefix = "id") => {
+  let n = 0;
+  return { generate: () => `${prefix}${++n}` };
+};
+const groupSelection = (id = ids()) => new GroupSelectionUseCase(id);
+const ungroup = (id = ids()) => new UngroupUseCase(id);
 const exposedParams = new ExposedParamsUseCase();
 
 // in → blur → opacity → out, opacity's param on a track; a value drives blur's radius
@@ -57,10 +61,6 @@ const root = (graph = toast()) => {
   const flow = toFlow(graph);
   return { nodes: flow.nodes, edges: flow.edges, groups: flow.groups ?? [] };
 };
-const ids = (prefix = "id") => {
-  let n = 0;
-  return () => `${prefix}${++n}`;
-};
 const links = (edges: readonly FlowEdge[]) =>
   edges
     .map(
@@ -69,7 +69,7 @@ const links = (edges: readonly FlowEdge[]) =>
     )
     .sort();
 const grouped = (selected: string[], graph = toast()): Grouped => {
-  const result = groupSelection.execute(root(graph), selected, null, ids());
+  const result = groupSelection().execute(root(graph), selected, null);
   if ("error" in result) throw new Error(result.error.key);
   return result;
 };
@@ -190,7 +190,7 @@ describe("groupSelection", () => {
     [["anim"], "group.fixed_node"],
     [["free"], null],
   ])("%j → %s", (selected, error) => {
-    const result = groupSelection.execute(root(), selected, null, ids());
+    const result = groupSelection().execute(root(), selected, null);
     expect("error" in result ? result.error.key : null).toBe(error as MessageKey | null);
   });
 
@@ -214,24 +214,24 @@ describe("groupSelection", () => {
       { id: "5", source: "ly", target: "out" },
     ];
     expect(
-      groupSelection.execute(root(graph), ["ly"], null, ids()),
+      groupSelection().execute(root(graph), ["ly"], null),
     ).toEqual({
       error: { key: "group.pixels_in" },
     });
     expect(
-      groupSelection.execute(root(graph), ["bl", "op"], null, ids()),
+      groupSelection().execute(root(graph), ["bl", "op"], null),
     ).toEqual({
       error: { key: "group.pixels_out" },
     });
   });
 
   test("a param wired in from outside — refused", () => {
-    expect(groupSelection.execute(root(), ["v"], null, ids())).toEqual({
+    expect(groupSelection().execute(root(), ["v"], null)).toEqual({
       error: { key: "group.param_outside" },
     });
     // wired inside the selection — stays inside
     expect(
-      groupSelection.execute(root(), ["bl", "v"], null, ids()),
+      groupSelection().execute(root(), ["bl", "v"], null),
     ).not.toHaveProperty("error");
   });
 
@@ -289,7 +289,7 @@ describe("groupSelection", () => {
 
   test("an instance in the selection nests: its param wired out — the outer group's row", () => {
     const first = grouped(["bl", "op"]);
-    const result = groupSelection.execute(first, ["id2"], null, ids("n"));
+    const result = groupSelection(ids("n")).execute(first, ["id2"], null);
     if ("error" in result) throw new Error(result.error.key);
     expect(result.groups.map(({ name }) => name)).toEqual([
       "group 1",
@@ -327,7 +327,7 @@ describe("groupSelection", () => {
     const first = grouped(["bl", "op"]);
     // id1 group, id2 instance, id3 group input, id4 group output; now `op` inside id1 into a group of its own
     // n1 group, n2 instance, n3 its group input, n4 its group output
-    const result = groupSelection.execute(first, ["op"], "id1", ids("n"));
+    const result = groupSelection(ids("n")).execute(first, ["op"], "id1");
     if ("error" in result) throw new Error(result.error.key);
     const [outer, inner] = result.groups;
     expect(inner!.nodes.map(({ id }) => id).sort()).toEqual(["n3", "n4", "op"]);
@@ -351,7 +351,7 @@ describe("groupSelection", () => {
       [{ node: "bl", param: "radius", shift: 0 }, "radius"],
     ]);
     // and back: ungroup inside group 1 puts opacity there again
-    const back = ungroup.execute(result, "n2", "id1", ids("b"))!;
+    const back = ungroup(ids("b")).execute(result, "n2", "id1")!;
     expect(back.groups[0]!.nodes.map(({ type }) => type).sort()).toEqual([
       "blur",
       "groupInput",
@@ -364,7 +364,7 @@ describe("groupSelection", () => {
   test("a group input / output in the selection — refused", () => {
     const first = grouped(["bl", "op"]);
     expect(
-      groupSelection.execute(first, ["id3", "bl"], "id1", ids()),
+      groupSelection().execute(first, ["id3", "bl"], "id1"),
     ).toEqual({
       error: { key: "group.fixed_node", params: { node: "group input" } },
     });
@@ -372,9 +372,7 @@ describe("groupSelection", () => {
 
   test("the next group is `group 2`", () => {
     const result = grouped(["bl", "op"]);
-    const again = groupSelection.execute(result, ["free"], null, () =>
-      crypto.randomUUID(),
-    );
+    const again = groupSelection(ids("x")).execute(result, ["free"], null);
     expect(
       "error" in again ? null : again.groups.map(({ name }) => name),
     ).toEqual(["group 1", "group 2"]);
@@ -401,11 +399,10 @@ describe("groupSelection", () => {
       ],
       edges: [],
     } as FlowGroup;
-    const again = groupSelection.execute(
+    const again = groupSelection(ids("n")).execute(
       { ...result, groups: [...result.groups, dummy] },
       ["free"],
       null,
-      ids("n"),
     );
     expect(
       "error" in again ? null : again.groups.map(({ name }) => name),

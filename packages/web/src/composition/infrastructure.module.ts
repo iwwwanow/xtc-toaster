@@ -5,12 +5,14 @@ import type {
   FileDownloadPort,
   FlowRoot,
   HistoryRepository,
+  IdPort,
   ImageUploadPort,
   PersistRepository,
   RenderSocketPort,
 } from "../application";
 import {
   BrowserFileDownloadAdapter,
+  CryptoIdAdapter,
   HttpImageUploadAdapter,
   InMemoryEditorRepository,
   InMemoryHistoryRepository,
@@ -24,6 +26,8 @@ export interface InfrastructureModule {
   upload: ImageUploadPort;
   socket: RenderSocketPort;
   download: FileDownloadPort;
+  // ids of the nodes, groups and links the editor makes (arch-bnd-03)
+  id: IdPort;
   // the repositories share the toast: a history step is a whole state of it
   editor(flow: FlowRoot): EditorRepository;
   history(flow: FlowRoot): HistoryRepository;
@@ -37,6 +41,7 @@ export function buildInfrastructure(location: LocationLike = window.location): I
     upload: new HttpImageUploadAdapter(),
     socket: new WsRenderSocketAdapter(wsUrl(location)),
     download: new BrowserFileDownloadAdapter(),
+    id: new CryptoIdAdapter(),
     editor: (flow) => new InMemoryEditorRepository(flow),
     history: (flow) => new InMemoryHistoryRepository(flow),
   };

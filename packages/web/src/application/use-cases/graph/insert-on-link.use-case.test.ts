@@ -6,7 +6,11 @@ import { CreateNodeUseCase } from "./create-node.use-case";
 import { InsertOnLinkUseCase } from "./insert-on-link.use-case";
 
 const insertOnLink = new InsertOnLinkUseCase();
-const createNode = new CreateNodeUseCase();
+const ids = () => {
+  let n = 0;
+  return { generate: () => `n${++n}` };
+};
+const createNode = new CreateNodeUseCase(ids());
 
 // in → out, a free blur below; ids as the tests name them
 const chain = (...extra: GraphNode[]) => {
