@@ -3,6 +3,7 @@ import {
   ZOOM,
   fitPxPerFrame,
   frameAt,
+  localX,
   rulerLabels,
   rulerStep,
   zoomPxPerFrame,
@@ -28,5 +29,15 @@ describe("the timeline's view", () => {
     expect(zoomPxPerFrame(404, 1, 404)).toBe(404);
     expect(frameAt(100, 33)).toBe(3);
     expect(frameAt(-5, 33)).toBe(0);
+  });
+
+  test("a point in an element's own px: the screen rect is scaled by the canvas zoom, the offset is not", () => {
+    const element = {
+      getBoundingClientRect: () => ({ left: 100, width: 50 }),
+      offsetWidth: 100,
+    } as unknown as HTMLElement;
+    // 125 screen px is 25 px into a rect 50 wide that stands at 100 — in an element 100 wide that is 50
+    expect(localX(125, element)).toBe(50);
+    expect(localX(100, element)).toBe(0);
   });
 });

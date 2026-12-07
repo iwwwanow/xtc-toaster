@@ -1,5 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { clampPlayhead, nextFrame, nextKeyFrame, prevKeyFrame } from "./timeline.hook";
+import {
+  clampPlayhead,
+  movePlayhead,
+  nextFrame,
+  nextKeyFrame,
+  prevKeyFrame,
+  windowFrom,
+} from "./timeline.hook";
 
 describe("the playhead", () => {
   test("stays in the window", () => {
@@ -17,6 +24,25 @@ describe("the playhead", () => {
     expect(nextFrame(0, { frames: 1 })).toBe(0);
     expect(nextFrame(47, { start: 23, frames: 25 })).toBe(23);
     expect(nextFrame(30, { start: 23, frames: 25 })).toBe(31);
+  });
+
+  test("a window from its first and last frame: both included, a start of 0 leaves the toast", () => {
+    expect(windowFrom(0, 23)).toEqual({ frames: 24 });
+    expect(windowFrom(3, 12)).toEqual({ start: 3, frames: 10 });
+    expect(windowFrom(7, 7)).toEqual({ start: 7, frames: 1 });
+  });
+
+  test("a move stops play, clamps to the window, and does nothing without a frame or permission", () => {
+    const calls: string[] = [];
+    const playback = {
+      stop: () => calls.push("stop"),
+      setPlayhead: (frame: number) => calls.push(`frame ${frame}`),
+    };
+    movePlayhead(playback, { frames: 48 }, 100, true);
+    expect(calls).toEqual(["stop", "frame 47"]);
+    movePlayhead(playback, { frames: 48 }, null, true);
+    movePlayhead(playback, { frames: 48 }, 3, false);
+    expect(calls).toEqual(["stop", "frame 47"]);
   });
 });
 

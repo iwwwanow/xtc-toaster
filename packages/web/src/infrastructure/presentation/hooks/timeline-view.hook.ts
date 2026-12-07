@@ -43,3 +43,9 @@ export const rulerLabels = (end: number, pxPerFrame: number): number[] => {
 // the frame under a point `x` px into the timeline's content
 export const frameAt = (x: number, pxPerFrame: number): number =>
   Math.max(0, Math.floor(x / pxPerFrame));
+
+// a point's x in an element's own px: the rect is in screen px, scaled by the canvas zoom, offsetWidth is not
+export const localX = (clientX: number, element: HTMLElement): number => {
+  const rect = element.getBoundingClientRect();
+  return (clientX - rect.left) * (element.offsetWidth / rect.width);
+};
