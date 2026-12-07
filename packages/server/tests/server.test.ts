@@ -11,13 +11,13 @@ import {
   type ServerMessage,
 } from "@xtc-toaster/contract";
 import { decodePixels } from "@xtc-toaster/lib";
-import { createServer } from "../src/infrastructure";
+import { startServer } from "./harness";
 
 const FIXTURE_PATH = resolve(import.meta.dirname, "../../lib/tests/fixtures/poppies.jpg");
 const UPLOADS_DIR = resolve(import.meta.dirname, "output/uploads");
 const MISSING_IMAGE_ID = "3f6c1a52-8e0b-4c1d-9a7e-2b5f4d6e8a90";
 
-let server: Awaited<ReturnType<typeof createServer>>;
+let server: Awaited<ReturnType<typeof startServer>>;
 let socket: WebSocket;
 const inbox: ServerMessage[] = [];
 const waiters: Array<() => void> = [];
@@ -56,10 +56,9 @@ let imageId: string;
 
 beforeAll(async () => {
   await rm(UPLOADS_DIR, { recursive: true, force: true });
-  server = await createServer({
-    port: 0,
-    uploadsDir: UPLOADS_DIR,
-    uploads: { ttlMs: 3_600_000, maxTotalBytes: 100 * 1024 * 1024 },
+  server = await startServer({
+    dir: UPLOADS_DIR,
+    maxTotalBytes: 100 * 1024 * 1024,
   });
   socket = new WebSocket(new URL("/ws", server.url.href.replace(/^http/, "ws")));
   socket.addEventListener("message", ({ data }) => {

@@ -4,14 +4,14 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { UploadResponseSchema } from "@xtc-toaster/contract";
-import { createServer } from "../src/infrastructure";
+import { startServer } from "./harness";
 
 const FIXTURE_PATH = resolve(import.meta.dirname, "../../lib/tests/fixtures/poppies.jpg");
 const OUT_DIR = resolve(import.meta.dirname, "output/prod");
 const STATIC_DIR = resolve(OUT_DIR, "dist");
 const UPLOADS_DIR = resolve(OUT_DIR, "uploads");
 
-let server: Awaited<ReturnType<typeof createServer>>;
+let server: Awaited<ReturnType<typeof startServer>>;
 
 const get = (path: string) => fetch(new URL(path, server.url));
 
@@ -29,11 +29,10 @@ beforeAll(async () => {
   await writeFile(resolve(OUT_DIR, "secret.txt"), "outside the build");
 
   const fixtureBytes = Bun.file(FIXTURE_PATH).size;
-  server = await createServer({
-    port: 0,
-    uploadsDir: UPLOADS_DIR,
+  server = await startServer({
+    dir: UPLOADS_DIR,
     // room for two pictures — the third evicts the first
-    uploads: { ttlMs: 3_600_000, maxTotalBytes: fixtureBytes * 2 + 1 },
+    maxTotalBytes: fixtureBytes * 2 + 1,
     staticDir: STATIC_DIR,
   });
 });
