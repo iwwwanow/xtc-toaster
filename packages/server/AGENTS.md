@@ -1,6 +1,6 @@
 # packages/server — architecture rules
 
-Правила — плейбук [`iwwwanow/architecture`](https://github.com/iwwwanow/architecture) v1.3.0,
+Правила — плейбук [`iwwwanow/architecture`](https://github.com/iwwwanow/architecture) v1.3.1,
 профиль `service`. Линтер — `@iwwwanow/eslint-config/service` (границы слоёв, имена, пакеты).
 
 ## Отступления
