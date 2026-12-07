@@ -7,6 +7,7 @@ import {
 } from "../../../application";
 import { nodeLabel } from "../hooks";
 import { t } from "../../localization";
+import { deadline, EXPORT_TIMEOUT_MS } from "./deadline.util";
 import type { Session } from "./editor.store.svelte";
 import { errorText } from "./message.util";
 
@@ -29,6 +30,9 @@ export class ExportState {
 
   // exportId — the running export; an answer under an older id is stale
   exportId: number | null = null;
+  // an export is a long job — the deadline is the silence between two frames, not the job's whole time (rel-05):
+  // every animation-progress pushes it back, the result or the end of the export disarms it
+  private readonly silence = deadline(EXPORT_TIMEOUT_MS, () => this.timedOut());
 
   constructor(session: Session) {
     this.store = session;
@@ -65,25 +69,33 @@ export class ExportState {
   }
 
   // One cycle of the animation node — its timeline's window — as a gif / mp4, rendered on the server frame by frame,
-  // then downloaded. Renders wait until it's done (App), the editor is locked; a render already sent still comes back
-  // under its own id
+  // then downloaded. Renders wait until it's done (App), the editor is locked; a frame render still waiting in the
+  // server's queue is dropped by the export — an already running one answers under its own id
   exportAnimation() {
     const node = this.session.graph.animationNode;
     if (!this.canExport || !node) return;
     this.session.playback.stop();
+    this.session.renderStore.abandon(); // the server drops the frame render this export interrupts
     this.exporting = { frame: 0, frames: node.data.frames };
     this.exportError = null;
     this.exportId = this.session.socket.renderAnimation(this.session.graph.exportGraph);
+    this.silence.arm();
   }
 
   async receiveExport(message: ServerMessage) {
     switch (message.type) {
       case "animation-progress":
         this.exporting = { frame: message.frame, frames: message.frames };
+        this.silence.arm(); // a frame is done — the export is alive
         return;
       case "animation-rendered":
+        // the job is done; its file is a request of its own, with its own limit — a hung GET must not keep the
+        // editor locked (rel-05)
+        this.silence.disarm();
         try {
-          const response = await fetch(message.url);
+          const response = await fetch(message.url, {
+            signal: AbortSignal.timeout(EXPORT_TIMEOUT_MS),
+          });
           if (!response.ok)
             throw new Error(`GET ${message.url}: ${response.status}`);
           this.downloadFileUseCase.execute(
@@ -114,9 +126,16 @@ export class ExportState {
   }
 
   endExport(error: string | null) {
+    this.silence.disarm();
     this.exportId = null;
     this.exporting = null;
     this.exportError = error;
+  }
+
+  // the server went silent in the middle of the export — no progress for the whole deadline
+  private timedOut() {
+    console.error("render-animation timed out");
+    this.endExport(t("error.render_timeout"));
   }
 
   downloadPng() {

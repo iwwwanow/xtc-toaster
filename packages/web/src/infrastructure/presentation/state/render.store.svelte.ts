@@ -2,6 +2,7 @@ import { instanceOf, type ServerMessage } from "@xtc-toaster/contract";
 import { RenderFrameUseCase, type RenderSocketPort } from "../../../application";
 import { nodeLabel } from "../hooks";
 import { t } from "../../localization";
+import { deadline, RENDER_TIMEOUT_MS } from "./deadline.util";
 import { base64ToBlob } from "./rendered.util";
 import type { MessageParams } from "../../../application";
 import type { Session } from "./editor.store.svelte";
@@ -22,6 +23,9 @@ export class RenderState {
 
   // the ids the port handed back: requestId — the last render, an answer under an older id is stale
   private requestId = 0;
+  // a render the server never answers: the picture comes back in seconds, 60 s of silence is a stuck server (rel-05).
+  // The answer or the closed socket disarms it; an export disarms it too — it drops the render
+  private readonly silence = deadline(RENDER_TIMEOUT_MS, () => this.timedOut());
 
   constructor(session: Session) {
     this.store = session;
@@ -56,6 +60,7 @@ export class RenderState {
       },
       close: () => {
         console.error("ws disconnected");
+        this.silence.disarm();
         this.connected = false;
         this.serverUnavailable = true;
         // an in-flight response is lost — the graph is re-sent after reconnect
@@ -71,6 +76,22 @@ export class RenderState {
   render() {
     this.rendering = true;
     this.requestId = this.renderFrameUseCase.execute(this.session.graph.renderGraph);
+    this.silence.arm();
+  }
+
+  // an export takes over the socket and the server drops the frame render it interrupted — no answer will come for
+  // it, so waiting on one would only invent a timeout
+  abandon() {
+    this.silence.disarm();
+    this.rendering = false;
+  }
+
+  // the server did not answer the last render: the same state as its `render-error`, only for the silence
+  private timedOut() {
+    console.error("render timed out");
+    this.rendering = false;
+    this.session.playback.stop();
+    this.renderError = { key: "error.render_timeout" };
   }
 
   setRendered(blob: Blob | null) {
@@ -91,6 +112,7 @@ export class RenderState {
       return; // an old export's
 
     this.rendering = false;
+    this.silence.disarm();
     if (message.type === "rendered") {
       this.renderError = null;
       this.setRendered(base64ToBlob(message.png, "image/png"));

@@ -42,4 +42,20 @@ describe("HttpImageUploadAdapter", () => {
       new HttpImageUploadAdapter().upload(file()),
     ).rejects.toThrow("http 502");
   });
+
+  test("silence longer than the limit — the request is aborted, the upload fails", async () => {
+    let given: AbortSignal | undefined;
+    globalThis.fetch = ((_url: string, init: RequestInit) => {
+      given = init.signal ?? undefined;
+      // a server that never answers: the request only ends when the adapter's deadline aborts it
+      return new Promise((_resolve, reject) => {
+        given?.addEventListener("abort", () => reject(given?.reason));
+      });
+    }) as unknown as typeof fetch;
+
+    await expect(
+      new HttpImageUploadAdapter(10).upload(file()),
+    ).rejects.toBeDefined();
+    expect(given?.aborted).toBe(true);
+  });
 });

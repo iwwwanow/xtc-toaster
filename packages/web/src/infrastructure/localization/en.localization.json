@@ -221,6 +221,7 @@
   "error.no_image": "upload an image",
   "error.image_not_found": "image not found",
   "error.render_failed": "the render failed",
+  "error.render_timeout": "the server did not answer in time",
   "error.no_animation": "add an animation node",
   "error.frame_limit": "frames: at most {max}",
   "error.invalid_message": "the server could not read the message",

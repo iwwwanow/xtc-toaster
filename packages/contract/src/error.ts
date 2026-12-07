@@ -13,6 +13,8 @@ export const ERROR_PARAMS = {
   "error.image_not_found": [],
   // lib refused the geometry (a singular matrix of a degenerate perspective / homography)
   "error.render_failed": [],
+  // the server went silent — web's own deadline (rel-05), the server never sends it
+  "error.render_timeout": [],
   // the animation export
   "error.no_animation": [],
   "error.frame_limit": ["max"],
