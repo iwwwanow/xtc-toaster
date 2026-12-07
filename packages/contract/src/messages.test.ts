@@ -49,7 +49,7 @@ describe("ServerMessageSchema", () => {
   });
 
   test("accepts render-error with requestId: null and no nodeId", () => {
-    const message = { type: "render-error", requestId: null, message: "bad json" };
+    const message = { type: "render-error", requestId: null, key: "error.invalid_message" };
     expect<unknown>(ServerMessageSchema.parse(message)).toEqual(message);
   });
 });

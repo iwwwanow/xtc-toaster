@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ErrorKeySchema, ErrorParamsSchema } from "./error";
 import { NodeIdSchema, ToastGraphSchema } from "./graph";
 
 export const RequestIdSchema = z.int().min(0);
@@ -35,11 +36,13 @@ export const RenderedMessageSchema = z.object({
   png: z.base64(),
 });
 
+// the failure as { key, params? } from the error registry (error.ts) — web renders it through t() (arch-txt-02)
 export const RenderErrorMessageSchema = z.object({
   type: z.literal("render-error"),
   requestId: RequestIdSchema.nullable(), // null — the message was not parseable enough to read it
   nodeId: NodeIdSchema.optional(),
-  message: z.string(),
+  key: ErrorKeySchema,
+  params: ErrorParamsSchema.optional(),
 });
 
 // after each rendered frame of a render-animation; `frame` frames of `frames` are done

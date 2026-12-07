@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ErrorKeySchema, ErrorParamsSchema } from "./error";
 import { ImageIdSchema } from "./graph";
 
 // POST /api/images   multipart, field "file"
@@ -11,8 +12,9 @@ export const UploadResponseSchema = z.object({
 });
 export type UploadResponse = z.infer<typeof UploadResponseSchema>;
 
-// 400
+// 400 — the same { key, params? } shape as a render-error (arch-txt-02)
 export const UploadErrorSchema = z.object({
-  error: z.enum(["unsupported-format", "too-large"]),
+  key: ErrorKeySchema,
+  params: ErrorParamsSchema.optional(),
 });
 export type UploadError = z.infer<typeof UploadErrorSchema>;

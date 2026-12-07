@@ -291,7 +291,7 @@ describe("nested groups", () => {
   test("a group holding a group that holds it is refused", () => {
     const a = outer({ id: "a", nodes: [...outer().nodes.filter(({ id }) => id !== "i"), { id: "i", type: "group", data: { group: "b" } }], edges: outer().edges.slice(0, 2) });
     const b = outer({ id: "b", nodes: [...outer().nodes.filter(({ id }) => id !== "i"), { id: "i", type: "group", data: { group: "a" } }], edges: outer().edges.slice(0, 2) });
-    expect(validateGraph(toast([], [{ id: "1", source: "in", target: "out" }], [a, b]))).toMatchObject({ message: "a group can't hold itself" });
+    expect(validateGraph(toast([], [{ id: "1", source: "in", target: "out" }], [a, b]))).toMatchObject({ key: "error.group_loop" });
   });
 
   test.each([

@@ -69,7 +69,7 @@ describe("validateGraph", () => {
     ["no output", graph([input, colorNoise], [])],
     ["an edge to a missing node", graph([input, output], [edge("in", "ghost")])],
   ])("rejects %s", (_, g) => {
-    expect(validateGraph(g)).toMatchObject({ message: expect.any(String) });
+    expect(validateGraph(g)).toMatchObject({ key: expect.stringMatching(/^error\./) });
   });
 });
 

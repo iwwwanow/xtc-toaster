@@ -1,5 +1,6 @@
 export * from "./animation";
 export * from "./constants";
+export * from "./error";
 export * from "./graph";
 export * from "./groups";
 export * from "./messages";
