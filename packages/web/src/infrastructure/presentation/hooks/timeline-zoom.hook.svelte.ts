@@ -1,16 +1,26 @@
+import type { AnimationNode } from "@xtc-toaster/contract";
+import { TimelineEndUseCase } from "../../../application";
 import { fitPxPerFrame, zoomPxPerFrame } from "./timeline-view.hook";
 
-// The timeline's view: px a frame takes. Fit (blender's View All) until Ctrl+wheel sets one; `reset` goes back to
-// fit. The width is the timeline's own layout px (clientWidth isn't scaled by the canvas zoom), the end — the last
-// rendered frame of the node's window.
+const endOf = new TimelineEndUseCase();
+type Data = AnimationNode["data"];
+
+// The timeline's view: the window's end, px a frame takes, the frame's x. Fit (blender's View All) until Ctrl+wheel
+// sets a px per frame; `reset` goes back to fit. The width is the timeline's own layout px (clientWidth isn't scaled
+// by the canvas zoom).
 export class TimelineZoom {
   width = $state(0);
   zoom = $state<number | null>(null);
 
-  constructor(private readonly end: () => number) {}
+  constructor(private readonly data: () => Data) {}
+
+  // the last rendered frame of the node's window
+  get end(): number {
+    return endOf.execute(this.data());
+  }
 
   get fit(): number {
-    return fitPxPerFrame(this.width, this.end());
+    return fitPxPerFrame(this.width, this.end);
   }
 
   get px(): number {
