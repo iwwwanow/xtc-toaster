@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { FlowEdge, FlowGroup, FlowNode } from "../../entities";
 import { validateGraph } from "@xtc-toaster/contract";
-import { toGraph } from "../../mappers/flow.mapper";
+import { FlowMapper } from "../../mappers/flow.mapper";
 import { WithoutUnexposedUseCase } from "./without-unexposed.use-case";
 
 const withoutUnexposed = new WithoutUnexposedUseCase();
@@ -113,7 +113,7 @@ describe("withoutUnexposed", () => {
     });
     expect(
       validateGraph(
-        toGraph(pruned.nodes, pruned.edges, undefined, pruned.groups),
+        FlowMapper.toGraph(pruned.nodes, pruned.edges, undefined, pruned.groups),
       ),
     ).toBeNull();
   });
@@ -142,7 +142,7 @@ describe("withoutUnexposed", () => {
     });
     expect(
       validateGraph(
-        toGraph(pruned.nodes, pruned.edges, undefined, pruned.groups),
+        FlowMapper.toGraph(pruned.nodes, pruned.edges, undefined, pruned.groups),
       ),
     ).toBeNull();
     // nothing to take — the same arrays back

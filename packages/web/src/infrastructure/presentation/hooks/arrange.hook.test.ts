@@ -5,13 +5,13 @@ import {
   type ArrangeHandle,
   type ArrangeNode,
 } from "./arrange.hook";
-import { toFlow } from "../../../application";
+import { FlowMapper } from "../../../application";
 
 // degas with sizes as xyflow would measure them: a plain node 200 × 120, a node with param rows grows with
 // them; handles on the rows of the layers node / animation tracks in the node's order
 const ROW = 24;
 const measured = (): ArrangeNode[] => {
-  const { nodes, edges } = toFlow(toast1degas);
+  const { nodes, edges } = FlowMapper.toFlow(toast1degas);
   return nodes.map((node) => {
     const handles: ArrangeHandle[] = [];
     if (node.type !== "input")
@@ -49,7 +49,7 @@ const measured = (): ArrangeNode[] => {
 describe("arrange", () => {
   test("degas: no overlaps, every link runs left to right, tighter than the 400 px grid", async () => {
     const nodes = measured();
-    const { edges } = toFlow(toast1degas);
+    const { edges } = FlowMapper.toFlow(toast1degas);
     const at = await arrange(nodes, edges);
     expect([...at.keys()].toSorted()).toEqual(
       nodes.map(({ id }) => id).toSorted(),
@@ -78,7 +78,7 @@ describe("arrange", () => {
 
     const right = (boxes: { x: number; width: number }[]) =>
       Math.max(...boxes.map(({ x, width }) => x + width));
-    const grid = toFlow(toast1degas).nodes.map(({ id, position }) => ({
+    const grid = FlowMapper.toFlow(toast1degas).nodes.map(({ id, position }) => ({
       x: position.x,
       width: byId.get(id)!.width,
     }));

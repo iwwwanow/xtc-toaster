@@ -7,7 +7,8 @@ import {
   type FlowNode,
   type FlowRoot,
 } from "../../entities";
-import { scopeOf, toGraph } from "../../mappers/flow.mapper";
+import { FlowMapper } from "../../mappers/flow.mapper";
+import { ScopeMapper } from "../../mappers/scope.mapper";
 import type { IdPort } from "../../ports";
 import type { Message } from "../../shared";
 import { CreateInstanceUseCase } from "./create-instance.use-case";
@@ -194,7 +195,7 @@ export class GroupSelectionUseCase {
       definition,
     ]);
     const issue = validateGraph(
-      scopeOf(next, null)(toGraph(next.nodes, next.edges)),
+      ScopeMapper.of(next, null)(FlowMapper.toGraph(next.nodes, next.edges)),
     );
     if (issue) return { error: { key: issue.key, params: issue.params } };
     return { ...next, group, instance };

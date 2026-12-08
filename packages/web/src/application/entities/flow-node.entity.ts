@@ -15,3 +15,8 @@ export type FlowNodeOf<T extends GraphNode["type"]> = {
   data: Extract<GraphNode, { type: T }>["data"];
 };
 export type FlowNode = { [T in GraphNode["type"]]: FlowNodeOf<T> }[GraphNode["type"]];
+
+// a level's ends: exactly one of each, never deleted — the root's input and output, a group's own pair. Several of
+// each may come later
+export const isFixed = (type: GraphNode["type"]) =>
+  type === "input" || type === "output" || type === "groupInput" || type === "groupOutput";

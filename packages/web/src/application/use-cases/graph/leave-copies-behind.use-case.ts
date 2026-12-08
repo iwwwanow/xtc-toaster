@@ -1,5 +1,5 @@
-import type { FlowEdge, FlowNode } from "../../entities";
-import { isFixed, toGraphEdge } from "../../mappers/flow.mapper";
+import { isFixed, type FlowEdge, type FlowNode } from "../../entities";
+import { FlowMapper } from "../../mappers/flow.mapper";
 import type { IdPort } from "../../ports";
 import { linkId } from "../../shared/link.util";
 
@@ -29,7 +29,7 @@ export class LeaveCopiesBehindUseCase {
     const next = edges.flatMap((edge) => {
       const inside = copied.has(edge.source) && copied.has(edge.target);
       if (!inside && !copied.has(edge.source) && !copied.has(edge.target)) return [edge];
-      const link = { ...toGraphEdge(edge), source: behind(edge.source), target: behind(edge.target) };
+      const link = { ...FlowMapper.toEdge(edge), source: behind(edge.source), target: behind(edge.target) };
       const moved = { ...link, id: linkId(link) };
       return inside ? [edge, moved] : [moved];
     });

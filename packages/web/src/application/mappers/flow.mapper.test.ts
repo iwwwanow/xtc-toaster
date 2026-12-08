@@ -1,15 +1,16 @@
 import { describe, expect, test } from "bun:test";
 import { toast2signac } from "@xtc-toaster/toasts";
 import {
-  INITIAL_DATA,
   TOAST_GRAPH_VERSION,
   type GraphEdge,
   type GraphNode,
+  type ToastGraph,
 } from "@xtc-toaster/contract";
-import { isFixed, toFlow, toGraph } from "./flow.mapper";
+import { isFixed } from "../entities";
+import { FlowMapper } from "./flow.mapper";
 
 // input fans out: one row straight, one through hue noise; the layers node into the output
-const fanOut = () => ({
+const fanOut = (): ToastGraph => ({
   version: TOAST_GRAPH_VERSION,
   nodes: [
     { id: "in", type: "input", data: { imageId: null } },
@@ -34,65 +35,70 @@ const fanOut = () => ({
   ] as GraphEdge[],
 });
 
-describe("toFlow", () => {
-  test("places nodes left to right by chain order", () => {
-    const shuffled = {
-      ...toast2signac,
-      nodes: [...toast2signac.nodes].reverse(),
-    };
-    const { nodes } = toFlow(shuffled);
-    const x = Object.fromEntries(
-      nodes.map(({ id, position }) => [id, position.x]),
-    );
-    expect(x.in!).toBeLessThan(x.nz!);
-    expect(x.nz!).toBeLessThan(x.out!);
-  });
+const animated = (): ToastGraph => ({
+  version: TOAST_GRAPH_VERSION,
+  nodes: [
+    { id: "in", type: "input", data: { imageId: null } },
+    { id: "m", type: "move", data: { x: 1, y: 2 } },
+    {
+      id: "a",
+      type: "animation",
+      data: {
+        fps: 24,
+        frames: 4,
+        tracks: [
+          { id: "t1", keys: [] },
+          { id: "t2", keys: [] },
+        ],
+      },
+    },
+    { id: "out", type: "output", data: {} },
+  ] as GraphNode[],
+  edges: [
+    { id: "1", source: "in", target: "m" },
+    { id: "2", source: "m", target: "out" },
+    {
+      id: "3",
+      source: "m",
+      sourceHandle: "x",
+      target: "a",
+      targetHandle: "t1",
+    },
+  ] as GraphEdge[],
+});
 
-  test("puts nodes off the chain into a row below", () => {
-    const bypass = {
-      ...toast2signac,
-      edges: [{ id: "in-out", source: "in", target: "out" }],
-    };
-    const y = Object.fromEntries(
-      toFlow(bypass).nodes.map(({ id, position }) => [id, position.y]),
-    );
-    expect(y.in).toBe(y.out!);
-    expect(y.nz!).toBeGreaterThan(y.in!);
-  });
+// in → instance → out; the group's inside: group input → blur → group output
+const grouped = (): ToastGraph => ({
+  version: TOAST_GRAPH_VERSION,
+  nodes: [
+    { id: "in", type: "input", data: { imageId: null } },
+    { id: "inst", type: "group", data: { group: "g" } },
+    { id: "out", type: "output", data: {} },
+  ],
+  edges: [
+    { id: "1", source: "in", target: "inst" },
+    { id: "2", source: "inst", target: "out" },
+  ],
+  groups: [
+    {
+      id: "g",
+      name: "group 1",
+      nodes: [
+        { id: "gi", type: "groupInput", data: { rows: [] } },
+        { id: "bl", type: "blur", data: { radius: 4 } },
+        { id: "go", type: "groupOutput", data: {} },
+      ],
+      edges: [
+        { id: "gi-bl", source: "gi", target: "bl" },
+        { id: "bl-go", source: "bl", target: "go" },
+      ],
+    },
+  ],
+});
 
-  test("a fork: a node sits right of everything it pulls, a column stacks top-down", () => {
-    const position = Object.fromEntries(
-      toFlow(fanOut()).nodes.map(({ id, position }) => [id, position]),
-    );
-    // cmp pulls in directly and through nz — the longest path puts it after nz
-    expect(position.in!.x).toBeLessThan(position.nz!.x);
-    expect(position.nz!.x).toBeLessThan(position.cmp!.x);
-    expect(position.cmp!.x).toBeLessThan(position.out!.x);
-  });
-
-  test("two nodes at one depth stack in one column", () => {
-    const graph = fanOut();
-    graph.nodes.splice(2, 0, {
-      id: "nz2",
-      type: "colorNoise",
-      data: { deviationCoefficient: 0.1 },
-    });
-    graph.edges.push({ id: "in-nz2", source: "in", target: "nz2" });
-    const position = Object.fromEntries(
-      toFlow(graph).nodes.map(({ id, position }) => [id, position]),
-    );
-    expect(position.nz2!.x).toBe(position.nz!.x);
-    expect(position.nz2!.y).toBeGreaterThan(position.nz!.y);
-  });
-
-  test("a cycle doesn't hang the layout", () => {
-    const graph = fanOut();
-    graph.edges.push({ id: "cmp-nz", source: "cmp", target: "nz" });
-    expect(toFlow(graph).nodes).toHaveLength(4);
-  });
-
+describe("FlowMapper.toFlow", () => {
   test("carries targetHandle, a plain edge stays without it", () => {
-    const { edges } = toFlow(fanOut());
+    const { edges } = FlowMapper.toFlow(fanOut());
     expect(edges.find(({ id }) => id === "nz-cmp")).toMatchObject({
       targetHandle: "top",
     });
@@ -101,27 +107,41 @@ describe("toFlow", () => {
     );
   });
 
+  test("carries a group definition's inside as flow nodes", () => {
+    const flow = FlowMapper.toFlow(grouped());
+    expect(flow.groups).toHaveLength(1);
+    expect(flow.groups![0]!.name).toBe("group 1");
+    expect(flow.groups![0]!.nodes.map(({ id }) => id)).toEqual([
+      "gi",
+      "bl",
+      "go",
+    ]);
+    expect(flow.groups![0]!.nodes[0]!.position).toBeDefined();
+  });
+
   test("input and output are fixed — no deletion, no copying (isFixed)", () => {
     expect(
-      toFlow(toast2signac).nodes.filter(({ type }) => isFixed(type)).map(({ id }) => id),
+      FlowMapper.toFlow(toast2signac)
+        .nodes.filter(({ type }) => isFixed(type))
+        .map(({ id }) => id),
     ).toEqual(["in", "out"]);
   });
 });
 
-describe("toGraph", () => {
+describe("FlowMapper.toGraph", () => {
   test("round-trips a toast", () => {
-    const { nodes, edges } = toFlow(toast2signac);
-    expect(toGraph(nodes, edges)).toEqual(toast2signac);
+    const { nodes, edges } = FlowMapper.toFlow(toast2signac);
+    expect(FlowMapper.toGraph(nodes, edges)).toEqual(toast2signac);
   });
 
   test("strips ui fields", () => {
-    const { nodes, edges } = toFlow(toast2signac);
+    const { nodes, edges } = FlowMapper.toFlow(toast2signac);
     const withUi = nodes.map((node) => ({
       ...node,
       selected: true,
       measured: { width: 150, height: 40 },
     }));
-    const graph = toGraph(
+    const graph = FlowMapper.toGraph(
       withUi,
       edges.map((edge) => ({ ...edge, animated: true })),
     );
@@ -134,174 +154,42 @@ describe("toGraph", () => {
   });
 
   test("no export settings — no field", () => {
-    const { nodes, edges } = toFlow(toast2signac);
-    expect(toGraph(nodes, edges, {})).not.toHaveProperty("export");
+    const { nodes, edges } = FlowMapper.toFlow(toast2signac);
+    expect(FlowMapper.toGraph(nodes, edges, {})).not.toHaveProperty("export");
   });
-});
 
-describe("layersNode graph", () => {
-  test("round-trips through the flow", () => {
-    const { nodes, edges } = toFlow(fanOut());
-    expect<unknown>(toGraph(nodes, edges)).toEqual(fanOut());
+  test("round-trips a layers node graph", () => {
+    const { nodes, edges } = FlowMapper.toFlow(fanOut());
+    expect<unknown>(FlowMapper.toGraph(nodes, edges)).toEqual(fanOut());
   });
 
   test("xyflow's null handles don't reach the contract", () => {
-    const { nodes, edges } = toFlow(fanOut());
+    const { nodes, edges } = FlowMapper.toFlow(fanOut());
     const fromXyflow = edges.map((edge) => ({
       sourceHandle: null,
       targetHandle: null,
       ...edge,
     }));
-    expect(toGraph(nodes, fromXyflow).edges[0]).toEqual({
+    expect(FlowMapper.toGraph(nodes, fromXyflow).edges[0]).toEqual({
       id: "in-nz",
       source: "in",
       target: "nz",
     });
   });
-});
 
-describe("toFlow rows", () => {
-  test("parallel chains of different length run straight — a node in the row of what it pulls", async () => {
-    const { toast1degas } = await import("@xtc-toaster/toasts");
-    const { nodes, edges } = toFlow(toast1degas);
-    const y = Object.fromEntries(
-      nodes.map(({ id, position }) => [id, position.y]),
-    );
-    // every pixel link between two chain nodes is horizontal; only the links out of the input and into the layers
-    // node bend (param links into the animation node have a sourceHandle — not part of the chains)
-    const bent = edges.filter(
-      ({ source, target, sourceHandle }) =>
-        !sourceHandle &&
-        source !== "in" &&
-        target !== "cmp" &&
-        y[source] !== y[target],
-    );
-    expect(bent).toEqual([]);
+  test("param links survive toFlow → toGraph", () => {
+    const { nodes, edges } = FlowMapper.toFlow(animated());
+    expect(FlowMapper.toGraph(nodes, edges).edges).toEqual(animated().edges);
   });
 });
 
-describe("param links", () => {
-  const animated = () => ({
-    version: TOAST_GRAPH_VERSION,
-    nodes: [
-      { id: "in", type: "input", data: { imageId: null } },
-      { id: "m", type: "move", data: { x: 1, y: 2 } },
-      {
-        id: "a",
-        type: "animation",
-        data: {
-          fps: 24,
-          frames: 4,
-          tracks: [
-            { id: "t1", keys: [] },
-            { id: "t2", keys: [] },
-          ],
-        },
-      },
-      { id: "out", type: "output", data: {} },
-    ] as GraphNode[],
-    edges: [
-      { id: "1", source: "in", target: "m" },
-      { id: "2", source: "m", target: "out" },
-      {
-        id: "3",
-        source: "m",
-        sourceHandle: "x",
-        target: "a",
-        targetHandle: "t1",
-      },
-    ] as GraphEdge[],
-  });
-
-  test("survive toFlow → toGraph", () => {
-    const { nodes, edges } = toFlow(animated());
-    expect(toGraph(nodes, edges).edges).toEqual(animated().edges);
-  });
-
-  test("don't move the chain, the animation node gets a row below it", () => {
-    const { nodes } = toFlow(animated());
-    const at = Object.fromEntries(
-      nodes.map(({ id, position }) => [id, position]),
+describe("FlowMapper.toLevel", () => {
+  test("drops xyflow's null handles", () => {
+    const { nodes, edges } = FlowMapper.toFlow(fanOut());
+    const level = FlowMapper.toLevel(
+      nodes,
+      edges.map((edge) => ({ ...edge, sourceHandle: null, targetHandle: null })),
     );
-    expect(at.out!.y).toBe(at.in!.y);
-    expect(at.out!.x).toBeGreaterThan(at.m!.x);
-    expect(at.a!.y).toBeGreaterThan(at.in!.y);
-    expect(at.a!.x).toBeGreaterThan(at.m!.x); // right of its params: the wires don't loop back
-  });
-
-  test("the animation node doesn't overlap unlinked nodes", () => {
-    const graph = animated();
-    graph.nodes.push({ id: "b", type: "blur", data: { radius: 1 } });
-    const at = Object.fromEntries(
-      toFlow(graph).nodes.map(({ id, position }) => [id, position]),
-    );
-    expect(at.a!.y).toBeGreaterThan(at.b!.y);
-  });
-});
-
-// in → instance → out; the group's inside: group input → blur → opacity → group output, its params exposed
-const grouped = () =>
-  toFlow({
-    version: TOAST_GRAPH_VERSION,
-    nodes: [
-      { id: "in", type: "input", data: { imageId: null } },
-      {
-        id: "inst",
-        type: "group",
-        data: { group: "g", params: { "row-1": 0.25 } },
-      },
-      { id: "out", type: "output", data: {} },
-      { id: "v", type: "value", data: { value: 7 } },
-    ],
-    edges: [
-      { id: "1", source: "in", target: "inst" },
-      { id: "2", source: "inst", target: "out" },
-      { id: "3", source: "inst", sourceHandle: "row-2", target: "v" },
-    ],
-    groups: [
-      {
-        id: "g",
-        name: "group 1",
-        nodes: [
-          {
-            id: "gi",
-            type: "groupInput",
-            data: { rows: [{ id: "row-1" }, { id: "row-2" }] },
-          },
-          { id: "bl", type: "blur", data: { radius: 4 } },
-          { id: "op", type: "opacity", data: { opacity: 0.5 } },
-          { id: "go", type: "groupOutput", data: {} },
-        ],
-        edges: [
-          { id: "gi-bl", source: "gi", target: "bl" },
-          { id: "bl-op", source: "bl", target: "op" },
-          { id: "op-go", source: "op", target: "go" },
-          {
-            id: "op-gi",
-            source: "op",
-            sourceHandle: "opacity",
-            target: "gi",
-            targetHandle: "row-1",
-          },
-          {
-            id: "bl-gi",
-            source: "bl",
-            sourceHandle: "radius",
-            target: "gi",
-            targetHandle: "row-2",
-          },
-        ],
-      },
-    ],
-  });
-
-describe("toFlow with groups", () => {
-  test("lays a group's inside out from its group input", () => {
-    const flow = grouped();
-    const inside = flow.groups![0]!.nodes;
-    const x = (id: string) => inside.find((node) => node.id === id)!.position.x;
-    expect(x("gi")).toBeLessThan(x("bl"));
-    expect(x("bl")).toBeLessThan(x("op"));
-    expect(x("op")).toBeLessThan(x("go"));
+    expect(level.edges[0]).toEqual({ id: "in-nz", source: "in", target: "nz" });
   });
 });

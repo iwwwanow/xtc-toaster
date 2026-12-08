@@ -6,7 +6,7 @@ import {
   validateGraph,
   type ToastGraph,
 } from "@xtc-toaster/contract";
-import { toFlow, toGraph } from "../../mappers/flow.mapper";
+import { FlowMapper } from "../../mappers/flow.mapper";
 import type { MessageKey } from "../../shared";
 import {
   GroupSelectionUseCase,
@@ -58,7 +58,7 @@ const toast = (): ToastGraph => ({
   ],
 });
 const root = (graph = toast()) => {
-  const flow = toFlow(graph);
+  const flow = FlowMapper.toFlow(graph);
   return { nodes: flow.nodes, edges: flow.edges, groups: flow.groups ?? [] };
 };
 const links = (edges: readonly FlowEdge[]) =>
@@ -81,7 +81,7 @@ const whole = ({
   nodes: FlowNode[];
   edges: FlowEdge[];
   groups: FlowGroup[];
-}) => toGraph(nodes, edges, undefined, groups);
+}) => FlowMapper.toGraph(nodes, edges, undefined, groups);
 
 describe("groupSelection", () => {
   test("the selection into a group: pixels in and out through the instance, a param wired out — a group input row", () => {

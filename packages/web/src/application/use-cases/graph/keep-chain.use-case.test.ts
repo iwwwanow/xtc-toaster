@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { INITIAL_DATA, TOAST_GRAPH_VERSION, type GraphEdge, type GraphNode } from "@xtc-toaster/contract";
 import type { FlowEdge } from "../../entities";
-import { toFlow } from "../../mappers/flow.mapper";
+import { FlowMapper } from "../../mappers/flow.mapper";
 import { KeepChainUseCase } from "./keep-chain.use-case";
 
 const keepChain = new KeepChainUseCase();
@@ -29,7 +29,7 @@ const links = (edges: FlowEdge[]) =>
     )
     .sort();
 const chain = (...extra: GraphEdge[]) =>
-  toFlow({
+  FlowMapper.toFlow({
     version: TOAST_GRAPH_VERSION,
     nodes: [
       { id: "in", type: "input", data: { imageId: null } },
@@ -86,7 +86,7 @@ describe("keepChain", () => {
   });
 
   test("a fan-out: A into each, a layers row keeps its row", () => {
-    const { nodes, edges } = toFlow(fanOut());
+    const { nodes, edges } = FlowMapper.toFlow(fanOut());
     // in → nz → cmp:top — nz deleted, in goes into the top row too
     expect(remove({ nodes, edges }, ["nz"])).toEqual([
       "cmp>out",
@@ -118,7 +118,7 @@ describe("keepChain", () => {
   });
 
   test("layers with several rows linked leaves nothing; with one — keeps it", () => {
-    const { nodes, edges } = toFlow(fanOut());
+    const { nodes, edges } = FlowMapper.toFlow(fanOut());
     expect(remove({ nodes, edges }, ["cmp"])).toEqual(["in>nz"]);
     const one = edges.filter(({ id }) => id !== "in-cmp");
     expect(remove({ nodes, edges: one }, ["cmp"])).toEqual(["in>nz", "nz>out"]);

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { FlowEdge, FlowGroup, FlowNode } from "../../entities";
 import { validateGraph } from "@xtc-toaster/contract";
-import { toGraph } from "../../mappers/flow.mapper";
+import { FlowMapper } from "../../mappers/flow.mapper";
 import { UngroupUseCase } from "./ungroup.use-case";
 
 const ids = (prefix = "n") => {
@@ -105,7 +105,7 @@ describe("ungroup", () => {
     expect(result.restored).toHaveLength(2);
     // the group stays — other instances, the menu
     expect(result.groups).toHaveLength(1);
-    expect(validateGraph(toGraph(result.nodes, result.edges, undefined, result.groups))).toBeNull();
+    expect(validateGraph(FlowMapper.toGraph(result.nodes, result.edges, undefined, result.groups))).toBeNull();
   });
 
   test("the inside keeps its layout, its corner where the instance stood", () => {

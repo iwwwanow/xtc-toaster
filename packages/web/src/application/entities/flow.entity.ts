@@ -1,7 +1,11 @@
-import type { AnimationExport } from "@xtc-toaster/contract";
+import type { AnimationExport, ToastGraph } from "@xtc-toaster/contract";
 import type { FlowEdge } from "./flow-edge.entity";
 import type { FlowGroup } from "./flow-group.entity";
 import type { FlowNode } from "./flow-node.entity";
+
+// a level of the toast — the root's nodes and links, or a group's inside, before the editor adds positions; what the
+// layout and the validation scope take
+export type Level = Pick<ToastGraph, "nodes" | "edges">;
 
 // the editor's whole state that a toast holds: the graph as the editor takes it, the group definitions, the export
 // settings beside it

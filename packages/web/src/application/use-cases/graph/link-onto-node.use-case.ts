@@ -1,6 +1,6 @@
 import type { FlowEdge, FlowNode, Link } from "../../entities";
 import { CanConnectUseCase } from "./can-connect.use-case";
-import { ROOT, type Scope } from "../../mappers/flow.mapper";
+import { ScopeMapper, type Scope } from "../../mappers/scope.mapper";
 
 // A pixel wire let go over a node's frame, not on a handle, goes into the node's input (30.10, done 10.11): no aiming
 // at the handle. A layers node takes it into the row under the pointer — a taken one is replaced, like a drop on its
@@ -17,7 +17,7 @@ export class LinkOntoNodeUseCase {
     nodeId: string,
     row: string | null,
     keep?: string,
-    scope: Scope = ROOT,
+    scope: Scope = ScopeMapper.root,
   ): Link | null {
     const node = nodes.find(({ id }) => id === nodeId);
     if (!node || nodeId === source || node.type === "input" || node.type === "groupInput" || node.type === "animation" || node.type === "delay")

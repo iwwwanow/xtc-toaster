@@ -8,7 +8,7 @@ import {
   type FlowPosition,
   type FlowRoot,
 } from "../../entities";
-import { toGraph } from "../../mappers/flow.mapper";
+import { FlowMapper } from "../../mappers/flow.mapper";
 import type { IdPort } from "../../ports";
 
 // The instance back into its nodes (blender's Alt+G), in its level — the root or a group's inside: copies of its
@@ -40,7 +40,7 @@ export class UngroupUseCase {
       if (!renamed.has(inner)) renamed.set(inner, this.id.generate());
       return renamed.get(inner)!;
     };
-    const graph = expandGroups(toGraph(nodes, edges, undefined, groups), {
+    const graph = expandGroups(FlowMapper.toGraph(nodes, edges, undefined, groups), {
       only: new Set([instanceId]),
       id,
     });

@@ -1,13 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import { toast2signac } from "@xtc-toaster/toasts";
 import { TOAST_GRAPH_VERSION, type ToastGraph } from "@xtc-toaster/contract";
-import { toFlow, toGraph } from "../../application";
+import { FlowMapper } from "../../application";
 import { fromSaved, LocalStoragePersistRepository, STORAGE_KEY, toSaved } from "./local-storage-persist.repository";
 
 const IMAGE_ID = crypto.randomUUID();
 
 const withImage = () => {
-  const { nodes, edges } = toFlow(toast2signac);
+  const { nodes, edges } = FlowMapper.toFlow(toast2signac);
   return {
     nodes: nodes.map((node) =>
       node.type === "input" ? { ...node, data: { imageId: IMAGE_ID } } : node,
@@ -113,7 +113,7 @@ const groupedToast = (): ToastGraph => ({
 
 describe("saved with groups", () => {
   test("the groups and where their nodes stand survive a reload", () => {
-    const flow = toFlow(groupedToast());
+    const flow = FlowMapper.toFlow(groupedToast());
     const groups = flow.groups!.map((group) => ({
       ...group,
       nodes: group.nodes.map((node) =>
@@ -128,8 +128,8 @@ describe("saved with groups", () => {
       restored.groups?.[0]?.nodes.find(({ id }) => id === "bl")?.position,
     ).toEqual({ x: 123, y: 456 });
     expect(
-      toGraph(restored.nodes, restored.edges, undefined, restored.groups),
-    ).toEqual(toGraph(flow.nodes, flow.edges, undefined, groups));
+      FlowMapper.toGraph(restored.nodes, restored.edges, undefined, restored.groups),
+    ).toEqual(FlowMapper.toGraph(flow.nodes, flow.edges, undefined, groups));
   });
 });
 

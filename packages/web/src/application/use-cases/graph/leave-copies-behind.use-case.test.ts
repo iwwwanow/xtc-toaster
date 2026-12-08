@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { INITIAL_DATA, TOAST_GRAPH_VERSION, validateGraph, type GraphEdge, type GraphNode } from "@xtc-toaster/contract";
 import type { FlowEdge } from "../../entities";
-import { toFlow, toGraph } from "../../mappers/flow.mapper";
+import { FlowMapper } from "../../mappers/flow.mapper";
 import { LeaveCopiesBehindUseCase } from "./leave-copies-behind.use-case";
 
 const ids = () => {
@@ -48,7 +48,7 @@ const flow = () => {
     target: "an",
     targetHandle: "t",
   });
-  return toFlow(graph);
+  return FlowMapper.toFlow(graph);
 };
 const links = (edges: FlowEdge[]) =>
   edges
@@ -58,7 +58,7 @@ const links = (edges: FlowEdge[]) =>
     )
     .sort();
 const valid = (nodes: Parameters<LeaveCopiesBehindUseCase["execute"]>[0], edges: FlowEdge[]) =>
-  expect(validateGraph(toGraph(nodes, edges))).toBeNull();
+  expect(validateGraph(FlowMapper.toGraph(nodes, edges))).toBeNull();
 
 describe("leaveCopiesBehind", () => {
   test("one node: the copy left behind takes every link, the dragged one goes bare", () => {

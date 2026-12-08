@@ -9,7 +9,7 @@ import type {
   MenuItem,
   Scope,
 } from "../../../application";
-import { levelIn, scopeOf, WithoutUnexposedUseCase } from "../../../application";
+import { levelIn, ScopeMapper, WithoutUnexposedUseCase } from "../../../application";
 import { FlowView, type LevelSelection } from "./flow-view.util";
 import type { Session } from "./editor.store.svelte";
 
@@ -125,7 +125,7 @@ export class FlowState {
 
   // the level on screen inside the whole toast — every check of an edit (a link, a drop, a delete) sees what it touches
   get scope(): Scope {
-    return scopeOf(this.repository.flow, this.level);
+    return ScopeMapper.of(this.repository.flow, this.level);
   }
 
   // What xyflow has selected, by level and id; UI state, not in the toast. Kept through undo / redo and switching

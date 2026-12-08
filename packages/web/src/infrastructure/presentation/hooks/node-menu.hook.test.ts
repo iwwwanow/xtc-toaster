@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { CreateNodeUseCase, toGraph } from "../../../application";
+import { CreateNodeUseCase, FlowMapper } from "../../../application";
 import { NODE_LABELS } from "./labels.hook";
 import {
   isMenuNodeType,
@@ -38,6 +38,6 @@ describe("the left menu", () => {
   // every menu node, dropped as is, is a valid graph node — the server accepts it
   test.each(MENU_NODE_TYPES)("a dropped %s passes the contract", (type) => {
     const nodes = [createNode.execute(type, { x: 0, y: 0 })];
-    expect(() => toGraph(nodes, [])).not.toThrow();
+    expect(() => FlowMapper.toGraph(nodes, [])).not.toThrow();
   });
 });

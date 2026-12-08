@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { INITIAL_DATA, TOAST_GRAPH_VERSION, type GraphEdge, type GraphNode } from "@xtc-toaster/contract";
-import { toFlow } from "../../mappers/flow.mapper";
+import { FlowMapper } from "../../mappers/flow.mapper";
 import { LinkOntoNodeUseCase } from "./link-onto-node.use-case";
 import { WithLinkUseCase } from "./with-link.use-case";
 
@@ -62,7 +62,7 @@ const flow = () => {
     target: "ly",
     targetHandle: "a",
   });
-  return toFlow(graph);
+  return FlowMapper.toFlow(graph);
 };
 
 describe("linkOntoNode", () => {

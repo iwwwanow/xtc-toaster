@@ -1,6 +1,6 @@
 import { levelIn, withLevel, type FlowEdge } from "../../entities";
 import type { EditorRepository } from "../../repositories";
-import { scopeOf } from "../../mappers/flow.mapper";
+import { ScopeMapper } from "../../mappers/scope.mapper";
 import { KeepChainUseCase } from "./keep-chain.use-case";
 
 // Deletions xyflow made: the nodes go with their links, their sources linked on to what they fed (keepChain) — A → node
@@ -45,7 +45,7 @@ export class DeleteNodesUseCase {
           left,
           kept,
           { nodes: removed, edges: gone },
-          scopeOf(flow, level),
+          ScopeMapper.of(flow, level),
         ),
       ),
     );

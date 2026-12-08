@@ -4,7 +4,8 @@ import {
   type GraphEdge,
   type GraphNode,
 } from "@xtc-toaster/contract";
-import { scopeOf, toFlow } from "../../mappers/flow.mapper";
+import { FlowMapper } from "../../mappers/flow.mapper";
+import { ScopeMapper } from "../../mappers/scope.mapper";
 import { CreateNodeUseCase } from "./create-node.use-case";
 import { CanConnectUseCase } from "./can-connect.use-case";
 
@@ -76,7 +77,7 @@ const animated = () => ({
 
 // in → mv → rt → out; move.x already wired into the value
 const values = () =>
-  toFlow({
+  FlowMapper.toFlow({
     version: TOAST_GRAPH_VERSION,
     nodes: [
       { id: "in", type: "input", data: { imageId: null } },
@@ -96,7 +97,7 @@ const values = () =>
 
 // in → instance → out; the group's inside: group input → blur → opacity → group output, its params exposed
 const grouped = () =>
-  toFlow({
+  FlowMapper.toFlow({
     version: TOAST_GRAPH_VERSION,
     nodes: [
       { id: "in", type: "input", data: { imageId: null } },
@@ -151,7 +152,7 @@ const grouped = () =>
   });
 
 describe("drawing links", () => {
-  const flow = () => toFlow(fanOut());
+  const flow = () => FlowMapper.toFlow(fanOut());
   const link = (
     source: string,
     target: string,
@@ -180,7 +181,7 @@ describe("drawing links", () => {
 
 describe("param links into tracks", () => {
   test("a param into a track yes, into a pixel input or a pixel link into a track no", () => {
-    const { nodes, edges } = toFlow(animated());
+    const { nodes, edges } = FlowMapper.toFlow(animated());
     const param = {
       source: "m",
       sourceHandle: "y",
@@ -262,7 +263,7 @@ describe("links inside a group", () => {
   test("judged with every instance: a cycle inside refused, a link to the group output fine", () => {
     const flow = grouped();
     const definition = flow.groups![0]!;
-    const scope = scopeOf(flow, definition.id);
+    const scope = ScopeMapper.of(flow, definition.id);
     expect(
       canConnect.execute(
         definition.nodes,
@@ -292,7 +293,7 @@ describe("links inside a group", () => {
 
   test("at the root, a link out of an instance's exposed param is a param link", () => {
     const flow = grouped();
-    const scope = scopeOf(flow, null);
+    const scope = ScopeMapper.of(flow, null);
     const edges = flow.edges.filter(({ target }) => target !== "v");
     expect(
       canConnect.execute(
@@ -315,7 +316,7 @@ describe("links inside a group", () => {
   test("inside, a param wired into the group input's free row is exposed; into the group output — refused", () => {
     const flow = grouped();
     const definition = flow.groups![0]!;
-    const scope = scopeOf(flow, definition.id);
+    const scope = ScopeMapper.of(flow, definition.id);
     const expose = {
       source: "op",
       sourceHandle: "opacity",

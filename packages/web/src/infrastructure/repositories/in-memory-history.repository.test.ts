@@ -4,7 +4,7 @@ import {
   type GraphNode,
   type ToastGraph,
 } from "@xtc-toaster/contract";
-import { toFlow, type FlowRoot } from "../../application";
+import { FlowMapper, type FlowRoot } from "../../application";
 import { InMemoryHistoryRepository } from "./in-memory-history.repository";
 import { toSaved } from "./local-storage-persist.repository";
 
@@ -23,7 +23,7 @@ const toast = (): ToastGraph => ({
 });
 
 const flow = (x = 0): FlowRoot => {
-  const { nodes, edges, groups, export: settings } = toFlow(toast());
+  const { nodes, edges, groups, export: settings } = FlowMapper.toFlow(toast());
   return {
     nodes: nodes.map((node) => (node.id === "nz" ? { ...node, position: { x, y: 0 } } : node)),
     edges,
@@ -103,7 +103,7 @@ describe("InMemoryHistoryRepository", () => {
 
   test("a group's inside and the export settings are part of a step", () => {
     const grouped = (name: string): FlowRoot => {
-      const { nodes, edges, groups, export: settings } = toFlow({
+      const { nodes, edges, groups, export: settings } = FlowMapper.toFlow({
         ...toast(),
         groups: [
           {

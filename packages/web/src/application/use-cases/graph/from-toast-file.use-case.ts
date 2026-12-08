@@ -1,6 +1,6 @@
 import { parseToastGraph, validateGraph, type GraphNode, type ToastGraph } from "@xtc-toaster/contract";
 import type { Flow } from "../../entities";
-import { toFlow } from "../../mappers/flow.mapper";
+import { FlowMapper } from "../../mappers/flow.mapper";
 import type { Message, MessageKey, MessageParams } from "../../shared";
 
 // shown in the ui by its key; the details go to console.error
@@ -34,6 +34,6 @@ export class FromToastFileUseCase {
     if (issue) throw new ToastFileError(issue.key, issue.params);
 
     const nodes = graph.nodes.map((node) => (node.type === "input" ? { ...node, data: { imageId } } : node));
-    return toFlow({ ...graph, nodes });
+    return FlowMapper.toFlow({ ...graph, nodes });
   }
 }

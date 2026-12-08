@@ -5,7 +5,7 @@ import {
   type GraphEdge,
   type GraphNode,
 } from "@xtc-toaster/contract";
-import { toFlow, toGraph } from "../../mappers/flow.mapper";
+import { FlowMapper } from "../../mappers/flow.mapper";
 import type { MessageKey } from "../../shared";
 import { FromToastFileUseCase, ToastFileError } from "./from-toast-file.use-case";
 import { ToToastFileUseCase } from "./to-toast-file.use-case";
@@ -43,14 +43,14 @@ const IMAGE_ID = "3f6c1a52-8e0b-4c1d-9a7e-2b5f4d6e8a90";
 
 describe("fromToastFile", () => {
   test("export → import round trip keeps the graph, the current picture stays in the input", () => {
-    const { nodes, edges } = toFlow(toast2signac);
+    const { nodes, edges } = FlowMapper.toFlow(toast2signac);
     const image = { nodes: nodes.map((node) => (node.type === "input" ? { ...node, data: { imageId: IMAGE_ID } } : node)), edges };
     const imported = fromToastFile.execute(
       toToastFile.execute(image.nodes, image.edges),
       IMAGE_ID,
     );
-    expect(toGraph(imported.nodes, imported.edges)).toEqual(
-      toGraph(image.nodes, image.edges),
+    expect(FlowMapper.toGraph(imported.nodes, imported.edges)).toEqual(
+      FlowMapper.toGraph(image.nodes, image.edges),
     );
     expect(
       imported.nodes.find((node) => node.type === "input")?.data,
@@ -60,7 +60,7 @@ describe("fromToastFile", () => {
   test("import rebuilds the layout by chain order", () => {
     const { nodes } = fromToastFile.execute(JSON.stringify(toast2signac), null);
     expect(nodes.map(({ position }) => position)).toEqual(
-      toFlow(toast2signac).nodes.map(({ position }) => position),
+      FlowMapper.toFlow(toast2signac).nodes.map(({ position }) => position),
     );
   });
 
@@ -169,12 +169,12 @@ describe("param links through the toast file", () => {
     const node = graph.nodes.find(({ type }) => type === "animation")!;
     if (node.type === "animation")
       node.data.tracks[0]!.keys = [{ frame: 9, value: 3 }];
-    const flow = toFlow(graph);
+    const flow = FlowMapper.toFlow(graph);
     const imported = fromToastFile.execute(
       toToastFile.execute(flow.nodes, flow.edges, flow.export),
       null,
     );
-    expect(toGraph(imported.nodes, imported.edges).edges).toEqual(graph.edges);
+    expect(FlowMapper.toGraph(imported.nodes, imported.edges).edges).toEqual(graph.edges);
     expect(imported.nodes.find(({ id }) => id === "a")!.data).toEqual(
       node.data,
     );

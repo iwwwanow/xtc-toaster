@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { INITIAL_DATA, TOAST_GRAPH_VERSION, type GraphEdge, type GraphNode } from "@xtc-toaster/contract";
 import type { FlowEdge } from "../../entities";
-import { toFlow } from "../../mappers/flow.mapper";
+import { FlowMapper } from "../../mappers/flow.mapper";
 import { CreateNodeUseCase } from "./create-node.use-case";
 import { InsertOnLinkUseCase } from "./insert-on-link.use-case";
 
@@ -14,7 +14,7 @@ const createNode = new CreateNodeUseCase(ids());
 
 // in → out, a free blur below; ids as the tests name them
 const chain = (...extra: GraphNode[]) => {
-  const { nodes, edges } = toFlow({
+  const { nodes, edges } = FlowMapper.toFlow({
     version: TOAST_GRAPH_VERSION,
     nodes: [
       { id: "in", type: "input", data: { imageId: null } },
@@ -70,7 +70,7 @@ describe("insertOnLink", () => {
   });
 
   test("the link into a layers row keeps its row", () => {
-    const { nodes, edges } = toFlow(fanOut());
+    const { nodes, edges } = FlowMapper.toFlow(fanOut());
     const free = createNode.execute("blur", { x: 0, y: 0 });
     const result = insertOnLink.execute([...nodes, free], edges, free.id, "nz-cmp");
     expect(links(result)).toContain(`${free.id}>cmp:top`);

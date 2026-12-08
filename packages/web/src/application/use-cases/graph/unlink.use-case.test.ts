@@ -5,7 +5,7 @@ import {
   type ToastGraph,
 } from "@xtc-toaster/contract";
 import type { EditorRepository, FlowRoot } from "../../../application";
-import { toFlow } from "../../mappers/flow.mapper";
+import { FlowMapper } from "../../mappers/flow.mapper";
 import { UnlinkUseCase } from "./unlink.use-case";
 
 const fake = (flow: FlowRoot): EditorRepository => {
@@ -26,7 +26,7 @@ const fake = (flow: FlowRoot): EditorRepository => {
   };
 };
 const root = (graph: ToastGraph): FlowRoot => {
-  const flow = toFlow(graph);
+  const flow = FlowMapper.toFlow(graph);
   return { nodes: flow.nodes, edges: flow.edges, groups: flow.groups ?? [] };
 };
 const toast = (): ToastGraph => ({

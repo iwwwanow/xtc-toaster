@@ -1,11 +1,11 @@
 import { TOAST_GRAPH_VERSION } from "@xtc-toaster/contract";
 import type { Flow } from "../../entities";
-import { toFlow } from "../../mappers/flow.mapper";
+import { FlowMapper } from "../../mappers/flow.mapper";
 
 // «clear graph»: input → output, the picture stays
 export class EmptyFlowUseCase {
   execute(imageId: string | null): Flow {
-    return toFlow({
+    return FlowMapper.toFlow({
       version: TOAST_GRAPH_VERSION,
       nodes: [
         { id: "in", type: "input", data: { imageId } },

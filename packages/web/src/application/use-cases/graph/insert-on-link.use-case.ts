@@ -1,6 +1,7 @@
 import { validateGraph } from "@xtc-toaster/contract";
-import type { FlowEdge, FlowNode, Link } from "../../entities";
-import { isFixed, levelOf, ROOT, type Scope } from "../../mappers/flow.mapper";
+import { isFixed, type FlowEdge, type FlowNode, type Link } from "../../entities";
+import { FlowMapper } from "../../mappers/flow.mapper";
+import { ScopeMapper, type Scope } from "../../mappers/scope.mapper";
 import { linkId } from "../../shared/link.util";
 
 // A node dropped onto a link A → B goes into it: A → node → B, like blender's auto-attach (28.10). Onto a pixel link —
@@ -11,7 +12,7 @@ import { linkId } from "../../shared/link.util";
 // any drawn link.
 // The edges with the node in the link, or null — it doesn't go there
 export class InsertOnLinkUseCase {
-  execute(nodes: FlowNode[], edges: FlowEdge[], nodeId: string, edgeId: string, scope: Scope = ROOT): FlowEdge[] | null {
+  execute(nodes: FlowNode[], edges: FlowEdge[], nodeId: string, edgeId: string, scope: Scope = ScopeMapper.root): FlowEdge[] | null {
     const node = nodes.find(({ id }) => id === nodeId);
     const link = edges.find(({ id }) => id === edgeId);
     if (!node || !link || link.source === nodeId || link.target === nodeId) return null;
@@ -22,7 +23,7 @@ export class InsertOnLinkUseCase {
         : this.throughDelay(node, edges, link);
     if (!between) return null;
     const next = [...edges.filter(({ id }) => id !== edgeId), ...between.map((part) => ({ id: linkId(part), ...part }))];
-    return validateGraph(scope(levelOf(nodes, next))) ? null : next;
+    return validateGraph(scope(FlowMapper.toLevel(nodes, next))) ? null : next;
   }
 
   // a pixel link → into the node's input (a layers node's top row), out of its output

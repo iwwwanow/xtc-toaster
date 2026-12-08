@@ -2,7 +2,7 @@ import type { XYPosition } from "@xyflow/svelte";
 import type { AnimationExport } from "@xtc-toaster/contract";
 import {
   FromToastFileUseCase,
-  toGraph,
+  FlowMapper,
   type Flow,
   type FlowEdge,
   type FlowGroup,
@@ -35,7 +35,7 @@ export const toSaved = (
   groups: readonly FlowGroup[] = [],
 ): string =>
   JSON.stringify({
-    graph: toGraph(nodes, edges, settings, groups),
+    graph: FlowMapper.toGraph(nodes, edges, settings, groups),
     positions: positionsOf(nodes),
     ...(groups.length > 0 && {
       groupPositions: Object.fromEntries(

@@ -1,6 +1,7 @@
 import type { FlowEdge, FlowNode, Link } from "../../entities";
 import { CanConnectUseCase } from "./can-connect.use-case";
-import { ROOT, toGraphEdge, type Scope } from "../../mappers/flow.mapper";
+import { FlowMapper } from "../../mappers/flow.mapper";
+import { ScopeMapper, type Scope } from "../../mappers/scope.mapper";
 import { pixelLinks } from "../../shared/link.util";
 import { WithLinkUseCase } from "./with-link.use-case";
 
@@ -17,10 +18,10 @@ export class KeepChainUseCase {
     nodes: FlowNode[],
     edges: FlowEdge[],
     removed: { nodes: readonly string[]; edges: readonly FlowEdge[] },
-    scope: Scope = ROOT,
+    scope: Scope = ScopeMapper.root,
   ): FlowEdge[] {
     const gone = new Set(removed.nodes);
-    const pixel = pixelLinks(removed.edges.map(toGraphEdge));
+    const pixel = pixelLinks(removed.edges.map(FlowMapper.toEdge));
     const upstream = (id: string, seen = new Set<string>()): string | null => {
       const into = pixel.filter(({ target }) => target === id);
       if (into.length !== 1 || seen.has(id)) return null;

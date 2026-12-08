@@ -7,7 +7,7 @@ import {
   type ParamBounds,
 } from "@xtc-toaster/contract";
 import type { FlowGroup } from "../../entities";
-import { levelOf } from "../../mappers/flow.mapper";
+import { FlowMapper } from "../../mappers/flow.mapper";
 
 // An exposed param as an instance shows it: the group input's row (`id`), what is wired into it (`node`, `param` — a
 // node's param, a delay's row, an inner instance's row), the param behind any delays (`behind` — the node, the param
@@ -30,7 +30,7 @@ const definitionsOf = (groups: readonly FlowGroup[]): GroupDefinition[] => {
     definitions = groups.map(({ id, name, nodes, edges }) => ({
       id,
       name,
-      ...levelOf(nodes, edges),
+      ...FlowMapper.toLevel(nodes, edges),
     }));
     definitionsCache.set(groups, definitions);
   }

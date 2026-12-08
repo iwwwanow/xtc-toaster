@@ -1,6 +1,6 @@
 import { graphAtFrame, GROUP_SEPARATOR, drivenValues, expandGroups } from "@xtc-toaster/contract";
 import type { FlowNodeOf } from "../../../application";
-import { ExposedParamsUseCase, FrameGraphUseCase, ParamValueUseCase, TrackParamUseCase, groupOf, toGraph } from "../../../application";
+import { ExposedParamsUseCase, FlowMapper, FrameGraphUseCase, ParamValueUseCase, TrackParamUseCase, groupOf } from "../../../application";
 import type { Session } from "./editor.store.svelte";
 
 const exposedParams = new ExposedParamsUseCase();
@@ -33,7 +33,7 @@ export class GraphState {
   );
 
   private graph = $derived(
-    toGraph(
+    FlowMapper.toGraph(
       this.session.flow.rootNodes,
       this.session.flow.rootEdges,
       this.session.repository.export,
@@ -47,7 +47,7 @@ export class GraphState {
   private driven = $derived(
     this.session.flow.openGroup
       ? drivenValues(
-          toGraph(this.session.flow.openGroup.nodes, this.session.flow.openGroup.edges),
+          FlowMapper.toGraph(this.session.flow.openGroup.nodes, this.session.flow.openGroup.edges),
           this.session.playback.frame,
         )
       : drivenValues(this.expanded, this.session.playback.frame),
