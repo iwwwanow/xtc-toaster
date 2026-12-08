@@ -7,7 +7,7 @@
     KeyValueAtUseCase,
     MoveRowUseCase,
     SetTrackInterpolationUseCase,
-    TrackLinkUseCase,
+    trackLink,
   } from "../../../../../application";
   import { t } from "../../../../localization";
   import {
@@ -46,7 +46,6 @@
   const keyValueAt = new KeyValueAtUseCase();
   const moveRow = new MoveRowUseCase();
   const setTrackInterpolation = new SetTrackInterpolationUseCase();
-  const trackLink = new TrackLinkUseCase();
 
   const session = getEditorSession();
   let locked = $derived(session.animationLocked);
@@ -108,7 +107,7 @@
         {/each}
       {:else}
         {#each group.rows as { track, index, name } (track.id)}
-          {@const linked = trackLink.execute(session.edges, id, track.id) !== undefined}
+          {@const linked = trackLink(session.edges, id, track.id) !== undefined}
           <div
             class="nodrag animation__row"
             role="listitem"

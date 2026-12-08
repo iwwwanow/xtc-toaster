@@ -3,7 +3,7 @@ import {
   ExposedParamsUseCase,
   groupOf,
   isInstance,
-  ParamOfUseCase,
+  paramOf,
   type Exposed,
   type FlowGroup,
   type FlowNode,
@@ -41,7 +41,6 @@ export const NODE_LABELS = {
 } as const satisfies Record<MenuNodeType, string>;
 
 const exposedParams = new ExposedParamsUseCase();
-const paramOf = new ParamOfUseCase();
 
 // the ui name of a node: a group's instance by its group's name, the rest by type (NODE_LABELS)
 export const nodeLabel = (
@@ -118,6 +117,6 @@ export const delayRowLabel = (
   const link = edges.find(
     ({ target, targetHandle }) => target === nodeId && targetHandle === rowId,
   );
-  const param = link && paramOf.execute(nodes, edges, link.source, link.sourceHandle);
+  const param = link && paramOf(nodes, edges, link.source, link.sourceHandle);
   return param ? paramLabel(param, groups) : t("label.freeRow");
 };

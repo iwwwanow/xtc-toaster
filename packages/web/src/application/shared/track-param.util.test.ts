@@ -1,8 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { FlowNode } from "../../entities";
-import { TrackParamUseCase } from "./track-param.use-case";
-
-const trackParam = new TrackParamUseCase();
+import type { FlowNode } from "../entities";
+import { trackParam } from "./track-param.util";
 
 const nodes = [
   { id: "m", type: "move", position: { x: 0, y: 0 }, data: { x: 0, y: 0 } },
@@ -59,12 +57,12 @@ const edges = [
 
 describe("trackParam", () => {
   test("the param a track drives, through the delays on the way", () => {
-    expect(trackParam.execute(nodes, edges, "a", "track-2")).toMatchObject({
+    expect(trackParam(nodes, edges, "a", "track-2")).toMatchObject({
       node: { id: "m" },
       param: "y",
       shift: 2,
     });
-    expect(trackParam.execute(nodes, edges, "a", "track-1")).toMatchObject({
+    expect(trackParam(nodes, edges, "a", "track-1")).toMatchObject({
       node: { id: "m" },
       param: "x",
       shift: 3,
@@ -72,6 +70,6 @@ describe("trackParam", () => {
   });
 
   test("an unlinked track — none", () => {
-    expect(trackParam.execute(nodes, edges, "a", "track-3")).toBeNull();
+    expect(trackParam(nodes, edges, "a", "track-3")).toBeNull();
   });
 });

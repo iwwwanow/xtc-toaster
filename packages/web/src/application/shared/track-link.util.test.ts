@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { TrackLinkUseCase } from "./track-link.use-case";
+import { trackLink } from "./track-link.util";
 
-const trackLink = new TrackLinkUseCase();
 const edges = [
   {
     id: "e",
@@ -14,11 +13,11 @@ const edges = [
 
 describe("trackLink", () => {
   test("the link into the animation node that drives the track", () => {
-    expect(trackLink.execute(edges, "a", "track-1")).toMatchObject({ id: "e" });
+    expect(trackLink(edges, "a", "track-1")).toMatchObject({ id: "e" });
   });
 
   test("a track nothing drives, a link into another node — none", () => {
-    expect(trackLink.execute(edges, "a", "track-2")).toBeUndefined();
-    expect(trackLink.execute(edges, "b", "track-1")).toBeUndefined();
+    expect(trackLink(edges, "a", "track-2")).toBeUndefined();
+    expect(trackLink(edges, "b", "track-1")).toBeUndefined();
   });
 });

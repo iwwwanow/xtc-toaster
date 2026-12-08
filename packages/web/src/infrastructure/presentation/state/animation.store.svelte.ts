@@ -2,7 +2,7 @@ import {
   AddLinkedTrackUseCase,
   CanConnectUseCase,
   ParamBoundsOfUseCase,
-  ParamOfUseCase,
+  paramOf,
   ParamValueUseCase,
   RemoveTrackUseCase,
   RemoveRowEdgesUseCase,
@@ -15,7 +15,6 @@ import type { Session } from "./editor.store.svelte";
 const addLinkedTrack = new AddLinkedTrackUseCase();
 const canConnectUseCase = new CanConnectUseCase();
 const paramBoundsOf = new ParamBoundsOfUseCase();
-const paramOf = new ParamOfUseCase();
 const paramValue = new ParamValueUseCase();
 const removeRowEdges = new RemoveRowEdgesUseCase();
 const removeTrackUseCase = new RemoveTrackUseCase();
@@ -49,7 +48,7 @@ export class AnimationState {
   seedTrack({ source, sourceHandle, target, targetHandle }: Link) {
     const node = this.session.graph.animationNode;
     if (node?.id !== target || !sourceHandle || !targetHandle) return;
-    const param = paramOf.execute(this.session.flow.nodes, this.session.flow.edges, source, sourceHandle);
+    const param = paramOf(this.session.flow.nodes, this.session.flow.edges, source, sourceHandle);
     const value =
       param && paramValue.execute(this.session.flow.nodes, param.node.id, param.param, this.session.flow.groups);
     if (value !== null)
@@ -72,7 +71,7 @@ export class AnimationState {
       return;
     if (this.session.flow.edges.some((edge) => edge.target === target && edge.sourceHandle))
       return;
-    const param = paramOf.execute(this.session.flow.nodes, this.session.flow.edges, source, sourceHandle);
+    const param = paramOf(this.session.flow.nodes, this.session.flow.edges, source, sourceHandle);
     const value =
       param && paramValue.execute(this.session.flow.nodes, param.node.id, param.param, this.session.flow.groups);
     if (value === null) return;
@@ -105,7 +104,7 @@ export class AnimationState {
       this.session.flow.edges,
       node.id,
       node.data.tracks,
-      paramOf.execute(this.session.flow.nodes, this.session.flow.edges, source, sourceHandle)?.node.id ?? source,
+      paramOf(this.session.flow.nodes, this.session.flow.edges, source, sourceHandle)?.node.id ?? source,
     );
     // the row the input did not have — the use case owns where it went
     const added = tracks.find(

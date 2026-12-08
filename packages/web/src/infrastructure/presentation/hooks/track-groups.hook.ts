@@ -1,7 +1,7 @@
 import type { Edge } from "@xyflow/svelte";
 import type { AnimationTrack } from "@xtc-toaster/contract";
 import {
-  TrackParamUseCase,
+  trackParam,
   type FlowGroup,
   type FlowNode,
 } from "../../../application";
@@ -17,8 +17,6 @@ export const UNLINKED_GROUP = "unlinked";
 export type TrackRow = { track: AnimationTrack; index: number; name: string };
 export type TrackGroup = { id: string; name: string; rows: TrackRow[] };
 
-const trackParam = new TrackParamUseCase();
-
 export const trackGroups = (
   nodes: readonly FlowNode[],
   edges: readonly Edge[],
@@ -28,7 +26,7 @@ export const trackGroups = (
 ): TrackGroup[] => {
   const groups = new Map<string, { label: string | null; rows: TrackRow[] }>();
   tracks.forEach((track, index) => {
-    const param = trackParam.execute(nodes, edges, nodeId, track.id);
+    const param = trackParam(nodes, edges, nodeId, track.id);
     const id = param ? param.node.id : UNLINKED_GROUP;
     const name = param
       ? paramRowLabel(param, definitions)

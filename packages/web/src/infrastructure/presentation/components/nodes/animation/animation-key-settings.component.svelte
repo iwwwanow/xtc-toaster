@@ -4,7 +4,7 @@
     ParamBoundsOfUseCase,
     RemoveKeyUseCase,
     SetKeyValueUseCase,
-    TrackParamUseCase,
+    trackParam,
   } from "../../../../../application";
   import { t } from "../../../../localization";
   import {
@@ -36,7 +36,6 @@
   const paramBoundsOf = new ParamBoundsOfUseCase();
   const removeKey = new RemoveKeyUseCase();
   const setKeyValue = new SetKeyValueUseCase();
-  const trackParam = new TrackParamUseCase();
 
   const session = getEditorSession();
   let locked = $derived(session.animationLocked);
@@ -46,7 +45,7 @@
 
   // typed values stop at the bounds of the linked param; an unlinked track has none
   let selectedBounds = $derived.by(() => {
-    const param = selectedTrack && trackParam.execute(session.nodes, session.edges, id, selectedTrack.id);
+    const param = selectedTrack && trackParam(session.nodes, session.edges, id, selectedTrack.id);
     return param ? paramBoundsOf.execute(session.groups, param.node, param.param) : null;
   });
   const clampToParam = (value: number) => clampToBounds(value, selectedBounds);

@@ -1,10 +1,9 @@
 import { graphAtFrame, GROUP_SEPARATOR, drivenValues, expandGroups } from "@xtc-toaster/contract";
 import type { FlowNodeOf } from "../../../application";
-import { ExposedParamsUseCase, FlowMapper, FrameGraphUseCase, ParamValueUseCase, TrackParamUseCase, groupOf } from "../../../application";
+import { ExposedParamsUseCase, FlowMapper, FrameGraphUseCase, ParamValueUseCase, groupOf, trackParam } from "../../../application";
 import type { Session } from "./editor.store.svelte";
 
 const exposedParams = new ExposedParamsUseCase();
-const trackParam = new TrackParamUseCase();
 const paramValue = new ParamValueUseCase();
 const withoutAnimation = new FrameGraphUseCase();
 
@@ -111,7 +110,7 @@ export class GraphState {
 
   // the param a track drives, its value in the node's own data
   trackParamValue(nodeId: string, trackId: string): number | null {
-    const param = trackParam.execute(this.session.flow.nodes, this.session.flow.edges, nodeId, trackId);
+    const param = trackParam(this.session.flow.nodes, this.session.flow.edges, nodeId, trackId);
     return param
       ? paramValue.execute(this.session.flow.nodes, param.node.id, param.param, this.session.flow.groups)
       : null;

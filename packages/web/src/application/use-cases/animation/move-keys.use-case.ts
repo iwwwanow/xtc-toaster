@@ -5,7 +5,6 @@ const moveKey = new MoveKeyUseCase();
 
 // the keys of `ids` on `from` → `to`, together; null — some track has another key on `to`
 export class MoveKeysUseCase {
-  // TODO: пересмотреть композицию — юс-кейс должен работать только с портом
   execute(
     tracks: readonly AnimationTrack[],
     ids: readonly string[],

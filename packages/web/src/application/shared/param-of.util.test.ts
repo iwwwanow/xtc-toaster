@@ -1,8 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { FlowNode } from "../../entities";
-import { ParamOfUseCase } from "./param-of.use-case";
-
-const paramOf = new ParamOfUseCase();
+import type { FlowNode } from "../entities";
+import { paramOf } from "./param-of.util";
 
 const nodes = [
   { id: "m", type: "move", position: { x: 0, y: 0 }, data: { x: 0, y: 0 } },
@@ -45,12 +43,12 @@ const edges = [
 
 describe("paramOf", () => {
   test("the param behind the delays, their shift summed", () => {
-    expect(paramOf.execute(nodes, edges, "d", "r1")).toMatchObject({
+    expect(paramOf(nodes, edges, "d", "r1")).toMatchObject({
       node: { id: "m" },
       param: "x",
       shift: 3,
     });
-    expect(paramOf.execute(nodes, edges, "d2", "r1")).toMatchObject({
+    expect(paramOf(nodes, edges, "d2", "r1")).toMatchObject({
       node: { id: "m" },
       param: "y",
       shift: 2,
@@ -58,12 +56,12 @@ describe("paramOf", () => {
   });
 
   test("a row nothing is wired into, a source that is gone — none", () => {
-    expect(paramOf.execute(nodes, [], "d", "r1")).toBeNull();
-    expect(paramOf.execute(nodes, edges, "gone", "x")).toBeNull();
+    expect(paramOf(nodes, [], "d", "r1")).toBeNull();
+    expect(paramOf(nodes, edges, "gone", "x")).toBeNull();
   });
 
   test("a param straight out of its node is its own, no shift", () => {
-    expect(paramOf.execute(nodes, edges, "m", "x")).toMatchObject({
+    expect(paramOf(nodes, edges, "m", "x")).toMatchObject({
       node: { id: "m" },
       param: "x",
       shift: 0,

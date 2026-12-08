@@ -8,7 +8,7 @@ import {
   type Link,
 } from "../../entities";
 import type { EditorRepository } from "../../repositories";
-import { ParamOfUseCase } from "../animation/param-of.use-case";
+import { paramOf } from "../../shared/param-of.util";
 import { ParamValueUseCase } from "../animation/param-value.use-case";
 import { SeedTrackUseCase } from "../animation/seed-track.use-case";
 import { ParamBoundsOfUseCase } from "../groups/param-bounds-of.use-case";
@@ -24,7 +24,6 @@ import { WithoutTakenUseCase } from "./without-taken.use-case";
 //   in the param's range), as one wired in by hand: the picture doesn't jump. Through a delay — the param behind it.
 export class ConnectLinkUseCase {
   private readonly withoutTaken = new WithoutTakenUseCase();
-  private readonly paramOf = new ParamOfUseCase();
   private readonly paramValue = new ParamValueUseCase();
   private readonly seedTrack = new SeedTrackUseCase();
   private readonly paramBoundsOf = new ParamBoundsOfUseCase();
@@ -63,7 +62,7 @@ export class ConnectLinkUseCase {
       (node): node is FlowNodeOf<"animation"> => node.type === "animation",
     );
     if (animation?.id === target && sourceHandle && targetHandle) {
-      const param = this.paramOf.execute(nodes, edges, source, sourceHandle);
+      const param = paramOf(nodes, edges, source, sourceHandle);
       const value =
         param &&
         this.paramValue.execute(nodes, param.node.id, param.param, groups);
@@ -84,7 +83,7 @@ export class ConnectLinkUseCase {
     // its one input takes any number of params — a second wire changes nothing
     if (edges.some((edge) => edge.target === target && edge.sourceHandle))
       return [...nodes];
-    const param = this.paramOf.execute(nodes, edges, source, sourceHandle);
+    const param = paramOf(nodes, edges, source, sourceHandle);
     const value =
       param && this.paramValue.execute(nodes, param.node.id, param.param, groups);
     if (value === null) return [...nodes];
