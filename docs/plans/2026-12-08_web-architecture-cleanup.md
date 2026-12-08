@@ -180,7 +180,7 @@
 
 ### 5. Владелец: релиз и пин
 
-**Статус:** в xtc-toaster сделано (`24ca901`); kanalveschaniya отложена владельцем 08.12.
+**Статус:** сделано — плейбук `df870f4` → `v1.8.1`, xtc-toaster `3c65b99`, kanalveschaniya `d62b645`.
 
 - Перед `bun install` (uiu — git-зависимость, ходит в GitHub по SSH) и подписью коммитов:
   `ssh-add ~/.ssh/id_ed25519` в терминале (агент systemd; путь — из `echo $SSH_AUTH_SOCK`), иначе fetch
@@ -191,16 +191,18 @@
   `master`. Rerun привязан к тому же SHA и отказывается; по решению владельца `master` откатан к
   `72ab0b3` и запушен с `--force-with-lease`, новый ран выпустил релиз целиком.
 - web и server: `@iwwwanow/eslint-config` 1.8.0, из `packages/web/eslint.config.js` сняты `scopeDirs`
-  override и блок `no-restricted-imports`, `packages/web/AGENTS.md` — пин на v1.8.0.
+  override и блок `no-restricted-imports`, `packages/web/AGENTS.md` — пин на версию плейбука.
   `typecheck`, `lint`, `test` (354 web + 147 server), `vite build` зелёные.
-- kanalveschaniya: владелец сначала вручную переберёт xtc-toaster и services и подтянет правила, потом
-  kanalveschaniya. Сейчас подъём 1.3.1 → 1.8.0 даёт 9 ошибок `boundaries/dependencies` четырёх классов —
-  политика профиля `service` с 1.6.0 расходится с его же правилами: `repositories → db` (6 файлов;
-  `arch-db-01` — SQL только в репозиториях, схема в `db/`), `localization → application`
-  (`arch-txt-02` — реестр ключей в `application/localization`), `adapters → localization`
-  (`arch-txt-01` — `adapters` и `workers` читают `t`), `adapters → repositories` (`uc-05` — контракт
-  `*.store.ts` в `infrastructure/repositories`). Та же дырка у `workers → localization`, пока не
-  используется. Рабочее дерево kanalveschaniya оставлено как было (1.3.1).
+- Подъём kanalveschaniya 1.3.1 → 1.8.0 упёрся в политику профиля `service` с 1.6.0: она расходилась с
+  собственными правилами на четырёх рёбрах (`repositories → db` — `arch-db-01`; `localization →
+  application` — `arch-txt-02`; `adapters`/`workers → localization` — `arch-txt-01`; `adapters →
+  repositories` — `uc-05`). Решение владельца 08.12: править профиль, а не проект — `1.8.1` (`df870f4`)
+  добавляет эти рёбра через баррели суб-областей, остальные направления между ними остаются закрытыми.
+- Схема БД — через баррель: `db/index.ts` реэкспортирует `./schema`, `db/schema/index.ts` — оба файла
+  схемы; репозиторий берёт таблицы из `../db`. Соединение тоже видно в барреле, открывать его
+  репозиторию нельзя — это держит ревью (в комментарии политики и в `db/index.ts`).
+- kanalveschaniya: 6 файлов (5 репозиториев + `telegram-resource-refs.store.ts`) на `../db`, локальный
+  `scopeDirs` override снят, пин v1.8.1; `typecheck`, `lint`, `test` (81), `check:etalons` зелёные.
 - Проверка/приёмка: `bun install`, `lint` без override в обоих проектах, `check:etalons` в архитектуре.
 - Откат: вернуть override и предыдущую версию конфига.
 
