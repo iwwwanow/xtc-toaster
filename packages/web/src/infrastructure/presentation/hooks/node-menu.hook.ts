@@ -9,6 +9,15 @@ import { t } from "../../localization";
 // PARAMS — ranges (sliders), INITIAL_DATA — the rest (a select, a color, a matrix)
 export const MENU_NODE_TYPES = [...Object.keys(PARAMS), ...Object.keys(INITIAL_DATA)] as MenuNodeType[];
 
+// a left menu item: a node type or a group to drop into
+export type MenuItem = MenuNodeType | `group:${string}`;
+
+// what the left menu drags out for a group — the id under `group:`
+const GROUP_ITEM = "group:";
+export const groupItem = (group: string): MenuItem => `${GROUP_ITEM}${group}`;
+export const itemGroup = (item: string): string | null =>
+  item.startsWith(GROUP_ITEM) ? item.slice(GROUP_ITEM.length) : null;
+
 // drag & drop from the menu onto the canvas carries the node type under this mime
 export const NODE_TYPE_MIME = "application/x-xtc-node-type";
 

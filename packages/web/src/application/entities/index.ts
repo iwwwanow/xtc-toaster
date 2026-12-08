@@ -3,4 +3,4 @@ export * from "./flow-edge.entity";
 export * from "./flow.entity";
 export * from "./flow-group.entity";
 export * from "./flow-node.entity";
-export * from "./menu-item.entity";
+export * from "./menu-node.entity";

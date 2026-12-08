@@ -6,7 +6,6 @@ import {
   CreateNodeUseCase,
   DeleteNodesUseCase,
   InsertOnLinkUseCase,
-  itemGroup,
   LeaveCopiesBehindUseCase,
   MoveNodesUseCase,
   RemoveLayerUseCase,
@@ -18,9 +17,9 @@ import {
   type FlowNodeOf,
   type FlowPosition,
   type Link,
-  type MenuItem,
   type MenuNodeType,
 } from "../../../application";
+import { itemGroup, type MenuItem } from "../hooks";
 import type { Session } from "./editor.store.svelte";
 
 const insertOnLinkUseCase = new InsertOnLinkUseCase();

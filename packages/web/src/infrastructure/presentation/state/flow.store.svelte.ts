@@ -6,10 +6,10 @@ import type {
   FlowNode,
   FlowRoot,
   Link,
-  MenuItem,
   Scope,
 } from "../../../application";
 import { levelIn, ScopeMapper, WithoutUnexposedUseCase } from "../../../application";
+import type { MenuItem } from "../hooks";
 import { FlowView, type LevelSelection } from "./flow-view.util";
 import type { Session } from "./editor.store.svelte";
 

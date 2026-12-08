@@ -1,8 +1,7 @@
 import { useSvelteFlow, type Edge, type Node } from "@xyflow/svelte";
-import { itemGroup, type MenuItem } from "../../../application";
+import { itemGroup, isMenuNodeType, NODE_TYPE_MIME, type MenuItem } from "./node-menu.hook";
 import { drawnLinks, linksUnder } from "../utils";
 import type { Session } from "../state";
-import { isMenuNodeType, NODE_TYPE_MIME } from "./node-menu.hook";
 
 // a node dragged out of the menu has no box yet — the links under this much around the pointer (screen px)
 const MENU_DROP_REACH = 24;

@@ -1,7 +1,6 @@
 <script lang="ts">
   import { Panel } from "@xyflow/svelte";
-  import { groupItem, type MenuItem } from "../../../../application";
-  import { NODE_CATEGORIES, NODE_HINTS, NODE_LABELS, NODE_TYPE_MIME } from "../../hooks";
+  import { NODE_CATEGORIES, NODE_HINTS, NODE_LABELS, NODE_TYPE_MIME, groupItem, type MenuItem } from "../../hooks";
   import { t } from "../../../localization";
   import type { Session } from "../../state";
 

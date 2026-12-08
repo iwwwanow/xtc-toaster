@@ -14,12 +14,12 @@ import type {
   IdPort,
   ImageUploadPort,
   Link,
-  MenuItem,
   Message,
   PersistRepository,
   RenderSocketPort,
 } from "../../../application";
 import type { AppConfig } from "../../../config";
+import type { MenuItem } from "../hooks";
 import { FlowState } from "./flow.store.svelte";
 import { GraphState } from "./graph.store.svelte";
 import { HistoryState } from "./history.store.svelte";
