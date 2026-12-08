@@ -180,15 +180,27 @@
 
 ### 5. Владелец: релиз и пин
 
-**Статус:** ждёт владельца — `1.8.0` не выпущен.
+**Статус:** в xtc-toaster сделано (`24ca901`); kanalveschaniya отложена владельцем 08.12.
 
 - Перед `bun install` (uiu — git-зависимость, ходит в GitHub по SSH) и подписью коммитов:
   `ssh-add ~/.ssh/id_ed25519` в терминале (агент systemd; путь — из `echo $SSH_AUTH_SOCK`), иначе fetch
   и подпись падают.
-- Владелец вливает `chore/small-fixes` в `master` и выпускает `1.8.0`; после релиза — поднять
-  `@iwwwanow/eslint-config` в `packages/web/package.json` и `kanalveschaniya/package.json`, убрать
-  локальные `scopeDirs` override и блок `no-restricted-imports` из `packages/web/eslint.config.js`;
-  `packages/web/AGENTS.md` — пин на актуальную версию плейбука.
+- `1.8.0` выпущен `v1.8.0` (тег, GitHub Release, пакет в GitHub Packages) со второй попытки: первый ран
+  был привязан к `b8a594e`, этот коммит к шагу релиза уже исчез из `master` (force-push), и push тега
+  упал с `missing necessary objects` — тег и пакет не выпустились, хотя релизный коммит `1.8.0` лёг в
+  `master`. Rerun привязан к тому же SHA и отказывается; по решению владельца `master` откатан к
+  `72ab0b3` и запушен с `--force-with-lease`, новый ран выпустил релиз целиком.
+- web и server: `@iwwwanow/eslint-config` 1.8.0, из `packages/web/eslint.config.js` сняты `scopeDirs`
+  override и блок `no-restricted-imports`, `packages/web/AGENTS.md` — пин на v1.8.0.
+  `typecheck`, `lint`, `test` (354 web + 147 server), `vite build` зелёные.
+- kanalveschaniya: владелец сначала вручную переберёт xtc-toaster и services и подтянет правила, потом
+  kanalveschaniya. Сейчас подъём 1.3.1 → 1.8.0 даёт 9 ошибок `boundaries/dependencies` четырёх классов —
+  политика профиля `service` с 1.6.0 расходится с его же правилами: `repositories → db` (6 файлов;
+  `arch-db-01` — SQL только в репозиториях, схема в `db/`), `localization → application`
+  (`arch-txt-02` — реестр ключей в `application/localization`), `adapters → localization`
+  (`arch-txt-01` — `adapters` и `workers` читают `t`), `adapters → repositories` (`uc-05` — контракт
+  `*.store.ts` в `infrastructure/repositories`). Та же дырка у `workers → localization`, пока не
+  используется. Рабочее дерево kanalveschaniya оставлено как было (1.3.1).
 - Проверка/приёмка: `bun install`, `lint` без override в обоих проектах, `check:etalons` в архитектуре.
 - Откат: вернуть override и предыдущую версию конфига.
 
