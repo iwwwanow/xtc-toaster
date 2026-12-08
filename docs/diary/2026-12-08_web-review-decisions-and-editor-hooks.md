@@ -20,6 +20,12 @@
   (45), `node-drag.hook.svelte.ts` (70), `connections.hook.svelte.ts` (121).
 - `components/links.util.ts` с тестом переехал в `presentation/utils/` (там же `drawnLinks` и
   `pointer.util.ts`) — геометрия по нарисованным связям нужна и drop из меню, и drag узла.
+- Фаза 2 (плейбук, `iwwwanow_architecture`, `chore/small-fixes`, коммит `81fc66c`): `arch-nam-01`
+  (реестр — `application/localization/`, тексты и загрузчик — `infrastructure/localization/`),
+  `arch-nam-04` (межслойный импорт — алиас слоя, тесты по тем же правилам), новое `arch-nam-07`
+  (компонент — разметка, хук — поведение), `arch-txt-01/02`, профили `web` и `service`;
+  `SCOPE_DIRS["*.localization.ts"]` → `**/{infrastructure,application}/localization/`;
+  `no-restricted-imports` в `web.js` (`../**/<слой>` и `../**/<слой>/**`) и тест на него.
 
 ## Решения
 
@@ -45,6 +51,8 @@
 
 - `bun run typecheck`, `bun run lint`, `bun run test` по репозиторию — зелёные (web 354, server 147,
   lib 190, toasts 8); `bun run --filter @xtc-toaster/web build` собирается.
+- `iwwwanow_architecture`: `bun test` (43), `bun run rules:index` (52 правила), `bun run check` (ok),
+  `bun run check:etalons` (58 путей) — зелёные.
 - Headless-прогон (chromium по CDP, без playwright): страница рендерится без исключений в консоли,
   кнопка arrange двигает узлы (выстраиваются в строку), drop из меню добавляет узел, правый клик
   удаляет — то есть spread-пропсы реактивны в обе стороны.
@@ -66,12 +74,16 @@
   `Connection`, роняет typecheck всего набора пропсов.
 - **Headless-прогон шёл на профиле пользователя** — у сохранённого тоста на `localhost:5173` теперь
   arrange-позиции (граф тот же). На будущее — `--user-data-dir` во временной папке.
+- **Правило алиасов доедет до web только с 1.8.0.** В `packages/web` запинен `@iwwwanow/eslint-config`
+  1.7.1, поэтому `no-restricted-imports` включается локальным блоком в `packages/web/eslint.config.js`
+  (блок дописывается после `web({...})`) и снимается в фазе 5 после релиза.
 
 ## Остаток
 
-- Фазы 2–6 плана не начаты. Следующий шаг — фаза 2: плейбук (`arch-nam-07`, `nam-01`/`nam-04`,
-  `txt-01`/`txt-02`, профили, `no-restricted-imports` в `web.js` и тесты конфига) в
-  `iwwwanow_architecture` на `chore/small-fixes`.
-- Затем фаза 3 (мелкие правки web, включая вариант B и миграцию импортов), фаза 4 (переезд реестра в web
-  и `kanalveschaniya`), фаза 5 (релиз 1.8.0 и пин — владелец), фаза 6 (список компонентов-кандидатов).
+- Фазы 3–6 плана не начаты. Следующий шаг — фаза 3 (мелкие правки web): `MenuItem` в
+  `hooks/node-menu.hook.ts`, константы таймаутов в сторы, `presentation/utils/` для `deadline` /
+  `rendered` / `error-text`, композиция чистых юс-кейсов вариантом B, миграция межслойных импортов на
+  `web/application` с локальным блоком `no-restricted-imports` в `packages/web/eslint.config.js`.
+- Затем фаза 4 (переезд реестра в web и `kanalveschaniya`), фаза 5 (релиз 1.8.0 и пин — владелец),
+  фаза 6 (список компонентов-кандидатов).
 - Ручной прогон UI после фазы 1 — за владельцем.
