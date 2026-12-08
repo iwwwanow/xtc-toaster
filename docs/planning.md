@@ -17,6 +17,15 @@
       анимации на четыре компонента); остаток — ручной прогон UI человеком; дневники —
       `docs/diary/2026-12-07_server-storage-use-cases.md`, `docs/diary/2026-12-07_phase-7-web-timeouts.md`,
       `docs/diary/2026-12-07_phase-8-web-id-port.md`, `docs/diary/2026-12-07_phase-9-animation-node-roles.md`
+- [ ] ревизия web (08.12) — план `docs/plans/2026-12-08_web-architecture-cleanup.md`, повестка
+      `docs/backlog/2026-12-08_web-review-ports-components.md`: editor на хуки (фаза 1 сделана),
+      плейбук 1.8.0 (`arch-nam-07`, локализация в `application/localization`, линт межслойных алиасов),
+      мелкие правки web (композиция чистых юс-кейсов — функции в `application/shared`), переезд реестра
+      сообщений в web и `kanalveschaniya`, релиз конфига и пин. Дневники —
+      `docs/diary/2026-12-08_web-architecture-cleanup.md`,
+      `docs/diary/2026-12-08_web-review-decisions-and-editor-hooks.md`
+- [ ] уведомление пользователю о неудачном рендере (`render.store.svelte.ts`, TODO) — продуктовое
+      решение: тост, баннер или панель; место — `docs/planning.md`, не код
 
 ## readiness criteria
 
