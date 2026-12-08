@@ -1,4 +1,3 @@
-<!-- TODO: is it use case? -->
 <script lang="ts">
   import { BaseEdge, EdgeReconnectAnchor, getBezierPath, type EdgeProps } from "@xyflow/svelte";
   import { getEditorSession } from "../../state";

@@ -95,7 +95,6 @@ export const paramName = (
 
 // `move.x`; a shift shows after it — `move.x +3`; a group's instance by its group's name and what the param
 // exposes — `group 1.rotate.angle`
-// TODO: is it track domain entity? value-object?
 export const paramLabel = (
   { node, param, shift }: ParamOf,
   groups: readonly FlowGroup[] = [],

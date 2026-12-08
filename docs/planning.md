@@ -24,7 +24,7 @@
       — функции в `application/shared`), переезд реестра сообщений в web и `kanalveschaniya`, релиз
       конфига и пин. Дневники — `docs/diary/2026-12-08_web-architecture-cleanup.md`,
       `docs/diary/2026-12-08_web-review-decisions-and-editor-hooks.md`
-- [ ] уведомление пользователю о неудачном рендере (`render.store.svelte.ts`, TODO) — продуктовое
+- [ ] уведомление пользователю о неудачном рендере (`render.store.svelte.ts`) — продуктовое
       решение: тост, баннер или панель; место — `docs/planning.md`, не код
 
 ## readiness criteria

@@ -10,7 +10,6 @@ export class AddTrackUseCase {
     ];
   }
 
-  // TODO: why next id returns string type, not id?
   // a track id is its handle id, like a layers row
   private nextId(tracks: readonly AnimationTrack[]): string {
     let n = tracks.length + 1;

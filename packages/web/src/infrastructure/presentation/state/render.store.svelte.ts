@@ -122,7 +122,6 @@ export class RenderState {
 
     this.session.playback.stop();
 
-    // TODO: notify the user (notification toast or something else) — to be designed
     console.error("render-error", message);
     // an issue inside an instance (`<instance>/<inner>`) is shown on the instance
     const nodeId = message.nodeId && instanceOf(this.session.graph.exportGraph, message.nodeId);
