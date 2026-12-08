@@ -74,10 +74,13 @@
 | Чистые `ParamOf` / `TrackLink` / `TrackParam` — функции `application/shared/*.util.ts` | без I/O и состояния это помощники (`uc-08`), а не сценарии; `new` исчезает у 14 потребителей, `uc-02` перестаёт нарушаться | инжектить в конструкторы — церемония без выгоды: подменять нечего |
 | Новое правило компонент/хук — `arch-nam-07` | своё правило со своими ссылками и `Since`; `nam-05` — про роль одного модуля, а не про пару файлов и направление данных | абзац в `arch-nam-05` |
 | Ветка — одна, `refactor/web-cleanup` (переименована) | история mapper-коммитов сохраняется, отдельных веток на ревизию не заводим | новая ветка поверх mapper-ветки |
+| Фаза 6: переводим только `animation-timeline.component.svelte` | решение владельца 08.12: список сократили до одного компонента, поэтому переезд идёт в этой ревизии; `editor` — эталон | сразу `actions-panel` и `animation-channels` |
 
 ## Фазы
 
 ### 1. Editor: разметка и хуки
+
+**Статус:** сделано — `fa52ab7`; ручной прогон в браузере — за владельцем.
 
 - Создать `packages/web/src/infrastructure/presentation/hooks/editor.hook.svelte.ts`: класс с
   `$state`-полями (`zone`, `zonesShown`, `overZone`, `flowElement`) и `$derived`-пропсами (`flow`);
@@ -96,6 +99,8 @@
 - Откат: revert коммита фазы; компонент не трогали больше нигде.
 
 ### 2. Плейбук: правила и конфиг
+
+**Статус:** сделано — `81fc66c`.
 
 Работа в `~/Projects/iwwwanow_architecture`, ветка `chore/small-fixes`.
 
@@ -125,6 +130,8 @@
 
 ### 3. Web: мелкие правки
 
+**Статус:** сделано — `33510e2`, `dab1b84`, `b389b32`, `bbee321`, `37fbbd7`, `d1a319d`.
+
 В `xtc-toaster`, отдельные коммиты.
 
 - `menu-item.entity.ts`: `MenuItem`, `groupItem`, `itemGroup` перенести в
@@ -152,6 +159,8 @@
 
 ### 4. Локализация: переезд реестра (web и kanalveschaniya)
 
+**Статус:** сделано — web `9e9348d`, kanalveschaniya `9b4bf22` и `55e5929`, плейбук `72ab0b3`; `check:etalons` зелёный.
+
 - Web: `application/shared/message.util.ts` → `application/localization/message.localization.ts` +
   `application/localization/index.ts`; `application/index.ts` экспортирует новую директорию;
   `shared/index.ts` — без message; импорты `Message`/`MessageKey` — в `from-toast-file.use-case.ts`,
@@ -171,6 +180,8 @@
 
 ### 5. Владелец: релиз и пин
 
+**Статус:** ждёт владельца — `1.8.0` не выпущен.
+
 - Перед `bun install` (uiu — git-зависимость, ходит в GitHub по SSH) и подписью коммитов:
   `ssh-add ~/.ssh/id_ed25519` в терминале (агент systemd; путь — из `echo $SSH_AUTH_SOCK`), иначе fetch
   и подпись падают.
@@ -181,15 +192,24 @@
 - Проверка/приёмка: `bun install`, `lint` без override в обоих проектах, `check:etalons` в архитектуре.
 - Откат: вернуть override и предыдущую версию конфига.
 
-### 6. Остальные компоненты: решение
+### 6. Остальные компоненты: решение и таймлайн
 
-- Собрать список presentation-компонентов с логикой (размер, число `$effect`/`$state`/обработчиков).
-  Кандидаты: `nodes/animation/animation-timeline.component.svelte` (210),
-  `panels/actions-panel.component.svelte` (189), `nodes/animation/animation-channels.component.svelte`
-  (170); `animation-node.component.svelte` — 61 строка, не кандидат.
-- Проверка/приёмка: список и решение владельца, какие компоненты переводить на `useX`; сам переезд —
-  отдельный план по новому правилу.
-- Откат: нет, фаза только решение.
+**Статус:** решено и сделано — `fad7b70`; ручной прогон таймлайна в браузере — за владельцем.
+
+- Решение владельца 08.12: переводим только `animation-timeline.component.svelte` (210 строк, скрипт
+  ~120). `panels/actions-panel.component.svelte` (189) и
+  `nodes/animation/animation-channels.component.svelte` (170) остаются как есть — они кандидаты на
+  будущее, не на эту ревизию; `animation-node.component.svelte` — 61 строка, не кандидат.
+- Список сократился до одного компонента, поэтому отдельный план не понадобился: переезд сделан здесь
+  по `arch-nam-07`. `animation-timeline.hook.svelte.ts` (`useTimeline(props)`) держит scrubbing, wheel и
+  drag ключей; `animation-timeline.component.svelte` — разметка.
+- Данные приходят в хук аксессорами (`() => data`, `() => view`), а не значениями: литерал захватил бы
+  первое значение и молча потерял реактивность. `bind:clientWidth` и `bind:this` — по `$state`-полям класса.
+- `DRAG_THRESHOLD` уехал из `components/controls/slider.util.ts` в `presentation/utils/pointer.util.ts`:
+  его делят слайдер и таймлайн, а хуку не стоит зависеть от `components/`.
+- Проверка/приёмка: `typecheck`, `lint`, `test`, `vite build` зелёные; ручной прогон (scrub, Ctrl+wheel,
+  drag ключа и summary-ключа, клик-выбор, locked) — за владельцем.
+- Откат: revert `fad7b70`; разметка повторяет прежнее поведение.
 
 ## Риски
 
@@ -200,17 +220,13 @@
   `bind:zone`/`bind:this` и пропсы `DragZones` теряют реактивность. Если spread `{...editor.flow}`
   всё равно не обновляет `nodes`/`edges`, передать их явными пропсами, остальное — spread; проверять
   живым прогоном.
-- **Порядок эталона.** `check:etalons` проверяет существование путей: эталон на
-  `application/localization` можно ставить только после переезда `kanalveschaniya` (фаза 4).
-- **`scopeDirs` override.** Проверить, что braces-паттерн работает у `folder-match-with-fex`; у
-  `*.util.ts` такой паттерн уже используется, так что риск низкий.
+- **Порядок эталона.** Закрыт фазой 4: эталон обновлён после переезда `kanalveschaniya` (`72ab0b3`).
+- **`scopeDirs` override.** Проверен фазой 4: braces-паттерн работает в web и `kanalveschaniya`.
 - **Алиасы и суб-области.** `web/infrastructure` из presentation запрещён boundaries; локализацию и
   суб-баррели presentation берут относительным путём. Не ломать при массовой замене.
-- **`no-restricted-imports` в `.svelte`-файлах.** Блок правила должен применяться и к `src/**/*.svelte`
-  (импорты в script-блоке); проверяется первым `lint` в фазе 3. Паттерн `../**/application` на ESLint 10
-  уже проверен: ловит `../../application` и `../../../application`, не трогает `web/application` и
-  `../sibling`.
-- **Глубокие относительные импорты в слой.** `no-internal-modules` разрешает `**/application/**`, поэтому
-  `../../application/use-cases/x` пройдёт, если не добавить `../**/application/**`; паттерн проверен на
+- **`no-restricted-imports` в `.svelte`-файлах.** Блок правила применяется и к `src/**/*.svelte` —
+  проверено `lint` фазы 3. Паттерн `../**/application` на ESLint 10 уже проверен: ловит
+  `../../application` и `../../../application`, не трогает `web/application` и `../sibling`.
+- **Глубокие относительные импорты в слой.** Паттерн `../**/application/**` добавлен в фазе 3; проверен на
   ESLint 10 — ловит `../../application/entities`, алиас `web/application/...` и импорт внутри слоя
   (`../../localization`) не трогает.

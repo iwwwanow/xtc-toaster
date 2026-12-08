@@ -38,7 +38,8 @@ entrypoints → composition → infrastructure | application
 
 `kebab-case.scope.ext`. Скоупы: `.entity.ts`, `.use-case.ts`, `.component.svelte`, `.layout.svelte`,
 `.store.svelte.ts`, `.context.ts`, `.repository.ts`, `.port.ts`, `.adapter.ts`, `.hook.ts` / `.hook.svelte.ts`,
-`.mapper.ts`, `.module.ts`, `.util.ts`, `.localization.json`, `.entrypoint.ts` / `.entrypoint.svelte`.
+`.mapper.ts`, `.module.ts`, `.util.ts`, `.localization.json`, `.localization.ts`, `.entrypoint.ts` /
+`.entrypoint.svelte`.
 Без скоупа — `index.ts`, `main.ts`, `config.ts` в корне `src/`.
 
 Баррель на директорию, импорт снаружи — только через него; между слоями — через баррель слоя, внутри
