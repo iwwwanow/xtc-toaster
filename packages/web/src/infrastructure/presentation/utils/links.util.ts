@@ -2,6 +2,14 @@
 // one passing nearest its center first. The paths are the `d` of the drawn links — a gesture helper, not a rule of
 // the toast (decided 02.12: geometry over drawn paths lives in presentation).
 
+// the drawn links as xyflow wrote them into the dom: an id and the path's `d`
+export const drawnLinks = (): { id: string; d: string }[] =>
+  [...document.querySelectorAll<SVGGElement>(".svelte-flow__edge")].flatMap((link) => {
+    const d = link.querySelector(".svelte-flow__edge-path")?.getAttribute("d");
+    const id = link.dataset.id;
+    return d && id ? [{ id, d }] : [];
+  });
+
 type Point = { x: number; y: number };
 export type Rect = Point & { width: number; height: number };
 
