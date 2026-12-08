@@ -1,0 +1,199 @@
+# Ревизия web: editor-хук, локализация и мелкие правки
+
+Повестка ревизии — `docs/backlog/2026-12-08_web-review-ports-components.md`, ревью плана — в
+`docs/diary/2026-12-08_web-architecture-cleanup.md`. Mapper-рефакторинг уже сделан на
+`refactor/web-flow-mapper` и в план не входит.
+
+## Цель и приёмка
+
+- `editor.component.svelte` — разметка (ориентир ≤ 80 строк); логика в `hooks/editor.hook.svelte.ts`,
+  `useEditor(session)` собирает приватные хуки по ролям. Приёмка: `typecheck`/`lint`/`test` зелёные;
+  ручной прогон (drag из меню, drop на связь, Alt-копия, зона удаления, reconnect, arrange, вход и выход
+  из группы) ведёт себя как до правки.
+- В плейбуке зафиксировано согласованное: ключи сообщений в `application/localization/`, тексты и
+  загрузчик — в `infrastructure/localization/` (во всех профилях), межслойные импорты — через баррель
+  слоя (в web — tsconfig-алиас), одинаково в коде и тестах; компонент — разметка, хук — поведение.
+  Приёмка: в `~/Projects/iwwwanow_architecture` зелёные `bun test`, `bun run check`,
+  `bun run rules:index`, `bun run check:etalons`.
+- Web приведён к согласованному: `MenuItem` в presentation, константы у владельцев, presentation-utils в
+  `presentation/utils/`, TODO вычищены, реестр сообщений в `application/localization/`. Приёмка:
+  `bun run typecheck`, `bun run lint`, `bun run test` по репозиторию.
+- `kanalveschaniya` унифицирован: `TEXT_PARAMS`/`Notification` — в `application/localization/`, тексты —
+  в `infrastructure/localization/`; эталон `arch-txt-02` обновлён. Приёмка: `typecheck`, `lint`, `test`,
+  затем `check:etalons` в архитектуре.
+- Ничего не пушится; релизы и теги — только владелец.
+
+## Контекст и ограничения
+
+- `xtc-toaster`: ветка `refactor/web-flow-mapper` (`53474a4`, `bcbfdaa`), не пушена; незакоммичены
+  `docs/backlog/2026-12-08_web-review-ports-components.md`, план и будущий дневник.
+- `iwwwanow_architecture`: ветка `chore/small-fixes` (`b068cb8`, `arch-nam-06`), не пушена; последний
+  релиз v1.7.1 (GitHub API, 08.12). В web запинен `@iwwwanow/eslint-config` 1.7.1, в
+  `kanalveschaniya` — 1.3.1.
+- `kanalveschaniya`: `master`, незакоммиченные `docs/backlog/2026-12-07_data-dir-backup-deferred.md` и
+  `docs/plans/` — не трогать. `service()` в 1.3.1 уже принимает `scopeDirs`, локальный override
+  возможен без релиза конфига.
+- Решение о месте контракта сообщений (ключи и `{ key, params }` — `application/localization/`,
+  тексты и `t.localization.ts` — `infrastructure/localization/`) записано в
+  `iwwwanow_architecture/docs/backlog/2026-12-07_service-profile-gaps.md`, §`arch-txt-01`, и закрыто
+  владельцем 08.12. Оно применяется к web и service одинаково.
+- Линтер 1.7.1 разрешает `*.localization.ts` только в `infrastructure/localization/`; проект умеет
+  переопределять `scopeDirs` в `packages/web/eslint.config.js` (и `kanalveschaniya/eslint.config.js`),
+  поэтому переезд не ждёт релиза конфига.
+- Правило `arch-nam-04` действует на все профили: в service tsconfig-алиасов нет, поэтому
+  «баррель слоя» там остаётся обычным путём; в web баррель доступен и алиасом.
+- Mapper-рефакторинг уже в ветке: `FlowMapper`, `ScopeMapper`, `shared/layout.util.ts`, `isFixed` и
+  `Level` в `entities`; `arch-nam-06` с `Since: 1.8.0`, ещё не выпущен.
+- Вне области: `packages/server`, проекты кроме `kanalveschaniya`, пуш, релизные теги; переезд
+  `presentation` под `infrastructure` не пересматривается.
+
+## Решения и обоснования
+
+| Решение | Почему | Отклонённые варианты |
+| --- | --- | --- |
+| Ключи сообщений — в `application/localization/`, тексты и загрузчик — в `infrastructure/localization/`, одинаково для web и service | закрыто владельцем 08.12; контракт — не порт и не shared-помощник; `arch-txt-01/02` сейчас обещают контракт в портах, это правится | контракт в `ports/` или `application/shared` |
+| `kanalveschaniya` переезжает вместе с web, эталон обновляется после переезда | унификация профилей; эталон не может указывать на несуществующий путь (`check:etalons` проверяет файлы) | оставить эталон в `shared`, правило с оговоркой для service |
+| Межслойные импорты — через баррель слоя; в web — tsconfig-алиас (`web/application`); внутри слоя — относительный; тесты — те же правила | одинаковый стиль без особого тестового исключения; алиасы уже есть, баррели и направления держит `boundaries` | отдельное правило для тестов |
+| Порты и репозитории остаются интерфейсами, реализации — классы с `implements` | `arch-uc-04` говорит «интерфейс порта»; сборка ручная, DI-токенов нет; TS структурный, abstract class не запретит объект-фейк; тестовые фейки — литералы по `arch-tst-04` | abstract class для всех портов и репозиториев |
+| `state/` не переименовываем | `arch-nam-01` уже занял `store` под хранилище одного адаптера (`infrastructure/repositories/`), а `store.svelte` — под `state/`; `store/` даст коллизию | `store/` для UI-состояния |
+| presentation-utils в `presentation/utils/`, `flow-view.util.ts` остаётся в `state/` | `deadline`, `rendered`, `errorText` — помощники без своего состояния; `flow-view.util.ts` — view model (`FlowView`), не утилита | общий `presentation/shared`, оставить всё в `state/` |
+| Константы таймаутов — в сторах-владельцах | `RENDER_TIMEOUT_MS` — политика render-стора, `EXPORT_TIMEOUT_MS` — export-стора; `deadline.util.ts` остаётся механизмом | каталог `presentation/constants/` без скоупа |
+| `config.ts` — в корне `src/`, `main.ts` — в `entrypoints/` | `composition/root.module.ts` импортирует `AppConfig`: config в entrypoints дал бы обратное направление; `main.ts` закреплён `nam-01`, вход — `bnd-08` | config в entrypoints, main в корне |
+| `editor.context.ts` остаётся в `state/` | `nam-01` прямо кладёт `context` в `state/`; это не хук, а пара set/get для узлов, которые xyflow монтирует сам | `hooks/` (потребовал бы правки правила) |
+| Логика editor — в `hooks/editor.hook.svelte.ts`, `useEditor(session)` — инстанс класса с `$state`-полями | `$state`/`$effect` требуют `.svelte.ts`; класс с `$state` (как `RowDrag` в `row-drag.hook.svelte.ts`) сохраняет реактивность и `bind:`; компонент остаётся разметкой | object literal (теряет реактивность), `editor.component.ts` |
+| Внутри `useEditor` — 4 приватных хука: `use-canvas` (arrange+viewport), `use-menu-drop`, `use-node-drag`, `use-connections` | один 250-строчный хук повторяет проблему компонента; `use-canvas` не путается с существующим `arrange.hook.ts` (elk) | `use-arrange` рядом с `arrange.hook.ts` |
+| `SvelteFlow` получает пропсы spread-ом | Svelte 5 поддерживает `<SvelteFlow {...flow} />`; все `on*`, `isValidConnection`, `nodes/edges/nodeTypes` — пропсы; дети и `bind:` остаются в разметке | перечислять 15 пропсов в разметке |
+| Устаревшие TODO снимаем только `add-track`, `wire.component`, `labels.hook`; вопросы композиции закрываем после решения по composition | `track-param:8`, `add-linked-track:9,35-36` — записанный контекст к решению о композиции, снимать их раньше — потерять вопрос | снять всё сразу |
+| Релиз плейбука — `feat`, `1.8.0` вместе с `arch-nam-06` | `releases.md:10`: `feat` → minor; новый каталог + новое правило + поведение конфига | `patch` из заметки |
+
+## Фазы
+
+### 1. Editor: разметка и хуки
+
+- Создать `packages/web/src/infrastructure/presentation/hooks/editor.hook.svelte.ts`: класс с
+  `$state`-полями (`zone`, `zonesShown`, `overZone`, `flowElement`) и `$derived`-пропсами (`flow`);
+  `useEditor(session)` возвращает его инстанс. Приватные хуки: `use-canvas.hook.svelte.ts`
+  (arrange + viewport), `use-menu-drop.hook.svelte.ts`, `use-node-drag.hook.svelte.ts`,
+  `use-connections.hook.svelte.ts` (canConnect, connect/reconnect, onClickConnectEnd, wire reconnecting).
+- `editor.component.svelte` оставить только разметку: `<SvelteFlow {...editor.flow}>` с детьми
+  (`NodeMenu`, `ActionsPanel`, …), `<DragZones … bind:zone={editor.zone} />`, wrapper с нативными
+  `ondragover`/`ondrop`, `bind:this={editor.flowElement}`.
+- Проверка/приёмка: `bun run --filter @xtc-toaster/web typecheck`, `lint`, `test`; в браузере
+  (`bun run web:dev` + `server:dev` или `docker compose up`): drag из меню в пустое место и на связь,
+  Alt-копия, drag в зону удаления, reconnect провода на узел и в пустоту, кнопка arrange, вход/выход из
+  группы с сохранением viewport.
+- Откат: revert коммита фазы; компонент не трогали больше нигде.
+
+### 2. Плейбук: правила и конфиг
+
+Работа в `~/Projects/iwwwanow_architecture`, ветка `chore/small-fixes`.
+
+- `docs/rules/naming.md`, `arch-nam-01`: `localization` — контракт в `application/localization/`,
+  тексты и загрузчик в `infrastructure/localization/`.
+- `arch-nam-04`: «межслойный импорт — через баррель слоя (в web — tsconfig-алиас слоя); внутри слоя —
+  относительный; тесты — те же правила, что и код». Профиль-нейтрально: в service алиасов нет, путь
+  остаётся обычным.
+- Новое правило компонент/хук в `naming.md` (ID — см. «Открытые вопросы»): `.component.svelte` —
+  разметка; данные и обработчики приходят объектом-инстансом из парного `*.hook.svelte.ts`, в разметку —
+  spread; дети, `bind:` и собственно хук-разметка остаются в компоненте. Эталон — editor после фазы 1.
+- `docs/rules/texts.md`: `arch-txt-01` — контракт в `application/localization/`; `arch-txt-02` — реестр
+  в `application/localization/`, виден через его баррель; тексты — в `infrastructure/localization/`.
+  Эталон `kanalveschaniya/...` пока оставить старым: новый путь появится в фазе 4, иначе
+  `check:etalons` упадёт.
+- `docs/profiles/web.md`, `docs/profiles/service.md`: в дерево добавить
+  `application/localization/ # контракт сообщения { key, params } и реестр ключей`.
+- `packages/eslint-config/src/naming.js`: `*.localization.ts` и `*.localization.test.ts` —
+  `**/{infrastructure,application}/localization/` (braces уже используются у `*.util.ts`).
+- `packages/eslint-config/test/web.test.js:201`: обновить ожидание `SCOPE_DIRS["*.localization.ts"]` на
+  новый паттерн в том же коммите.
+- Проверка/приёмка: `bun test`, `bun run rules:index`, `bun run check`, `bun run check:etalons`.
+- Откат: revert коммита; ветка локальная.
+
+### 3. Web: мелкие правки
+
+В `xtc-toaster`, отдельные коммиты.
+
+- `menu-item.entity.ts`: `MenuItem`, `groupItem`, `itemGroup` перенести в
+  `hooks/node-menu.hook.ts`; `MenuNodeType` оставить в `application` и использовать `CreateNodeUseCase`-ом.
+- TODO: снять только устаревшие `add-track`, `wire.component`, `labels.hook`; `render.store` про
+  уведомление — в `docs/planning.md`, из кода убрать. `track-param`, `move-keys`, `add-linked-track` не
+  трогать до решения по композиции (открытый вопрос): решение само ответит на их вопросы.
+- Композиция (после решения): вынести `ParamOfUseCase`, `TrackLinkUseCase`, `TrackParamUseCase` в
+  `application/shared/*.util.ts` функциями (вариант B), обновить три юс-кейса и их тесты, затем снять
+  оставшиеся TODO.
+- Константы: `RENDER_TIMEOUT_MS` — в `render.store.svelte.ts`, `EXPORT_TIMEOUT_MS` — в
+  `export.store.svelte.ts`; `deadline.util.ts` без бизнес-констант.
+- Utils: `deadline.util.ts` (+тест), `rendered.util.ts` (+тест), `message.util.ts` (`errorText`) — в
+  `presentation/utils/` с баррелем; `state/index.ts` и импорты обновить; `flow-view.util.ts` остаётся.
+  `errorText` переименовать в `error-text.util.ts`, чтобы не путался с `application/localization`.
+- Импорты: межслойные относительные (`../../../application`, `../../application`) — на `web/application`
+  в коде и тестах; `web/infrastructure` — только из entrypoints/composition (boundaries не пустит из
+  presentation).
+- Проверка/приёмка: `bun run typecheck`, `bun run lint`, `bun run test`.
+- Откат: коммиты по пунктам, откат по одному.
+
+### 4. Локализация: переезд реестра (web и kanalveschaniya)
+
+- Web: `application/shared/message.util.ts` → `application/localization/message.localization.ts` +
+  `application/localization/index.ts`; `application/index.ts` экспортирует новую директорию;
+  `shared/index.ts` — без message; импорты `Message`/`MessageKey` — в `from-toast-file.use-case.ts`,
+  `group-selection.use-case.ts` и их тестах, плюс `t.localization.test.ts` через баррель `application`.
+- `packages/web/eslint.config.js`: временный `scopeDirs` override для `*.localization.ts` и
+  `*.localization.test.ts` — `**/{infrastructure,application}/localization/`.
+- `kanalveschaniya`: ветка `refactor/localization-contract` от `master`; `application/shared/notification.util.ts`
+  → `application/localization/notification.localization.ts` + `application/localization/index.ts`;
+  `application/shared/index.ts` без `notification.util`; `eslint.config.js` — тот же `scopeDirs`
+  override (1.3.1 его принимает); пользовательские тексты не трогать.
+- После обоих переездов: обновить эталон `arch-txt-02` в `docs/rules/texts.md` на
+  `kanalveschaniya/src/application/localization/notification.localization.ts` и прогнать
+  `bun run check:etalons`.
+- Проверка/приёмка: в web `typecheck`, `lint`, `test`, `t.localization.test.ts` видит реестр; в
+  kanalveschaniya `typecheck`, `lint`, `test`; в архитектуре `check:etalons`.
+- Откат: revert переездов и override по коммитам; тексты не трогали.
+
+### 5. Владелец: релиз и пин
+
+- Перед `bun install` (uiu — git-зависимость, ходит в GitHub по SSH) и подписью коммитов:
+  `ssh-add ~/.ssh/id_ed25519` в терминале (агент systemd; путь — из `echo $SSH_AUTH_SOCK`), иначе fetch
+  и подпись падают.
+- Владелец вливает `chore/small-fixes` в `master` и выпускает `1.8.0`; после релиза — поднять
+  `@iwwwanow/eslint-config` в `packages/web/package.json` и `kanalveschaniya/package.json`, убрать
+  локальные `scopeDirs` override; `packages/web/AGENTS.md` — пин на актуальную версию плейбука.
+- Проверка/приёмка: `bun install`, `lint` без override в обоих проектах, `check:etalons` в архитектуре.
+- Откат: вернуть override и предыдущую версию конфига.
+
+### 6. Остальные компоненты: решение
+
+- Собрать список presentation-компонентов с логикой (размер, число `$effect`/`$state`/обработчиков).
+  Кандидаты: `nodes/animation/animation-timeline.component.svelte` (210),
+  `panels/actions-panel.component.svelte` (189), `nodes/animation/animation-channels.component.svelte`
+  (170); `animation-node.component.svelte` — 61 строка, не кандидат.
+- Проверка/приёмка: список и решение владельца, какие компоненты переводить на `useX`; сам переезд —
+  отдельный план по новому правилу.
+- Откат: нет, фаза только решение.
+
+## Риски и открытые вопросы
+
+- **Реактивность `useEditor`.** Возврат — инстанс класса с `$state`-полями (как `RowDrag`), иначе
+  `bind:zone`/`bind:this` и пропсы `DragZones` теряют реактивность. Если spread `{...editor.flow}`
+  всё равно не обновляет `nodes`/`edges`, передать их явными пропсами, остальное — spread; проверять
+  живым прогоном.
+- **Порядок эталона.** `check:etalons` проверяет существование путей: эталон на
+  `application/localization` можно ставить только после переезда `kanalveschaniya` (фаза 4).
+- **`scopeDirs` override.** Проверить, что braces-паттерн работает у `folder-match-with-fex`; у
+  `*.util.ts` такой паттерн уже используется, так что риск низкий.
+- **Алиасы и суб-области.** `web/infrastructure` из presentation запрещён boundaries; локализацию и
+  суб-баррели presentation берут относительным путём. Не ломать при массовой замене.
+- **Открытый вопрос: имя файла реестра.** `message.localization.ts` (рекомендация) или
+  `editor.localization.ts`; от него зависит импорт и правило.
+- **Открытый вопрос: композиция чистых юс-кейсов.** Вариант A — инжектить `ParamOfUseCase` и
+  `TrackLinkUseCase` в конструкторы; вариант B — превратить их в функции `application/shared/*.util.ts`
+  и убрать вопрос. Рекомендация: B (без I/O), отдельным коммитом до снятия их TODO.
+- **Открытый вопрос: принуждение алиасов.** Правило в плейбуке — review-only или ещё
+  `no-restricted-imports` в `@iwwwanow/eslint-config`. Рекомендация: сначала review-only, линт — если
+  после миграции останутся рецидивы.
+- **Открытый вопрос: ID нового правила компонент/хук.** `arch-nam-07` в `naming.md` (рекомендация) или
+  абзац в `arch-nam-05`; от ID зависит индекс и ссылки.
+- **Открытый вопрос: ветка web.** Продолжать на `refactor/web-flow-mapper` или создать
+  `refactor/web-cleanup` от неё. Рекомендация: новая ветка, чтобы mapper-коммиты не смешивались с
+  ревизией; обе локальные.
