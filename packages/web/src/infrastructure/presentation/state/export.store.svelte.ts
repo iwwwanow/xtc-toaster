@@ -7,9 +7,8 @@ import {
 } from "../../../application";
 import { nodeLabel } from "../hooks";
 import { t } from "../../localization";
-import { deadline } from "./deadline.util";
+import { deadline, errorText } from "../utils";
 import type { Session } from "./editor.store.svelte";
-import { errorText } from "./message.util";
 
 const animatedParams = new AnimatedParamsUseCase();
 

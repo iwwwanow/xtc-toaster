@@ -9,8 +9,8 @@ import {
   type PersistRepository,
 } from "../../../application";
 import { t } from "../../localization";
+import { errorText } from "../utils";
 import type { Session } from "./editor.store.svelte";
-import { errorText } from "./message.util";
 
 // The editor's files and the server: the toast is saved (persist), a picture is uploaded, a toast is imported or
 // cleared. A replaced graph is arranged by Editor.

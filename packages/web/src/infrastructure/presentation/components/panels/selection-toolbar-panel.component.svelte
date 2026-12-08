@@ -3,7 +3,8 @@
   import { untrack } from "svelte";
   import { isFixed } from "../../../../application";
   import { t } from "../../../localization";
-  import { errorText, type Session } from "../../state";
+  import type { Session } from "../../state";
+  import { errorText } from "../../utils";
 
   let { session }: { session: Session } = $props();
 

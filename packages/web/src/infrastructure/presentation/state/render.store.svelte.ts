@@ -2,8 +2,7 @@ import { instanceOf, type ServerMessage } from "@xtc-toaster/contract";
 import { RenderFrameUseCase, type RenderSocketPort } from "../../../application";
 import { nodeLabel } from "../hooks";
 import { t } from "../../localization";
-import { deadline } from "./deadline.util";
-import { base64ToBlob } from "./rendered.util";
+import { base64ToBlob, deadline } from "../utils";
 import type { MessageParams } from "../../../application";
 import type { Session } from "./editor.store.svelte";
 

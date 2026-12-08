@@ -2,7 +2,8 @@
   import { t } from "../../../localization";
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
   import { nodeLabel } from "../../hooks";
-  import { errorText, getEditorSession, type ViewNodeOf } from "../../state";
+  import { getEditorSession, type ViewNodeOf } from "../../state";
+  import { errorText } from "../../utils";
 
   // node data is not used here — state lives in session
   // the store of the editor this node is drawn in (editor.context.ts)
