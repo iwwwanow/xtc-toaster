@@ -20,7 +20,7 @@
     "uiu": "github:iwwwanow/uiu#v0.3.0"
   },
   "devDependencies": {
-    "@iwwwanow/eslint-config": "1.7.1",
+    "@iwwwanow/eslint-config": "1.8.0",
     "@sveltejs/vite-plugin-svelte": "7.3.1",
     "eslint": "10.16.0",
     "sharp": "0.35.5",
