@@ -4,7 +4,7 @@ import {
   type GraphNode,
   type ToastGraph,
 } from "@xtc-toaster/contract";
-import { FlowMapper, type FlowRoot } from "../../application";
+import { FlowMapper, type FlowRoot } from "web/application";
 import { InMemoryHistoryRepository } from "./in-memory-history.repository";
 import { toSaved } from "./local-storage-persist.repository";
 

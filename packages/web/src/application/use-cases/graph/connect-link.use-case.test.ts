@@ -5,7 +5,8 @@ import {
   type GraphNode,
   type ToastGraph,
 } from "@xtc-toaster/contract";
-import type { EditorRepository, FlowRoot } from "../../../application";
+import type { FlowRoot } from "../../entities";
+import type { EditorRepository } from "../../repositories";
 import { ConnectLinkUseCase } from "./connect-link.use-case";
 import { FlowMapper } from "../../mappers/flow.mapper";
 

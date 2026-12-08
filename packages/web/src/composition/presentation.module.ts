@@ -1,7 +1,7 @@
 // The presentation module: the session over the editor's repositories and ports. The entrypoint only mounts it
 // (arch-bnd-05).
 import type { AppConfig } from "../config";
-import { Session } from "../infrastructure";
+import { Session } from "web/infrastructure";
 import type { ApplicationModule } from "./application.module";
 import type { InfrastructureModule } from "./infrastructure.module";
 

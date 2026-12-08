@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t } from "../../../localization";
   import { Handle, Position, useUpdateNodeInternals, type NodeProps } from "@xyflow/svelte";
-  import { WithFreeRowUseCase } from "../../../../application";
+  import { WithFreeRowUseCase } from "web/application";
   import { delayRowLabel } from "../../hooks";
   import { getEditorSession, type ViewNodeOf } from "../../state";
 

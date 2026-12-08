@@ -1,5 +1,5 @@
-import type { HistoryRepository } from "../../../application";
-import { RecordStepUseCase, RedoUseCase, UndoUseCase } from "../../../application";
+import type { HistoryRepository } from "web/application";
+import { RecordStepUseCase, RedoUseCase, UndoUseCase } from "web/application";
 import type { Session } from "./editor.store.svelte";
 
 // Undo / redo: whole-toast states, a step once an edit settles. The store only mirrors canUndo / canRedo; the

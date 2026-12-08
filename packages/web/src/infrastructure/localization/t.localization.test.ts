@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { ERROR_PARAMS } from "@xtc-toaster/contract";
-import { EDITOR_TEXT_PARAMS } from "../../application";
+import { EDITOR_TEXT_PARAMS } from "web/application";
 import { t, type TextKey } from "./t.localization";
 
 const DIR = import.meta.dir;

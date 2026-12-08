@@ -9,7 +9,7 @@ import {
   type FlowNode,
   type FlowRoot,
   type PersistRepository,
-} from "../../application";
+} from "web/application";
 
 const fromToastFile = new FromToastFileUseCase();
 

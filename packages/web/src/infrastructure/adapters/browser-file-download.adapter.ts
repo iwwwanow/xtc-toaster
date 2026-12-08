@@ -1,4 +1,4 @@
-import type { FileDownloadPort } from "../../application";
+import type { FileDownloadPort } from "web/application";
 
 const pad = (value: number) => String(value).padStart(2, "0");
 

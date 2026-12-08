@@ -1,9 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type {
-  EditorRepository,
-  FlowRoot,
-  PersistRepository,
-} from "../../../application";
+import type { FlowRoot } from "../../entities";
+import type { EditorRepository, PersistRepository } from "../../repositories";
 import { SaveEditorUseCase } from "./save-editor.use-case";
 
 const flow = (x = 0): FlowRoot => ({

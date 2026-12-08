@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { FlowEdge, FlowNode } from "../../../application";
+import type { FlowEdge, FlowNode } from "web/application";
 import { FlowView } from "./flow-view.util";
 
 // in → value; the id `v` stands at the root and, under another level, inside a group

@@ -1,4 +1,4 @@
-import type { FlowRoot, HistoryRepository } from "../../application";
+import type { FlowRoot, HistoryRepository } from "web/application";
 import { readSaved, toSaved } from "./local-storage-persist.repository";
 
 const HISTORY_LIMIT = 100;

@@ -4,7 +4,7 @@ import {
   DownloadFileUseCase,
   ExportToastUseCase,
   type FileDownloadPort,
-} from "../../../application";
+} from "web/application";
 import { nodeLabel } from "../hooks";
 import { t } from "../../localization";
 import { deadline, errorText } from "../utils";

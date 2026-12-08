@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { FlowGroup, FlowNode } from "../../../application";
+import type { FlowGroup, FlowNode } from "web/application";
 import { delayRowLabel, paramLabel, paramRowLabel } from "./labels.hook";
 
 const moveNode = {

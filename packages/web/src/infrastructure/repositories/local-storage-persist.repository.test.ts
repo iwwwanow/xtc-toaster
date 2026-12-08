@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { toast2signac } from "@xtc-toaster/toasts";
 import { TOAST_GRAPH_VERSION, type ToastGraph } from "@xtc-toaster/contract";
-import { FlowMapper } from "../../application";
+import { FlowMapper } from "web/application";
 import { fromSaved, LocalStoragePersistRepository, STORAGE_KEY, toSaved } from "./local-storage-persist.repository";
 
 const IMAGE_ID = crypto.randomUUID();

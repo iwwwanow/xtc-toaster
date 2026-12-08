@@ -8,7 +8,7 @@
     MoveRowUseCase,
     SetTrackInterpolationUseCase,
     trackLink,
-  } from "../../../../../application";
+  } from "web/application";
   import { t } from "../../../../localization";
   import {
     RowDrag,

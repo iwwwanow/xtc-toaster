@@ -5,7 +5,7 @@
     RemoveKeyUseCase,
     SetKeyValueUseCase,
     trackParam,
-  } from "../../../../../application";
+  } from "web/application";
   import { t } from "../../../../localization";
   import {
     clampToBounds,

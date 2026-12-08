@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { Edge } from "@xyflow/svelte";
 import type { AnimationTrack } from "@xtc-toaster/contract";
-import type { FlowGroup, FlowNode } from "../../../application";
+import type { FlowGroup, FlowNode } from "web/application";
 import { UNLINKED_GROUP, groupKeyFrames, trackGroups } from "./track-groups.hook";
 
 describe("trackGroups", () => {

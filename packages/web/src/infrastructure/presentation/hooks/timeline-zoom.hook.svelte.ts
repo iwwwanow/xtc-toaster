@@ -1,5 +1,5 @@
 import type { AnimationNode } from "@xtc-toaster/contract";
-import { TimelineEndUseCase } from "../../../application";
+import { TimelineEndUseCase } from "web/application";
 import { fitPxPerFrame, zoomPxPerFrame } from "./timeline-view.hook";
 
 const endOf = new TimelineEndUseCase();

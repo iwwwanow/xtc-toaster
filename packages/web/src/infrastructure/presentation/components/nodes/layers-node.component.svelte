@@ -9,7 +9,7 @@
     RenameLayerUseCase,
     SetBlendModeUseCase,
     ToggleLayerUseCase,
-  } from "../../../../application";
+  } from "web/application";
   import { NODE_LABELS } from "../../hooks";
   import { getEditorSession, type ViewNodeOf } from "../../state";
   import { RowDrag } from "../../hooks";

@@ -5,7 +5,7 @@ import {
   type ArrangeHandle,
   type ArrangeNode,
 } from "./arrange.hook";
-import { FlowMapper } from "../../../application";
+import { FlowMapper } from "web/application";
 
 // degas with sizes as xyflow would measure them: a plain node 200 × 120, a node with param rows grows with
 // them; handles on the rows of the layers node / animation tracks in the node's order

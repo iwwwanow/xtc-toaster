@@ -1,4 +1,4 @@
-import type { Message } from "../../../application";
+import type { Message } from "web/application";
 import { t, type TextKey, type TextParams } from "../../localization";
 
 // A message's key names a text of this app (arch-txt-02): `key satisfies TextKey` fails typecheck when the text is

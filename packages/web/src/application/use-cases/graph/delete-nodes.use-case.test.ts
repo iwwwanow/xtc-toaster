@@ -4,8 +4,9 @@ import {
   type GraphNode,
   type ToastGraph,
 } from "@xtc-toaster/contract";
-import type { EditorRepository, FlowRoot } from "../../../application";
+import type { FlowRoot } from "../../entities";
 import { FlowMapper } from "../../mappers/flow.mapper";
+import type { EditorRepository } from "../../repositories";
 import { DeleteNodesUseCase } from "./delete-nodes.use-case";
 
 const fake = (flow: FlowRoot): EditorRepository => {

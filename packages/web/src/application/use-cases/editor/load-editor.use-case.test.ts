@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { FlowRoot, PersistRepository } from "../../../application";
+import type { FlowRoot } from "../../entities";
+import type { PersistRepository } from "../../repositories";
 import { LoadEditorUseCase } from "./load-editor.use-case";
 
 const flow = (x = 0): FlowRoot => ({

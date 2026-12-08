@@ -4,7 +4,7 @@ import {
   trackParam,
   type FlowGroup,
   type FlowNode,
-} from "../../../application";
+} from "web/application";
 import { nodeLabel, paramRowLabel } from "./labels.hook";
 
 // Tracks grouped by the node they animate, as blender's channel groups: a group per source node, in the order

@@ -8,7 +8,7 @@ import {
   type OnConnectEnd,
 } from "@xyflow/svelte";
 import { tick, untrack } from "svelte";
-import { LinkOntoNodeUseCase, type Link } from "../../../application";
+import { LinkOntoNodeUseCase, type Link } from "web/application";
 import { pointOf } from "../utils";
 import type { Session } from "../state";
 

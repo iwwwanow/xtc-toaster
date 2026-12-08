@@ -5,7 +5,7 @@ import type {
   FlowGroup,
   FlowNode,
   FlowRoot,
-} from "../../application";
+} from "web/application";
 
 // The editor's live state: the whole toast as the store reads and writes it. `$state.raw` — every write replaces an
 // array or the settings, never mutates them in place; the store hands the level to xyflow as one-way props.

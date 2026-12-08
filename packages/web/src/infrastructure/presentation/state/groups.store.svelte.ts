@@ -4,7 +4,7 @@ import {
   UngroupUseCase,
   type FlowNode,
   type Message,
-} from "../../../application";
+} from "web/application";
 import type { Session } from "./editor.store.svelte";
 
 const holds = new HoldsUseCase();

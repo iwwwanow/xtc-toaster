@@ -9,7 +9,7 @@ import {
   SeedTrackUseCase,
   type FlowNode,
   type Link,
-} from "../../../application";
+} from "web/application";
 import type { Session } from "./editor.store.svelte";
 
 const addLinkedTrack = new AddLinkedTrackUseCase();

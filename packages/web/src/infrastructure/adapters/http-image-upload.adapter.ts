@@ -2,7 +2,7 @@ import {
   UploadErrorSchema,
   UploadResponseSchema,
 } from "@xtc-toaster/contract";
-import type { ImageUploadPort } from "../../application";
+import type { ImageUploadPort } from "web/application";
 
 // the server not answering is a failed upload like any other — the store shows `store.uploadFailed` (rel-05: no
 // request may leave the ui waiting forever)

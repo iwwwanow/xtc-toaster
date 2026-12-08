@@ -1,5 +1,5 @@
 import { INITIAL_DATA, PARAMS } from "@xtc-toaster/contract";
-import type { MenuNodeType } from "../../../application";
+import type { MenuNodeType } from "web/application";
 import { t } from "../../localization";
 
 // The left menu: which node types it offers, how they are grouped, what a drag carries and what a hover says. A rule

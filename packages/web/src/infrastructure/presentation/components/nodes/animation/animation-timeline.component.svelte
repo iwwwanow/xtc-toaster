@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tick } from "svelte";
   import { timelineWindow } from "@xtc-toaster/contract";
-  import { MoveKeysUseCase } from "../../../../../application";
+  import { MoveKeysUseCase } from "web/application";
   import { t } from "../../../../localization";
   import {
     blockedFrames,

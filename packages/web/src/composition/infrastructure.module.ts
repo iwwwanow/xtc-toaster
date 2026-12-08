@@ -9,7 +9,7 @@ import type {
   ImageUploadPort,
   PersistRepository,
   RenderSocketPort,
-} from "../application";
+} from "web/application";
 import {
   BrowserFileDownloadAdapter,
   CryptoIdAdapter,
@@ -19,7 +19,7 @@ import {
   LocalStoragePersistRepository,
   WsRenderSocketAdapter,
   wsUrl,
-} from "../infrastructure";
+} from "web/infrastructure";
 
 export interface InfrastructureModule {
   persist: PersistRepository;

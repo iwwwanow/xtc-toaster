@@ -1,9 +1,9 @@
 import { instanceOf, type ServerMessage } from "@xtc-toaster/contract";
-import { RenderFrameUseCase, type RenderSocketPort } from "../../../application";
+import { RenderFrameUseCase, type RenderSocketPort } from "web/application";
 import { nodeLabel } from "../hooks";
 import { t } from "../../localization";
 import { base64ToBlob, deadline } from "../utils";
-import type { MessageParams } from "../../../application";
+import type { MessageParams } from "web/application";
 import type { Session } from "./editor.store.svelte";
 
 // a frame comes back in seconds; 60 s of silence is already a stuck server

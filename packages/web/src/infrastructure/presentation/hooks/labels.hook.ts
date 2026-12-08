@@ -9,7 +9,7 @@ import {
   type FlowNode,
   type MenuNodeType,
   type ParamOf,
-} from "../../../application";
+} from "web/application";
 import { t } from "../../localization";
 
 // How a node and the params on it read in the editor: `move.x`, a group's instance by its group's name.

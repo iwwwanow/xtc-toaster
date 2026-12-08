@@ -1,9 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type {
-  EditorRepository,
-  FlowRoot,
-  HistoryRepository,
-} from "../../../application";
+import type { FlowRoot } from "../../entities";
+import type { EditorRepository, HistoryRepository } from "../../repositories";
 import { RecordStepUseCase } from "./record-step.use-case";
 
 const flow = (x = 0): FlowRoot => ({

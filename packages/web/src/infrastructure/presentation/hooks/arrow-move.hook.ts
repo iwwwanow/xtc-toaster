@@ -1,4 +1,4 @@
-import type { FlowPosition } from "../../../application";
+import type { FlowPosition } from "web/application";
 
 // Arrow keys nudge every selected node: five pixels per press, twenty with Shift — xyflow's own step. Its keys moved
 // only its copy of the props, so the workspace keyboard handler takes them and writes through move-nodes

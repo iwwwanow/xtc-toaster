@@ -17,7 +17,7 @@ import type {
   Message,
   PersistRepository,
   RenderSocketPort,
-} from "../../../application";
+} from "web/application";
 import type { AppConfig } from "../../../config";
 import type { MenuItem } from "../hooks";
 import { FlowState } from "./flow.store.svelte";

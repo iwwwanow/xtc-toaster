@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { FileDownloadPort } from "../../../application";
+import type { FileDownloadPort } from "../../ports";
 import { DownloadFileUseCase } from "./download-file.use-case";
 
 const download = () => {

@@ -1,6 +1,6 @@
 import { graphAtFrame, GROUP_SEPARATOR, drivenValues, expandGroups } from "@xtc-toaster/contract";
-import type { FlowNodeOf } from "../../../application";
-import { ExposedParamsUseCase, FlowMapper, FrameGraphUseCase, ParamValueUseCase, groupOf, trackParam } from "../../../application";
+import type { FlowNodeOf } from "web/application";
+import { ExposedParamsUseCase, FlowMapper, FrameGraphUseCase, ParamValueUseCase, groupOf, trackParam } from "web/application";
 import type { Session } from "./editor.store.svelte";
 
 const exposedParams = new ExposedParamsUseCase();

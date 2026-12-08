@@ -1,6 +1,6 @@
 import type { Edge, Node } from "@xyflow/svelte";
 import type { GraphNode } from "@xtc-toaster/contract";
-import { isFixed, type FlowEdge, type FlowNode } from "../../../application";
+import { isFixed, type FlowEdge, type FlowNode } from "web/application";
 
 // The node xyflow draws: the editor's FlowNode in xyflow's terms — its type parameter and the ui fields the store
 // supplies (selected, deletable). The contract data is the same object, so a component's `data` stays the contract data.

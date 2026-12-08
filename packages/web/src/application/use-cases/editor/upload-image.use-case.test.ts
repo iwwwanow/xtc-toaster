@@ -1,9 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import type {
-  EditorRepository,
-  FlowRoot,
-  ImageUploadPort,
-} from "../../../application";
+import type { FlowRoot } from "../../entities";
+import type { ImageUploadPort } from "../../ports";
+import type { EditorRepository } from "../../repositories";
 import { UploadImageUseCase } from "./upload-image.use-case";
 
 const flow = (): FlowRoot => ({

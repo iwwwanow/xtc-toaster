@@ -7,7 +7,7 @@ import {
   UploadImageUseCase,
   type ImageUploadPort,
   type PersistRepository,
-} from "../../../application";
+} from "web/application";
 import { t } from "../../localization";
 import { errorText } from "../utils";
 import type { Session } from "./editor.store.svelte";

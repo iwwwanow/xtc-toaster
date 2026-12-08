@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { CreateNodeUseCase, FlowMapper } from "../../../application";
+import { CreateNodeUseCase, FlowMapper } from "web/application";
 import { NODE_LABELS } from "./labels.hook";
 import {
   isMenuNodeType,

@@ -1,4 +1,4 @@
-import type { IdPort } from "../../application";
+import type { IdPort } from "web/application";
 
 // The browser's own generator: a v4 uuid.
 export class CryptoIdAdapter implements IdPort {

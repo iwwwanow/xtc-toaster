@@ -18,7 +18,7 @@ import {
   type FlowPosition,
   type Link,
   type MenuNodeType,
-} from "../../../application";
+} from "web/application";
 import { itemGroup, type MenuItem } from "../hooks";
 import type { Session } from "./editor.store.svelte";
 

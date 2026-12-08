@@ -7,7 +7,7 @@ import {
 import type {
   RenderSocketHandlers,
   RenderSocketPort,
-} from "../../application";
+} from "web/application";
 
 const RECONNECT_MAX_MS = 10_000;
 

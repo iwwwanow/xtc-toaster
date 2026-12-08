@@ -1,9 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import type {
-  EditorRepository,
-  FileDownloadPort,
-  FlowRoot,
-} from "../../../application";
+import type { FlowRoot } from "../../entities";
+import type { FileDownloadPort } from "../../ports";
+import type { EditorRepository } from "../../repositories";
 import { ExportToastUseCase } from "./export-toast.use-case";
 
 const flow = (): FlowRoot => ({
