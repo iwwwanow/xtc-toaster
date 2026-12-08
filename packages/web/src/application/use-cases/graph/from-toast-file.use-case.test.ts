@@ -6,7 +6,7 @@ import {
   type GraphNode,
 } from "@xtc-toaster/contract";
 import { FlowMapper } from "../../mappers/flow.mapper";
-import type { MessageKey } from "../../shared";
+import type { MessageKey } from "../../localization";
 import { FromToastFileUseCase, ToastFileError } from "./from-toast-file.use-case";
 import { ToToastFileUseCase } from "./to-toast-file.use-case";
 

@@ -7,7 +7,7 @@ import {
   type ToastGraph,
 } from "@xtc-toaster/contract";
 import { FlowMapper } from "../../mappers/flow.mapper";
-import type { MessageKey } from "../../shared";
+import type { MessageKey } from "../../localization";
 import {
   GroupSelectionUseCase,
   type Grouped,

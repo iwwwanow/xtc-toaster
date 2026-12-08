@@ -10,7 +10,7 @@ import {
 import { FlowMapper } from "../../mappers/flow.mapper";
 import { ScopeMapper } from "../../mappers/scope.mapper";
 import type { IdPort } from "../../ports";
-import type { Message } from "../../shared";
+import type { Message } from "../../localization";
 import { CreateInstanceUseCase } from "./create-instance.use-case";
 
 // A group made from the selected nodes of a level — the root or a group's inside, then the new group nests in it

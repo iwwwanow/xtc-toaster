@@ -10,6 +10,11 @@ export default [
     applicationPackages: ["@xtc-toaster/contract"],
     aliases: ["web/*"],
     deepImports: ["elkjs/**"],
+    // arch-nam-01/02 until @iwwwanow/eslint-config 1.8.0 ships the same scope; removed in phase 5 of the plan
+    scopeDirs: {
+      "*.localization.ts": "**/{infrastructure,application}/localization/",
+      "*.localization.test.ts": "**/{infrastructure,application}/localization/",
+    },
     namingOverrides: {
       "src/infrastructure/presentation/components/nodes/*": `@(index|${KEBAB}-node.component)`,
       "src/infrastructure/presentation/components/panels/*": `@(index|${KEBAB}-panel.component)`,

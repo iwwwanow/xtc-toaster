@@ -1,7 +1,7 @@
 import { parseToastGraph, validateGraph, type GraphNode, type ToastGraph } from "@xtc-toaster/contract";
 import type { Flow } from "../../entities";
 import { FlowMapper } from "../../mappers/flow.mapper";
-import type { Message, MessageKey, MessageParams } from "../../shared";
+import type { Message, MessageKey, MessageParams } from "../../localization";
 
 // shown in the ui by its key; the details go to console.error
 export class ToastFileError extends Error implements Message {

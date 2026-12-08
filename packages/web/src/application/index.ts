@@ -2,6 +2,7 @@
 // outside @xtc-toaster/contract (no xyflow types: the editor's model lives in entities/)
 
 export * from "./entities";
+export * from "./localization";
 export * from "./mappers";
 export * from "./ports";
 export * from "./repositories";
