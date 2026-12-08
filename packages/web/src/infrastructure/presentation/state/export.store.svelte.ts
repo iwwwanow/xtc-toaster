@@ -7,11 +7,14 @@ import {
 } from "../../../application";
 import { nodeLabel } from "../hooks";
 import { t } from "../../localization";
-import { deadline, EXPORT_TIMEOUT_MS } from "./deadline.util";
+import { deadline } from "./deadline.util";
 import type { Session } from "./editor.store.svelte";
 import { errorText } from "./message.util";
 
 const animatedParams = new AnimatedParamsUseCase();
+
+// an export is a job with progress — the deadline moves with every frame, it is not a limit on the whole job
+const EXPORT_TIMEOUT_MS = 120_000;
 
 // the file's extension from the url the server made — the format the file was rendered in
 const extensionOf = (url: string) => url.slice(url.lastIndexOf(".") + 1);

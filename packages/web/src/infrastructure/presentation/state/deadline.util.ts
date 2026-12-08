@@ -20,8 +20,3 @@ export const deadline = (ms: number, onExpire: () => void): Deadline => {
     disarm,
   };
 };
-
-// one frame comes back in seconds; 60 s of silence is already a stuck server
-export const RENDER_TIMEOUT_MS = 60_000;
-// an export is a job with progress — the deadline moves with every frame, it is not a limit on the whole job
-export const EXPORT_TIMEOUT_MS = 120_000;

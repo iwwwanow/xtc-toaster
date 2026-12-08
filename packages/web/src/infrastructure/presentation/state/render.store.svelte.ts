@@ -2,10 +2,13 @@ import { instanceOf, type ServerMessage } from "@xtc-toaster/contract";
 import { RenderFrameUseCase, type RenderSocketPort } from "../../../application";
 import { nodeLabel } from "../hooks";
 import { t } from "../../localization";
-import { deadline, RENDER_TIMEOUT_MS } from "./deadline.util";
+import { deadline } from "./deadline.util";
 import { base64ToBlob } from "./rendered.util";
 import type { MessageParams } from "../../../application";
 import type { Session } from "./editor.store.svelte";
+
+// a frame comes back in seconds; 60 s of silence is already a stuck server
+const RENDER_TIMEOUT_MS = 60_000;
 
 // a key of the contract's error registry (error.ts) — every one is a text here
 type ServerMessageKey = Extract<ServerMessage, { type: "render-error" }>["key"];
