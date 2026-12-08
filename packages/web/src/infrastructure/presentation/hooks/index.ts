@@ -1,4 +1,5 @@
 export * from "./arrange.hook";
+export * from "./animation-timeline.hook.svelte";
 export * from "./arrow-move.hook";
 export * from "./canvas.hook.svelte";
 export * from "./connections.hook.svelte";

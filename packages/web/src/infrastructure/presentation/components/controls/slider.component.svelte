@@ -3,7 +3,8 @@
   import type { ParamBounds } from "@xtc-toaster/contract";
   import { t } from "../../../localization";
   import { getEditorSession } from "../../state";
-  import { DRAG_THRESHOLD, dragDelta, fillPercent, formatValue, parseTyped, snap } from "./slider.util";
+  import { DRAG_THRESHOLD } from "../../utils";
+  import { dragDelta, fillPercent, formatValue, parseTyped, snap } from "./slider.util";
 
   // `node` + `param` — a node's numeric param: gets a handle for the animation node's tracks. A node's pixel output
   // comes before its fieldset in the markup: xyflow gives a link without a sourceHandle the first handle it finds

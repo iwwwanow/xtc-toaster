@@ -2,8 +2,6 @@ import type { ParamBounds } from "@xtc-toaster/contract";
 
 // the drag field (components/controls/slider.component.svelte), like blender's number field: drag, arrows, click to type
 
-// past this many px of movement a press is a drag, not a click (a click opens the text input)
-export const DRAG_THRESHOLD = 3;
 // shift held while dragging — this much slower
 export const SLOW = 0.1;
 
