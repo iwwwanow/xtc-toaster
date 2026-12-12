@@ -2,7 +2,7 @@
 
 Заменяет `docs/plans/2026-12-12_server-composition-render-port.md`: направление и решения того плана
 сохраняются, здесь исправлены устаревшие факты и добавлен цикл очистки в воркере. Ветка —
-`refactor/server-composition`, база — `master` `c7bfe01`.
+`refactor/server-composition`, база — `master` (текущий HEAD).
 
 ## Цель и приёмка
 
@@ -34,8 +34,13 @@
 
 ## Контекст и ограничения
 
-- Репозиторий `~/Projects/iwwwanow_xtc-toaster`, ветка `master` `c7bfe01`, дерево чистое, запушено.
+- Репозиторий `~/Projects/iwwwanow_xtc-toaster`, ветка `master` (текущий HEAD), дерево чистое, запушено.
   Плейбук **v1.10.0**, `@iwwwanow/eslint-config` **1.10.0** в web и server.
+- **Рабочее место — отдельный worktree.** Ветка `refactor/server-composition` создаётся в изолированном
+  worktree (`opencode.worktree_create` или `git worktree add ../iwwwanow_xtc-toaster-server-composition
+  -b refactor/server-composition master`); основной чекаут остаётся на `master` для мержа. В worktree
+  свой `bun install` (`NODE_AUTH_TOKEN=$(gh auth token)`, `ssh-add` для uiu), свой `.env` и свои
+  `PORT`/`WEB_PORT`, иначе параллельные dev-серверы конфликтуют; `docs/plans` приходят из `master`.
 - Незакоммиченный WIP 12.12 уже в `4c6eeee`: `lib` публикует `./domain` и `./infrastructure`,
   `src/config.ts` + `config.test.ts`, `RenderUseCase` удалён, png кодирует `render.worker.ts`,
   `runGraph` требует `maxLayers`, harness берёт умолчания из `loadConfig({})`.

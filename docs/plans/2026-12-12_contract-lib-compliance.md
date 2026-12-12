@@ -1,6 +1,6 @@
 # Контракт и lib: случайность, кодек, валидация графа и спеки
 
-Ветка — `refactor/contract-lib-compliance`, база — `master` `c7bfe01`. `tst-03` меняет публичный API
+Ветка — `refactor/contract-lib-compliance`, база — `master` (текущий HEAD). `tst-03` меняет публичный API
 `Layer.colorNoise`; серверный адаптер обновляется после мержа
 `2026-12-12_server-composition-render-port-2.md` (или в этой же ветке поверх него — тогда база
 `refactor/server-composition`).
@@ -30,6 +30,11 @@
 
 ## Контекст и ограничения
 
+- **Рабочее место — отдельный worktree.** Ветка `refactor/contract-lib-compliance` создаётся в
+  изолированном worktree (`opencode.worktree_create` или `git worktree add
+  ../iwwwanow_xtc-toaster-contract-lib -b refactor/contract-lib-compliance master`); основной чекаут
+  остаётся на `master` для мержа. Свой `bun install` (`NODE_AUTH_TOKEN=$(gh auth token)`, `ssh-add`
+  для uiu), свой `.env`/`PORT`/`WEB_PORT`.
 - `colorNoise` — `domain/services/effects.ts:23`; `Layer.colorNoise` — `domain/entities/layer.ts:85`.
   Тесты патчат `Math.random` (`effects.test.ts`), визуальные тесты вызывают `colorNoise` без
   источника (`tests/filters.visual.test.ts:137,141`, `tests/infrastructure.test.ts:135`).

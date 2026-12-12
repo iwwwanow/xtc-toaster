@@ -9,7 +9,7 @@
 ## release 1.0 — after the 12.12 cleanup
 
 - перенесён 28.11 → 07.12 → после архитектурного списка 12.12 (решение владельца); последний тег —
-  `v0.15.1` (07.12), `master` `4c6eeee` (12.12)
+  `v0.15.1` (07.12), планы 12.12 запушены в `master`
 - [x] архитектурный остаток 07.12 — `iwwwanow_architecture/docs/plans/2026-12-07_playbook-v1.4-and-service.md`:
       фазы 1–9 закрыты (плейбук 1.6.1, конфиг, хранилище и юс-кейсы сервера, id через порт, нода
       анимации на четыре компонента); дневники — `docs/diary/2026-12-07_*.md`
@@ -27,6 +27,9 @@
       5. `chore/release-1.0` — `2026-12-12_release-1.0.md`: QA, прод, 3 тоста, `BREAKING CHANGE`
       - другой репозиторий: `iwwwanow_architecture/docs/plans/2026-12-12_eslint-config-subpaths-and-playbook.md`
         (`applicationPackages` подпути, правки плейбука)
+- рабочие места: задачи 1–4 и architecture — каждая в своём worktree (`opencode.worktree_create` или
+  `git worktree`), основной чекаут остаётся на `master` для мержа; в worktree свой `bun install`,
+  `.env` и `PORT`/`WEB_PORT`. Задача 5 (релиз) — в основном чекауте после мержа 1–4.
 - [x] уведомление о неудачном рендере — решено 12.12: баннер в `actions-panel` (задача 4)
 - [ ] ручной прогон UI + QA — критерий выхода программы 12.12, не отдельный пункт
 

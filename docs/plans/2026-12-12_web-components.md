@@ -1,6 +1,6 @@
 # Web: компоненты на хуки, отладочный вход и баннер рендера
 
-Ветка — `refactor/web-components`, база — `master` `c7bfe01`. Независима от серверных задач, кроме
+Ветка — `refactor/web-components`, база — `master` (текущий HEAD). Независима от серверных задач, кроме
 `RENDER_MAX_LAYERS` (задача 2); не трогать `layers-node.component.svelte`, чтобы не пересечься.
 
 ## Цель и приёмка
@@ -23,6 +23,11 @@
 
 ## Контекст и ограничения
 
+- **Рабочее место — отдельный worktree.** Ветка `refactor/web-components` создаётся в изолированном
+  worktree (`opencode.worktree_create` или `git worktree add ../iwwwanow_xtc-toaster-web-components
+  -b refactor/web-components master`); основной чекаут остаётся на `master` для мержа. Свой
+  `bun install` (`NODE_AUTH_TOKEN=$(gh auth token)`, `ssh-add` для uiu), свой `.env` и свои
+  `PORT`/`WEB_PORT` для dev-стека.
 - `arch-nam-07` (плейбук 1.10.0): `.component.svelte` — разметка; данные и обработчики приходят
   объектом-инстансом из парного `*.hook.svelte.ts`, в разметку — spread. Эталон — `editor` и
   `animation-timeline` после 08.12.

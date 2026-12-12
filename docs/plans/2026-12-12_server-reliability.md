@@ -1,6 +1,6 @@
 # Сервер: надёжность, логгер и лимиты клиенту
 
-Ветка — `refactor/server-reliability`, база — `master` `c7bfe01`. Зависит от
+Ветка — `refactor/server-reliability`, база — `master` (текущий HEAD). Зависит от
 `2026-12-12_server-composition-render-port-2.md`: правки в `composition`/`entrypoints`/`workers`
 встают поверх него. Пока `refactor/server-composition` не влит, можно независимо сделать логгер,
 `redact`, тесты и `GET /api/config`; проводку отложить до мержа.
@@ -30,6 +30,11 @@
 
 ## Контекст и ограничения
 
+- **Рабочее место — отдельный worktree.** Ветка `refactor/server-reliability` создаётся в изолированном
+  worktree (`opencode.worktree_create` или `git worktree add ../iwwwanow_xtc-toaster-server-reliability
+  -b refactor/server-reliability master`); основной чекаут остаётся на `master` для мержа. Свой
+  `bun install` (`NODE_AUTH_TOKEN=$(gh auth token)`, `ssh-add` для uiu), свой `.env`/`PORT`/`WEB_PORT`.
+  Пока задача 1 не влита, в worktree есть только `master`; проводка логгера ждёт мержа.
 - Сейчас `console.*` в сервере только в `src/index.ts` (очистка и «listening»); в `application`,
   `domain`, `workers` логов нет. Логгер — почти целиком новые файлы, а не правка существующих.
 - `createRenderQueue` (`infrastructure/workers/render-queue.worker.ts`) уже забывает мёртвый воркер
