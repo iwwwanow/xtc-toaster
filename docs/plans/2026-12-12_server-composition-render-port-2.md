@@ -2,7 +2,7 @@
 
 Заменяет `docs/plans/2026-12-12_server-composition-render-port.md`: направление и решения того плана
 сохраняются, здесь исправлены устаревшие факты и добавлен цикл очистки в воркере. Ветка —
-`refactor/server-composition`, база — `master` `4c6eeee`.
+`refactor/server-composition`, база — `master` `c7bfe01`.
 
 ## Цель и приёмка
 
@@ -34,7 +34,7 @@
 
 ## Контекст и ограничения
 
-- Репозиторий `~/Projects/iwwwanow_xtc-toaster`, ветка `master` `4c6eeee`, дерево чистое, запушено.
+- Репозиторий `~/Projects/iwwwanow_xtc-toaster`, ветка `master` `c7bfe01`, дерево чистое, запушено.
   Плейбук **v1.10.0**, `@iwwwanow/eslint-config` **1.10.0** в web и server.
 - Незакоммиченный WIP 12.12 уже в `4c6eeee`: `lib` публикует `./domain` и `./infrastructure`,
   `src/config.ts` + `config.test.ts`, `RenderUseCase` удалён, png кодирует `render.worker.ts`,

@@ -1,6 +1,6 @@
 # Контракт и lib: случайность, кодек, валидация графа и спеки
 
-Ветка — `refactor/contract-lib-compliance`, база — `master` `4c6eeee`. `tst-03` меняет публичный API
+Ветка — `refactor/contract-lib-compliance`, база — `master` `c7bfe01`. `tst-03` меняет публичный API
 `Layer.colorNoise`; серверный адаптер обновляется после мержа
 `2026-12-12_server-composition-render-port-2.md` (или в этой же ветке поверх него — тогда база
 `refactor/server-composition`).

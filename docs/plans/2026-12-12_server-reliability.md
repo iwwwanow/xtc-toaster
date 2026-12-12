@@ -1,6 +1,6 @@
 # Сервер: надёжность, логгер и лимиты клиенту
 
-Ветка — `refactor/server-reliability`, база — `master` `4c6eeee`. Зависит от
+Ветка — `refactor/server-reliability`, база — `master` `c7bfe01`. Зависит от
 `2026-12-12_server-composition-render-port-2.md`: правки в `composition`/`entrypoints`/`workers`
 встают поверх него. Пока `refactor/server-composition` не влит, можно независимо сделать логгер,
 `redact`, тесты и `GET /api/config`; проводку отложить до мержа.

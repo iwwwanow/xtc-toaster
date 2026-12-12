@@ -1,6 +1,6 @@
 # Web: компоненты на хуки, отладочный вход и баннер рендера
 
-Ветка — `refactor/web-components`, база — `master` `4c6eeee`. Независима от серверных задач, кроме
+Ветка — `refactor/web-components`, база — `master` `c7bfe01`. Независима от серверных задач, кроме
 `RENDER_MAX_LAYERS` (задача 2); не трогать `layers-node.component.svelte`, чтобы не пересечься.
 
 ## Цель и приёмка
