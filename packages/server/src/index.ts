@@ -14,7 +14,7 @@ import {
   LibAnimationAssemblyAdapter,
   LibImageInfoAdapter,
   SystemClockAdapter,
-  createServer,
+  createBunServer,
   render,
 } from "./infrastructure";
 import type { RenderFrame } from "./infrastructure";
@@ -53,7 +53,7 @@ const cleanupUploads = new CleanupUploadsUseCase({
   uploadsTtlMs: positive("UPLOADS_TTL_HOURS", 24) * 3_600_000,
 });
 
-const server = await createServer({
+const server = await createBunServer({
   port: Number(env.PORT ?? 3000),
   // prod: 127.0.0.1 — network_mode: host, outside only through caddy
   hostname: env.HOST ?? "0.0.0.0",

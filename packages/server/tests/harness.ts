@@ -13,7 +13,7 @@ import {
   FsUploadsRepository,
   LibAnimationAssemblyAdapter,
   LibImageInfoAdapter,
-  createServer,
+  createBunServer,
   render,
   type RenderFrame,
 } from "../src/infrastructure";
@@ -39,7 +39,7 @@ export const startServer = async ({
   const animations = new FsAnimationsRepository(dir);
   const renderFrame: RenderFrame = ({ graph, outPath }) => render({ graph, uploadsDir: dir, maxLayers, outPath });
 
-  return createServer({
+  return createBunServer({
     port: 0,
     staticDir,
     saveUpload: new SaveUploadUseCase({ uploads, imageInfo: new LibImageInfoAdapter() }),

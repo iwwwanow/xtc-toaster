@@ -1,9 +1,12 @@
 import type { ExportAnimationUseCase, FindAnimationUseCase, SaveUploadUseCase } from "../../../application";
-import { createStaticHandler, createUploadHandler } from "../handlers";
-import { createWsHandler, initialWsData } from "./ws.transport";
+import { createAnimationHandler, createStaticHandler, createUploadHandler } from "../handlers";
+import { notFound } from "../utils";
+import { createWsHandler, upgradeWs } from "./ws.transport";
 import type { RenderFrame } from "./ws.transport";
 
-export type ServerOptions = {
+// Bun.serve: the server's lifecycle and its whole route table — HTTP routes, the ws upgrade, the static fallback.
+// What ws does with the connection (its data, its messages) is ws.transport.ts.
+export type BunServerOptions = {
   port: number;
   hostname?: string;
   /** POST /api/images: the picture's bytes in, its size out */
@@ -18,9 +21,7 @@ export type ServerOptions = {
   staticDir?: string;
 };
 
-const notFound = () => new Response("not found", { status: 404 });
-
-export const createServer = async ({
+export const createBunServer = async ({
   port,
   hostname,
   saveUpload,
@@ -28,7 +29,7 @@ export const createServer = async ({
   exportAnimation,
   findAnimation,
   staticDir,
-}: ServerOptions) =>
+}: BunServerOptions) =>
   Bun.serve({
     port,
     hostname,
@@ -39,16 +40,10 @@ export const createServer = async ({
       },
       // a rendered gif / mp4, by the url of its animation-rendered message
       "/api/animations/:name": {
-        GET: async (req) => {
-          const found = await findAnimation.execute(req.params.name);
-          return found ? new Response(found.body, { headers: { "content-type": found.contentType } }) : notFound();
-        },
+        GET: createAnimationHandler(findAnimation),
       },
-      "/ws": (req, server) =>
-        server.upgrade(req, { data: initialWsData() })
-          ? undefined
-          : new Response("websocket upgrade expected", { status: 400 }),
+      "/ws": upgradeWs,
     },
     websocket: createWsHandler({ render, exportAnimation }),
-    fetch: staticDir ? createStaticHandler(staticDir) : notFound,
+    fetch: staticDir ? createStaticHandler(staticDir) : () => notFound(),
   });
