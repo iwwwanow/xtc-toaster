@@ -1,3 +1,4 @@
+export * from "./actions-panel.hook.svelte";
 export * from "./arrange.hook";
 export * from "./animation-timeline.hook.svelte";
 export * from "./arrow-move.hook";
