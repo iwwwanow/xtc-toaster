@@ -1,17 +1,8 @@
-// The integration tests' assembly of the server — the same one src/index.ts makes, with the settings each test
-// needs: an uploads directory, its quota, a static build, the render caps.
+// The integration tests' assembly of the server — the prod one, `composeApp`, with the settings each test needs:
+// an uploads directory, its quota, a static build, the render caps. No cleanup cycle: no test waits for a sweep.
 import { mkdir } from "node:fs/promises";
-import { ExportAnimationUseCase, FindAnimationUseCase, SaveUploadUseCase } from "server/application";
+import { composeApp } from "server/composition";
 import { loadConfig } from "server/config";
-import {
-  FsAnimationsRepository,
-  FsUploadsRepository,
-  LibAnimationAssemblyAdapter,
-  LibImageInfoAdapter,
-  createBunServer,
-  render,
-  type RenderFrame,
-} from "server/infrastructure";
 
 export type HarnessOptions = {
   dir: string;
@@ -33,21 +24,16 @@ export const startServer = async ({
 }: HarnessOptions) => {
   await mkdir(dir, { recursive: true });
 
-  const uploads = new FsUploadsRepository({ dir, maxTotalBytes });
-  const animations = new FsAnimationsRepository(dir);
-  const renderFrame: RenderFrame = ({ graph, outPath }) => render({ graph, uploadsDir: dir, maxLayers, outPath });
-
-  return createBunServer({
+  const app = composeApp({
+    ...loadConfig({}),
     port: 0,
     staticDir,
-    saveUpload: new SaveUploadUseCase({ uploads, imageInfo: new LibImageInfoAdapter() }),
-    render: renderFrame,
-    exportAnimation: new ExportAnimationUseCase({
-      animations,
-      assembly: new LibAnimationAssemblyAdapter(),
-      renderFrameTo: (graph, pngPath) => renderFrame({ graph, outPath: pngPath }).then(() => {}),
-      maxFrames,
-    }),
-    findAnimation: new FindAnimationUseCase(animations),
+    uploadsDir: dir,
+    uploadsMaxTotalBytes: maxTotalBytes,
+    renderMaxLayers: maxLayers,
+    renderMaxFrames: maxFrames,
   });
+  const { url } = await app.presentation.start();
+
+  return { url, close: () => app.presentation.stop() };
 };
