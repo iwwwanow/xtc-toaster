@@ -1,10 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import type { ClockPort } from "../ports";
 import type { AnimationsRepository, LeftoverFrames, StoredUpload, UploadsRepository } from "../repositories";
-import { CleanupUploadsUseCase, FRAMES_TTL_MS } from "./cleanup-uploads.use-case";
+import { CleanupUploadsUseCase } from "./cleanup-uploads.use-case";
 
 const NOW = 1_000_000_000;
 const HOUR = 3_600_000;
+// the use case only compares ages against the ttls it gets — the test picks its own
+const FRAMES_TTL = 15 * 60_000;
 const clock: ClockPort = { now: () => NOW };
 
 const uploads = (files: StoredUpload[]) => {
@@ -45,7 +47,7 @@ const cleanup = (
     animations: animationsFake.repository,
     clock,
     uploadsTtlMs: options.uploadsTtlMs ?? 24 * HOUR,
-    framesTtlMs: options.framesTtlMs,
+    framesTtlMs: options.framesTtlMs ?? FRAMES_TTL,
   });
   return { useCase, uploads: uploadsFake.removed, frames: animationsFake.removed };
 };
@@ -68,7 +70,7 @@ describe("cleanup-uploads", () => {
     const fake = cleanup(
       [],
       [
-        { dir: "/animations/dead", storedAt: NOW - FRAMES_TTL_MS - 1 },
+        { dir: "/animations/dead", storedAt: NOW - FRAMES_TTL - 1 },
         { dir: "/animations/live", storedAt: NOW - 60_000 },
       ],
     );

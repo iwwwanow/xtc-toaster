@@ -2,15 +2,14 @@ import { parseArgs } from "util";
 import { resolve, basename, extname } from "path";
 import { mkdtemp, mkdir } from "fs/promises";
 import { tmpdir } from "os";
+import { Color, Composition } from "@xtc-toaster/lib/domain";
+import type { ImageRawDataArray, Quad } from "@xtc-toaster/lib/domain";
 import {
-  Composition,
   imageFileToRawData,
   rawDataToImageFile,
   assembleVideo,
   loopVideoTo,
-} from "@xtc-toaster/lib";
-import { Color } from "@xtc-toaster/lib";
-import type { ImageRawDataArray, Quad } from "@xtc-toaster/lib";
+} from "@xtc-toaster/lib/infrastructure";
 
 const SCALE = 1.0;
 const FPS = 36;

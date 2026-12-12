@@ -1,6 +1,6 @@
 import type { AnimationTrack } from "@xtc-toaster/contract";
 import type { FlowEdge, FlowNode } from "../../entities";
-import { trackParam } from "../../shared/track-param.util";
+import { trackParam } from "../../shared";
 import { AddTrackUseCase } from "./add-track.use-case";
 
 const addTrack = new AddTrackUseCase();

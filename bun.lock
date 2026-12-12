@@ -32,7 +32,7 @@
         "@xtc-toaster/lib": "workspace:*",
       },
       "devDependencies": {
-        "@iwwwanow/eslint-config": "1.9.0",
+        "@iwwwanow/eslint-config": "1.10.0",
         "@xtc-toaster/toasts": "workspace:*",
         "eslint": "10.16.0",
         "typescript": "6.0.3",
@@ -58,7 +58,7 @@
         "uiu": "github:iwwwanow/uiu#v0.3.0",
       },
       "devDependencies": {
-        "@iwwwanow/eslint-config": "1.9.0",
+        "@iwwwanow/eslint-config": "1.10.0",
         "@sveltejs/vite-plugin-svelte": "7.3.1",
         "eslint": "10.16.0",
         "sharp": "0.35.5",
@@ -164,7 +164,7 @@
 
     "@isaacs/nonrecursive-glob-match": ["@isaacs/nonrecursive-glob-match@1.1.0", "", {}, "sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw=="],
 
-    "@iwwwanow/eslint-config": ["@iwwwanow/eslint-config@1.9.0", "https://npm.pkg.github.com/download/@iwwwanow/eslint-config/1.9.0/1dafbf75e6b9ec4d8c6f3b746f2bd3932eb7ab76", { "dependencies": { "eslint-import-resolver-typescript": "4.4.5", "eslint-plugin-boundaries": "7.4.5", "eslint-plugin-check-file": "3.3.2", "eslint-plugin-import-x": "4.18.1", "eslint-plugin-svelte": "3.24.1", "typescript-eslint": "8.74.0" }, "peerDependencies": { "eslint": ">=9", "svelte": ">=5", "typescript": ">=4.8.4 <6.1.0" } }, "sha512-KItAzfuYyFktuTSRHf3ipjl9XInoVBbpcDTxWyVtH39fVe8hIplmP5hWKm/fKqjHBI1Ym7AMqvwhK0UjSMgAIA=="],
+    "@iwwwanow/eslint-config": ["@iwwwanow/eslint-config@1.10.0", "https://npm.pkg.github.com/download/@iwwwanow/eslint-config/1.10.0/3ea6da45abf120dbce775ba812c686f33c5be28f", { "dependencies": { "eslint-import-resolver-typescript": "4.4.5", "eslint-plugin-boundaries": "7.4.5", "eslint-plugin-check-file": "3.3.2", "eslint-plugin-import-x": "4.18.1", "eslint-plugin-svelte": "3.24.1", "typescript-eslint": "8.74.0" }, "peerDependencies": { "eslint": ">=9", "svelte": ">=5", "typescript": ">=4.8.4 <6.1.0" } }, "sha512-Gwz6yM8VnYCgLo5J9spT41I6zqLtN+pyhicelNUUvNyEB/i3NB4Kt/stbPoZJnpyTm344aWvwg+wRt4uH5yqVQ=="],
 
     "@jridgewell/gen-mapping": ["@jridgewell/gen-mapping@0.3.13", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.0", "@jridgewell/trace-mapping": "^0.3.24" } }, "sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA=="],
 

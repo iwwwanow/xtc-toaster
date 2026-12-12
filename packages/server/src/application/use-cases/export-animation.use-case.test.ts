@@ -3,7 +3,7 @@ import { TOAST_GRAPH_VERSION } from "@xtc-toaster/contract";
 import type { AnimationNode, ToastGraph } from "@xtc-toaster/contract";
 import type { AnimationAssemblyPort } from "../ports";
 import type { AnimationJob, AnimationsRepository } from "../repositories";
-import { GraphError } from "../shared/run-graph.util";
+import { GraphError } from "../shared";
 import { animationLength, ExportAnimationUseCase } from "./export-animation.use-case";
 
 const animation = (data: Partial<AnimationNode["data"]> = {}): AnimationNode => ({
@@ -24,6 +24,9 @@ const graph = (node?: AnimationNode, extra: Partial<ToastGraph> = {}): ToastGrap
 });
 
 const JOB: AnimationJob = { name: "job-1.gif", framesDir: "/frames/job-1", filePath: "/frames/job-1.gif" };
+
+// the fixture cap: the tests here check the window and the cleanup, not the server's fallback (config.ts)
+const MAX_FRAMES = 48;
 
 type Fake = {
   useCase: ExportAnimationUseCase;
@@ -77,7 +80,7 @@ const fake = (options: {
       if (options.renderFails) throw new Error("render failed");
       rendered.push(pngPath);
     },
-    maxFrames: options.maxFrames,
+    maxFrames: options.maxFrames ?? MAX_FRAMES,
   });
 
   return { useCase, created, framesGone, filesGone, rendered, assembled };
@@ -121,10 +124,10 @@ describe("export-animation", () => {
   });
 
   test("more frames than the cap → a graph error on the node, nothing created or rendered", async () => {
-    const run = fake({ maxFrames: 48 });
+    const run = fake({ maxFrames: MAX_FRAMES });
     const error = await run.useCase.execute({ graph: graph(animation({ frames: 49 })) }).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(GraphError);
-    expect(error).toMatchObject({ nodeId: "anim", key: "error.frame_limit", options: { params: { max: 48 } } });
+    expect(error).toMatchObject({ nodeId: "anim", key: "error.frame_limit", options: { params: { max: MAX_FRAMES } } });
     expect([...run.created, ...run.rendered, ...run.framesGone]).toEqual([]);
   });
 

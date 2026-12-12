@@ -1,11 +1,9 @@
 import { levelIn, withLevel } from "../../entities";
 import type { FlowEdge, FlowGroup, FlowNode, FlowNodeOf, Link } from "../../entities";
 import type { EditorRepository } from "../../repositories";
-import { paramOf } from "../../shared/param-of.util";
-import { ParamValueUseCase } from "../animation/param-value.use-case";
-import { SeedTrackUseCase } from "../animation/seed-track.use-case";
-import { ParamBoundsOfUseCase } from "../groups/param-bounds-of.use-case";
-import { linkId } from "../../shared/link.util";
+import { linkId, paramOf } from "../../shared";
+import { ParamValueUseCase, SeedTrackUseCase } from "../animation";
+import { ParamBoundsOfUseCase } from "../groups";
 import { WithoutTakenUseCase } from "./without-taken.use-case";
 
 // A wire let go — a new link, or a link end moved (`keep` — the link it was moved from). What the link takes from its

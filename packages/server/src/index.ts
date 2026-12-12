@@ -1,13 +1,10 @@
 import { mkdir } from "node:fs/promises";
-import { resolve } from "node:path";
 import {
   CleanupUploadsUseCase,
   ExportAnimationUseCase,
   FindAnimationUseCase,
   SaveUploadUseCase,
-  RENDER_MAX_FRAMES_DEFAULT,
-  RENDER_MAX_LAYERS_DEFAULT,
-} from "./application";
+} from "server/application";
 import {
   FsAnimationsRepository,
   FsUploadsRepository,
@@ -16,60 +13,48 @@ import {
   SystemClockAdapter,
   createBunServer,
   render,
-} from "./infrastructure";
-import type { RenderFrame } from "./infrastructure";
+} from "server/infrastructure";
+import type { RenderFrame } from "server/infrastructure";
+import { loadConfig } from "./config";
 
-const env = process.env;
-
-// a typo in the env must not turn into NaN — NaN quota would evict every upload
-const positive = (name: string, fallback: number) => {
-  const value = Number(env[name] || fallback); // empty — unset (compose passes ${VAR:-})
-  if (!(value > 0)) throw new Error(`${name} must be a positive number, got "${env[name]}"`);
-  return value;
-};
-
-const uploadsDir = env.UPLOADS_DIR ?? resolve(import.meta.dirname, "../../../assets/uploads");
-// per render, over all layers nodes; the prod value comes from the memory measurement (sprint 4)
-const maxLayers = positive("RENDER_MAX_LAYERS", RENDER_MAX_LAYERS_DEFAULT);
-// frames of one gif export; each costs a full render — the cap bounds how long one export holds the worker
-const maxFrames = positive("RENDER_MAX_FRAMES", RENDER_MAX_FRAMES_DEFAULT);
+const config = loadConfig(process.env);
 
 // the entrypoint assembles: no composition/ yet (arch-bnd-05, until the server is refactored further)
-await mkdir(uploadsDir, { recursive: true });
+await mkdir(config.uploadsDir, { recursive: true });
 
 const uploads = new FsUploadsRepository({
-  dir: uploadsDir,
-  maxTotalBytes: positive("UPLOADS_MAX_TOTAL_MB", 512) * 1024 * 1024,
+  dir: config.uploadsDir,
+  maxTotalBytes: config.uploadsMaxTotalBytes,
 });
-const animations = new FsAnimationsRepository(uploadsDir);
+const animations = new FsAnimationsRepository(config.uploadsDir);
 
 // the presentation's port to the rendering: one frame at a time, in the queue in front of the worker
-const renderFrame: RenderFrame = ({ graph, outPath }) => render({ graph, uploadsDir, maxLayers, outPath });
+const renderFrame: RenderFrame = ({ graph, outPath }) =>
+  render({ graph, uploadsDir: config.uploadsDir, maxLayers: config.renderMaxLayers, outPath });
 
 const cleanupUploads = new CleanupUploadsUseCase({
   uploads,
   animations,
   clock: new SystemClockAdapter(),
-  uploadsTtlMs: positive("UPLOADS_TTL_HOURS", 24) * 3_600_000,
+  uploadsTtlMs: config.uploadsTtlMs,
+  framesTtlMs: config.framesTtlMs,
 });
 
 const server = await createBunServer({
-  port: Number(env.PORT ?? 3000),
-  // prod: 127.0.0.1 — network_mode: host, outside only through caddy
-  hostname: env.HOST ?? "0.0.0.0",
-  staticDir: env.STATIC_DIR || undefined,
+  port: config.port,
+  hostname: config.hostname,
+  staticDir: config.staticDir,
   saveUpload: new SaveUploadUseCase({ uploads, imageInfo: new LibImageInfoAdapter() }),
   render: renderFrame,
   exportAnimation: new ExportAnimationUseCase({
     animations,
     assembly: new LibAnimationAssemblyAdapter(),
     renderFrameTo: (graph, pngPath) => renderFrame({ graph, outPath: pngPath }).then(() => {}),
-    maxFrames,
+    maxFrames: config.renderMaxFrames,
   }),
   findAnimation: new FindAnimationUseCase(animations),
 });
 
-const CLEANUP_INTERVAL_MS = 3_600_000;
 const cleanup = () =>
   cleanupUploads
     .execute()
@@ -80,6 +65,6 @@ const cleanup = () =>
     .catch((error) => console.error("cleanup failed", error));
 await cleanup();
 // unref — the timer alone doesn't keep the process (or a test run) alive
-setInterval(cleanup, CLEANUP_INTERVAL_MS).unref();
+setInterval(cleanup, config.cleanupIntervalMs).unref();
 
 console.log(`server listening on ${server.url}`);

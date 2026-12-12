@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { INITIAL_DATA, TOAST_GRAPH_VERSION, validateGraph } from "@xtc-toaster/contract";
 import type { GraphEdge, GraphNode } from "@xtc-toaster/contract";
 import type { FlowEdge } from "../../entities";
-import { FlowMapper } from "../../mappers/flow.mapper";
+import { FlowMapper } from "../../mappers";
 import { LeaveCopiesBehindUseCase } from "./leave-copies-behind.use-case";
 
 const ids = () => {

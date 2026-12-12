@@ -1,6 +1,6 @@
 import { LAYER_NAME_MAX } from "@xtc-toaster/contract";
 import type { LayerRow } from "@xtc-toaster/contract";
-import { layerName } from "../../shared/layer-name.util";
+import { layerName } from "../../shared";
 
 // trimmed; empty or the id-derived name → back to no name of its own
 export class RenameLayerUseCase {

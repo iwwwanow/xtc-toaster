@@ -1,10 +1,9 @@
 import { validateGraph } from "@xtc-toaster/contract";
 import { isFixed } from "../../entities";
 import type { FlowEdge, FlowNode, Link } from "../../entities";
-import { FlowMapper } from "../../mappers/flow.mapper";
-import { ScopeMapper } from "../../mappers/scope.mapper";
-import type { Scope } from "../../mappers/scope.mapper";
-import { linkId } from "../../shared/link.util";
+import { FlowMapper, ScopeMapper } from "../../mappers";
+import type { Scope } from "../../mappers";
+import { linkId } from "../../shared";
 
 // A node dropped onto a link A → B goes into it: A → node → B, like blender's auto-attach (28.10). Onto a pixel link —
 // a node with no pixel link yet and with a pixel input and output — not input / output, not animation / delay (params

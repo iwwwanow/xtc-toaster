@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { FlowEdge, FlowGroup, FlowNode } from "../../entities";
 import { validateGraph } from "@xtc-toaster/contract";
-import { FlowMapper } from "../../mappers/flow.mapper";
+import { FlowMapper } from "../../mappers";
 import { WithoutUnexposedUseCase } from "./without-unexposed.use-case";
 
 const withoutUnexposed = new WithoutUnexposedUseCase();

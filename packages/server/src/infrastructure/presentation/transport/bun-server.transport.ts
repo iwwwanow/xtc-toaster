@@ -1,4 +1,4 @@
-import type { ExportAnimationUseCase, FindAnimationUseCase, SaveUploadUseCase } from "../../../application";
+import type { ExportAnimationUseCase, FindAnimationUseCase, SaveUploadUseCase } from "server/application";
 import { createAnimationHandler, createStaticHandler, createUploadHandler } from "../handlers";
 import { notFound } from "../utils";
 import { createWsHandler, upgradeWs } from "./ws.transport";

@@ -1,7 +1,6 @@
 {
   "extends": "../../tsconfig.json",
   "include": [
-    "main.ts",
     "domain/**/*.ts",
     "infrastructure/**/*.ts",
     "tests/**/*.ts"

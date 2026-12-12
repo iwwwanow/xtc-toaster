@@ -1,7 +1,7 @@
 import { behindDelays, exposedEnd, exposedParams as wiredParams } from "@xtc-toaster/contract";
 import type { GroupDefinition, GroupParam, ParamBounds } from "@xtc-toaster/contract";
 import type { FlowGroup } from "../../entities";
-import { FlowMapper } from "../../mappers/flow.mapper";
+import { FlowMapper } from "../../mappers";
 
 // An exposed param as an instance shows it: the group input's row (`id`), what is wired into it (`node`, `param` — a
 // node's param, a delay's row, an inner instance's row), the param behind any delays (`behind` — the node, the param

@@ -1,18 +1,14 @@
 import type { ClockPort } from "../ports";
 import type { AnimationsRepository, UploadsRepository } from "../repositories";
 
-// A frame sequence untouched this long outlives its job only when the process died mid-render: a live job writes a
-// frame every few seconds.
-export const FRAMES_TTL_MS = 15 * 60_000;
-
 export type CleanupUploadsDeps = {
   uploads: UploadsRepository;
   animations: AnimationsRepository;
   clock: ClockPort;
   // how long an upload lives; expired / evicted pictures give the usual `image not found`
   uploadsTtlMs: number;
-  // leftover frame sequences: unset — FRAMES_TTL_MS
-  framesTtlMs?: number;
+  // a frame sequence untouched this long outlived its job — the process died mid-render
+  framesTtlMs: number;
 };
 
 export type CleanupUploadsResult = { uploads: number; frames: number };
@@ -31,9 +27,8 @@ export class CleanupUploadsUseCase {
     );
     await this.deps.uploads.remove(gone.map(({ id }) => id));
 
-    const framesTtlMs = this.deps.framesTtlMs ?? FRAMES_TTL_MS;
     const leftovers = (await this.deps.animations.listLeftovers()).filter((frames) =>
-      expired(frames.storedAt, framesTtlMs),
+      expired(frames.storedAt, this.deps.framesTtlMs),
     );
     await Promise.all(leftovers.map(({ dir }) => this.deps.animations.removeFrames(dir)));
 

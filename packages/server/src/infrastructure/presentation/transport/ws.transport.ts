@@ -1,8 +1,8 @@
 import type { Server, ServerWebSocket, WebSocketHandler } from "bun";
 import { ClientMessageSchema, RequestIdSchema } from "@xtc-toaster/contract";
 import type { RenderErrorMessage, ServerMessage, ToastGraph } from "@xtc-toaster/contract";
-import { GraphError } from "../../../application";
-import type { ExportAnimationUseCase } from "../../../application";
+import { GraphError } from "server/application";
+import type { ExportAnimationUseCase } from "server/application";
 
 // Renders run in a worker and can't be aborted → per connection one render
 // runs, at most one waits; a newer message replaces the waiting one. A render-animation is one long entry:

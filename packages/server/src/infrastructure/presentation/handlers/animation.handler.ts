@@ -1,5 +1,5 @@
 import type { BunRequest } from "bun";
-import type { FindAnimationUseCase } from "../../../application";
+import type { FindAnimationUseCase } from "server/application";
 import { notFound } from "../utils";
 
 // GET /api/animations/:name — the clip's bytes and content type come from the use case as they are; the name is

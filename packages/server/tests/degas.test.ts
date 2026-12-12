@@ -2,9 +2,9 @@ import { describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import type { GraphNode, ToastGraph } from "@xtc-toaster/contract";
-import { imageFileToRawData } from "@xtc-toaster/lib";
+import { imageFileToRawData } from "@xtc-toaster/lib/infrastructure";
 import { toast1degas } from "@xtc-toaster/toasts";
-import { runGraph } from "../src/application";
+import { runGraph } from "server/application";
 
 // toast-1 (degas) as a graph against the lib golden test of the script's recipe — the same picture, the same
 // hash: `frame t=0` in packages/lib/tests/__snapshots__/pipeline.golden.test.ts.snap. That snapshot changes

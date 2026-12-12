@@ -2,8 +2,11 @@ import { describe, expect, test } from "bun:test";
 import { resolve } from "node:path";
 import { TOAST_GRAPH_VERSION, graphAtFrame } from "@xtc-toaster/contract";
 import type { BlendMode, GraphEdge, GraphNode, GroupDefinition } from "@xtc-toaster/contract";
-import { imageFileToRawData } from "@xtc-toaster/lib";
-import { GraphError, RENDER_MAX_LAYERS_DEFAULT, focalLengthPx, percentPx, cornersQuad, runGraph } from "./run-graph.util";
+import { imageFileToRawData } from "@xtc-toaster/lib/infrastructure";
+import { GraphError, focalLengthPx, percentPx, cornersQuad, runGraph } from "./run-graph.util";
+
+// the fixture cap: the tests here check the walk, not the server's fallback (config.ts)
+const MAX_LAYERS = 4;
 
 const FIXTURE_PATH = resolve(import.meta.dirname, "../../../../lib/tests/fixtures/poppies.jpg");
 const IMAGE_ID = "3f6c1a52-8e0b-4c1d-9a7e-2b5f4d6e8a90";
@@ -30,9 +33,9 @@ const edge = (source: string, target: string, targetHandle?: string): GraphEdge 
 });
 const graph = (nodes: GraphNode[], edges: GraphEdge[]) => ({ version: TOAST_GRAPH_VERSION, nodes, edges });
 
-const render = (nodes: GraphNode[], edges: GraphEdge[], maxLayers?: number) =>
+const render = (nodes: GraphNode[], edges: GraphEdge[], maxLayers = MAX_LAYERS) =>
   runGraph(graph(nodes, edges), loadImage, maxLayers);
-const hashOf = async (nodes: GraphNode[], edges: GraphEdge[], maxLayers?: number) =>
+const hashOf = async (nodes: GraphNode[], edges: GraphEdge[], maxLayers = MAX_LAYERS) =>
   Bun.hash((await render(nodes, edges, maxLayers)).data);
 
 const nz2: GraphNode = { ...colorNoise, id: "nz2" };
@@ -81,7 +84,7 @@ describe("runGraph: structure", () => {
     ["two inputs", graph([input, { ...input, id: "in2" }, output], [edge("in", "out")])],
     ["duplicate ids", graph([input, { ...colorNoise, id: "in" }, output], [edge("in", "out")])],
   ])("rejects %s", async (_, g) => {
-    await expect(runGraph(g, loadImage)).rejects.toBeInstanceOf(GraphError);
+    await expect(runGraph(g, loadImage, MAX_LAYERS)).rejects.toBeInstanceOf(GraphError);
   });
 });
 
@@ -90,15 +93,19 @@ describe("runGraph: the picture", () => {
 
   test("asks the port for the input's imageId", async () => {
     const asked: string[] = [];
-    await runGraph(plainGraph, (imageId) => {
-      asked.push(imageId);
-      return loadImage();
-    });
+    await runGraph(
+      plainGraph,
+      (imageId) => {
+        asked.push(imageId);
+        return loadImage();
+      },
+      MAX_LAYERS,
+    );
     expect(asked).toEqual([IMAGE_ID]);
   });
 
   test("the port has no such picture → image not found on the input", async () => {
-    const rendering = runGraph(plainGraph, async () => null);
+    const rendering = runGraph(plainGraph, async () => null, MAX_LAYERS);
     await expect(rendering).rejects.toBeInstanceOf(GraphError);
     await expect(rendering).rejects.toMatchObject({ key: "error.image_not_found", nodeId: "in" });
   });
@@ -205,7 +212,7 @@ describe("runGraph: the animation node", () => {
 
   test("a frame from graphAtFrame renders as the same graph with that value", async () => {
     const frame = graphAtFrame(graph([input, opacity("op", 1), animation, output], [...chain, animated("op")]), 5);
-    const { data } = await runGraph(frame, loadImage);
+    const { data } = await runGraph(frame, loadImage, MAX_LAYERS);
     const { data: expected } = await render([input, opacity("op", 0.5), output], chain);
     expect(Buffer.from(data).equals(Buffer.from(expected))).toBe(true);
   });
@@ -217,7 +224,7 @@ describe("runGraph: the animation node", () => {
       { id: "dl-anim", source: "dl", sourceHandle: "r1", target: "anim", targetHandle: "t1" },
     ];
     const frame = graphAtFrame(graph([input, opacity("op", 1), delay, animation, output], [...chain, ...links]), 8);
-    const { data } = await runGraph(frame, loadImage);
+    const { data } = await runGraph(frame, loadImage, MAX_LAYERS);
     const { data: expected } = await render([input, opacity("op", 0.5), output], chain);
     expect(Buffer.from(data).equals(Buffer.from(expected))).toBe(true);
   });
@@ -245,7 +252,7 @@ describe("runGraph: the animation node", () => {
       ]),
       groups: [group],
     };
-    const { data } = await runGraph(toast, loadImage);
+    const { data } = await runGraph(toast, loadImage, MAX_LAYERS);
     const { data: expected } = await render([input, opacity("op", 0.5), output], chain);
     expect(Buffer.from(data).equals(Buffer.from(expected))).toBe(true);
   });
@@ -254,7 +261,7 @@ describe("runGraph: the animation node", () => {
     const value: GraphNode = { id: "v", type: "value", data: { value: 0.5 } };
     const link: GraphEdge = { id: "op-v", source: "op", sourceHandle: "opacity", target: "v" };
     const frame = graphAtFrame(graph([input, opacity("op", 1), value, output], [...chain, link]), 0);
-    const { data } = await runGraph(frame, loadImage);
+    const { data } = await runGraph(frame, loadImage, MAX_LAYERS);
     const { data: expected } = await render([input, opacity("op", 0.5), output], chain);
     expect(Buffer.from(data).equals(Buffer.from(expected))).toBe(true);
   });
@@ -266,10 +273,10 @@ describe("runGraph: layer cap", () => {
     edges: [...Array.from({ length: count }, (_, row) => edge("in", "cmp", `r${row}`)), edge("cmp", "out")],
   });
 
-  test(`${RENDER_MAX_LAYERS_DEFAULT} rows by default pass, one more doesn't`, async () => {
-    const atCap = rows(RENDER_MAX_LAYERS_DEFAULT);
+  test(`${MAX_LAYERS} rows at the cap pass, one more doesn't`, async () => {
+    const atCap = rows(MAX_LAYERS);
     expect(await hashOf(atCap.nodes, atCap.edges)).toBe(await plain());
-    const over = rows(RENDER_MAX_LAYERS_DEFAULT + 1);
+    const over = rows(MAX_LAYERS + 1);
     await expect(render(over.nodes, over.edges)).rejects.toMatchObject({ nodeId: "cmp" });
   });
 

@@ -1,7 +1,7 @@
 import { expandGroups } from "@xtc-toaster/contract";
 import { groupOf, levelIn, withLevel } from "../../entities";
 import type { FlowEdge, FlowNode, FlowPosition, FlowRoot } from "../../entities";
-import { FlowMapper } from "../../mappers/flow.mapper";
+import { FlowMapper } from "../../mappers";
 import type { IdPort } from "../../ports";
 
 // The instance back into its nodes (blender's Alt+G), in its level — the root or a group's inside: copies of its

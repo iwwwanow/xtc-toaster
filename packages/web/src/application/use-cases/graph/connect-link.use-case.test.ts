@@ -4,7 +4,7 @@ import type { GraphNode, ToastGraph } from "@xtc-toaster/contract";
 import type { FlowRoot } from "../../entities";
 import type { EditorRepository } from "../../repositories";
 import { ConnectLinkUseCase } from "./connect-link.use-case";
-import { FlowMapper } from "../../mappers/flow.mapper";
+import { FlowMapper } from "../../mappers";
 
 const fake = (flow: FlowRoot): EditorRepository => {
   let current = flow;

@@ -1,6 +1,6 @@
 import { TOAST_GRAPH_VERSION } from "@xtc-toaster/contract";
 import type { Flow } from "../../entities";
-import { FlowMapper } from "../../mappers/flow.mapper";
+import { FlowMapper } from "../../mappers";
 
 // «clear graph»: input → output, the picture stays
 export class EmptyFlowUseCase {

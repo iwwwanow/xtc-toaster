@@ -1,13 +1,8 @@
 // The integration tests' assembly of the server — the same one src/index.ts makes, with the settings each test
 // needs: an uploads directory, its quota, a static build, the render caps.
 import { mkdir } from "node:fs/promises";
-import {
-  ExportAnimationUseCase,
-  FindAnimationUseCase,
-  RENDER_MAX_FRAMES_DEFAULT,
-  RENDER_MAX_LAYERS_DEFAULT,
-  SaveUploadUseCase,
-} from "../src/application";
+import { ExportAnimationUseCase, FindAnimationUseCase, SaveUploadUseCase } from "server/application";
+import { loadConfig } from "server/config";
 import {
   FsAnimationsRepository,
   FsUploadsRepository,
@@ -16,7 +11,7 @@ import {
   createBunServer,
   render,
   type RenderFrame,
-} from "../src/infrastructure";
+} from "server/infrastructure";
 
 export type HarnessOptions = {
   dir: string;
@@ -26,12 +21,15 @@ export type HarnessOptions = {
   maxFrames?: number;
 };
 
+// the caps the tests get when they don't set their own — the server's, as an empty env gives them
+const { renderMaxLayers, renderMaxFrames } = loadConfig({});
+
 export const startServer = async ({
   dir,
   maxTotalBytes,
   staticDir,
-  maxLayers = RENDER_MAX_LAYERS_DEFAULT,
-  maxFrames = RENDER_MAX_FRAMES_DEFAULT,
+  maxLayers = renderMaxLayers,
+  maxFrames = renderMaxFrames,
 }: HarnessOptions) => {
   await mkdir(dir, { recursive: true });
 

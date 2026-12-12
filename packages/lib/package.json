@@ -3,7 +3,8 @@
   "version": "0.0.0",
   "type": "module",
   "exports": {
-    ".": "./main.ts"
+    "./domain": "./domain/index.ts",
+    "./infrastructure": "./infrastructure/index.ts"
   },
   "dependencies": {
     "canvas": "3.2.3"

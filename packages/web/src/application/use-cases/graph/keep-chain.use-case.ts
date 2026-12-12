@@ -1,9 +1,8 @@
 import type { FlowEdge, FlowNode, Link } from "../../entities";
 import { CanConnectUseCase } from "./can-connect.use-case";
-import { FlowMapper } from "../../mappers/flow.mapper";
-import { ScopeMapper } from "../../mappers/scope.mapper";
-import type { Scope } from "../../mappers/scope.mapper";
-import { pixelLinks } from "../../shared/link.util";
+import { FlowMapper, ScopeMapper } from "../../mappers";
+import type { Scope } from "../../mappers";
+import { pixelLinks } from "../../shared";
 import { WithLinkUseCase } from "./with-link.use-case";
 
 // Deleting a node linked on both sides keeps the chain, like blender's delete with reconnect (10.11): A → node → B

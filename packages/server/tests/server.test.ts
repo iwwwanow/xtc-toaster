@@ -10,7 +10,7 @@ import {
   type AnimationExport,
   type ServerMessage,
 } from "@xtc-toaster/contract";
-import { decodePixels } from "@xtc-toaster/lib";
+import { decodePixels } from "@xtc-toaster/lib/infrastructure";
 import { startServer } from "./harness";
 
 const FIXTURE_PATH = resolve(import.meta.dirname, "../../lib/tests/fixtures/poppies.jpg");

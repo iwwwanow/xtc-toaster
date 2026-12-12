@@ -11,10 +11,7 @@ import type {
 } from "@xtc-toaster/contract";
 import type { AnimationAssemblyPort, AnimationLength } from "../ports";
 import type { AnimationsRepository } from "../repositories";
-import { GraphError } from "../shared/run-graph.util";
-
-// the frame cap when RENDER_MAX_FRAMES is unset
-export const RENDER_MAX_FRAMES_DEFAULT = 48;
+import { GraphError } from "../shared";
 
 // the port to the renderer: one frame's graph → a png at `pngPath` (render.worker.ts behind the render queue)
 export type RenderFrameTo = (graph: ToastGraph, pngPath: string) => Promise<void>;
@@ -38,8 +35,8 @@ export type ExportAnimationDeps = {
   animations: AnimationsRepository;
   assembly: AnimationAssemblyPort;
   renderFrameTo: RenderFrameTo;
-  // frames of one export; unset — RENDER_MAX_FRAMES_DEFAULT
-  maxFrames?: number;
+  // frames of one export — the cap bounds how long one export holds the render worker
+  maxFrames: number;
 };
 
 // A failure removes what the job made — the half-written file and the sequence — and goes on as the error it was.
@@ -59,8 +56,8 @@ export class ExportAnimationUseCase {
     const { fps } = node.data;
     // the cap counts what is rendered: the window, wherever it starts
     const { first, count } = timelineWindow(node.data);
-    const maxFrames = this.deps.maxFrames ?? RENDER_MAX_FRAMES_DEFAULT;
-    if (count > maxFrames) throw new GraphError("error.frame_limit", { params: { max: maxFrames }, nodeId: node.id });
+    if (count > this.deps.maxFrames)
+      throw new GraphError("error.frame_limit", { params: { max: this.deps.maxFrames }, nodeId: node.id });
 
     const format = animationFormat(graph);
     const job = await this.deps.animations.createJob(format);

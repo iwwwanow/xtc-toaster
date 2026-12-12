@@ -7,7 +7,7 @@ import type {
   ToastGraph,
 } from "@xtc-toaster/contract";
 import type { Flow, FlowEdge, FlowGroup, FlowNode, Level } from "../entities";
-import { layout } from "../shared/layout.util";
+import { layout } from "../shared";
 
 // The editor's model ↔ the toast: positions xyflow draws by, the graph the server and the toast file take back
 // (decided 02.12 — not a use case, so it stays in application/mappers/, not contract or entities). The left menu

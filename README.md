@@ -53,12 +53,8 @@ Releases: push to `master` → CI → semantic-release (`feat` → minor, `fix` 
 ## lib
 
 ```ts
-import {
-  Composition,
-  Color,
-  imageFileToRawData,
-  rawDataToImageFile,
-} from "@xtc-toaster/lib";
+import { Composition, Color } from "@xtc-toaster/lib/domain";
+import { imageFileToRawData, rawDataToImageFile } from "@xtc-toaster/lib/infrastructure";
 
 const { data, width, height } = await imageFileToRawData("in.jpg");
 const comp = new Composition(width, height);

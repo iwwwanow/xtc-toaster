@@ -14,8 +14,8 @@ import type {
   CornersNode,
   ToastGraph,
 } from "@xtc-toaster/contract";
-import { Channel, Color, Composition } from "@xtc-toaster/lib";
-import type { ImageRawDataArray, Layer, LayerDimensions, Quad } from "@xtc-toaster/lib";
+import { Channel, Color, Composition } from "@xtc-toaster/lib/domain";
+import type { ImageRawDataArray, Layer, LayerDimensions, Quad } from "@xtc-toaster/lib/domain";
 
 // The port to where pictures live, the adapter comes from outside (render-worker.ts); null — no such picture
 export type LoadImage = (imageId: string) => Promise<({ data: ImageRawDataArray } & LayerDimensions) | null>;
@@ -38,9 +38,6 @@ export class GraphError extends Error {
 // a hidden layers row is skipped like an unlinked one: its chain isn't evaluated, its layer isn't counted
 const shownLinks = ({ data: { layers } }: LayersNode, links: GraphEdge[]) =>
   links.filter(({ targetHandle }) => layers.find(({ id }) => id === targetHandle)?.visible !== false);
-
-// the layer cap when RENDER_MAX_LAYERS is unset; prod sets 8 (measured 29.10 — docs/diary/2026-10-29_sprint-4-qa-and-measurement.md)
-export const RENDER_MAX_LAYERS_DEFAULT = 4;
 
 // The output's ancestry, walked back from it like blender: how many links pull each node's
 // result. Nodes off it (unlinked, dead-end forks) are ignored. Fails before any pixel work: a
@@ -176,7 +173,7 @@ type Flow = { data: ImageRawDataArray; opacity: number };
 export const runGraph = async (
   toast: ToastGraph,
   loadImage: LoadImage,
-  maxLayers = RENDER_MAX_LAYERS_DEFAULT,
+  maxLayers: number,
 ): Promise<{ data: ImageRawDataArray } & LayerDimensions> => {
   const issue = validateGraph(toast);
   if (issue) throw new GraphError(issue.key, { params: issue.params, nodeId: issue.nodeId });

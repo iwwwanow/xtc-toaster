@@ -1,7 +1,7 @@
 import { readFile, readdir, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
-import { decodePixels } from "@xtc-toaster/lib";
-import type { StoredUpload, UploadPixels, UploadsRepository } from "../../application";
+import { decodePixels } from "@xtc-toaster/lib/infrastructure";
+import type { StoredUpload, UploadPixels, UploadsRepository } from "server/application";
 
 // A public upload fills the disk without this; docker can't cap a bind mount's size, so the app does it. An
 // expired / evicted picture → the usual `image not found`.

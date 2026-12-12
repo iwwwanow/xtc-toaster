@@ -1,13 +1,13 @@
 import { mkdir, readFile, readdir, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 import type { AnimationFormat } from "@xtc-toaster/contract";
-import { sequenceFrameName } from "@xtc-toaster/lib";
+import { sequenceFrameName } from "@xtc-toaster/lib/infrastructure";
 import type {
   AnimationFile,
   AnimationJob,
   AnimationsRepository,
   LeftoverFrames,
-} from "../../application";
+} from "server/application";
 
 // Rendered animations live next to the uploads (the only disk in prod), in a directory of their own: per job a
 // frame sequence directory, removed once the file is made, and the file (gif / mp4). The files are kept for good

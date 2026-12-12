@@ -1,7 +1,7 @@
 # packages/web — architecture rules
 
-Правила — плейбук [`iwwwanow/architecture`](https://github.com/iwwwanow/architecture) v1.8.1,
-профиль `web`. Отступлений нет; план и история решений — `docs/backlog/2026-11-30_web-architecture.md`.
+Профиль `web`; версия плейбука и пин линтера — корневой `AGENTS.md`.
+Отступлений нет; план и история решений — `docs/backlog/2026-11-30_web-architecture.md`.
 
 ## Направление вызовов
 

@@ -1,4 +1,4 @@
-import { OwnParamValueUseCase } from "../groups/own-param-value.use-case";
+import { OwnParamValueUseCase } from "../groups";
 import type { FlowGroup, FlowNode } from "../../entities";
 
 const ownParamValue = new OwnParamValueUseCase();

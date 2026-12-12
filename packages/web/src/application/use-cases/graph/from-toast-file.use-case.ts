@@ -1,7 +1,7 @@
 import { parseToastGraph, validateGraph } from "@xtc-toaster/contract";
 import type { GraphNode, ToastGraph } from "@xtc-toaster/contract";
 import type { Flow } from "../../entities";
-import { FlowMapper } from "../../mappers/flow.mapper";
+import { FlowMapper } from "../../mappers";
 import type { Message, MessageKey, MessageParams } from "../../localization";
 
 // shown in the ui by its key; the details go to console.error
