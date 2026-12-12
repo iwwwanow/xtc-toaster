@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from "../../../localization";
-  import { Handle, Position, type NodeProps } from "@xyflow/svelte";
+  import { Handle, Position } from "@xyflow/svelte";
+  import type { NodeProps } from "@xyflow/svelte";
   import type { ViewNodeOf } from "../../state";
 
   // inside a group: the picture its instance gives out — pixels only, the exposed params are the group input's rows;

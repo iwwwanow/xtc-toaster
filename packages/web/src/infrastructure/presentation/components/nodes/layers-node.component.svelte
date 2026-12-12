@@ -1,7 +1,9 @@
 <script lang="ts">
   import { t } from "../../../localization";
-  import { Handle, Position, useUpdateNodeInternals, type NodeProps } from "@xyflow/svelte";
-  import { BLEND_MODES, LAYER_NAME_MAX, type BlendMode } from "@xtc-toaster/contract";
+  import { Handle, Position, useUpdateNodeInternals } from "@xyflow/svelte";
+  import type { NodeProps } from "@xyflow/svelte";
+  import { BLEND_MODES, LAYER_NAME_MAX } from "@xtc-toaster/contract";
+  import type { BlendMode } from "@xtc-toaster/contract";
   import {
     AddLayerUseCase,
     layerName,
@@ -11,7 +13,8 @@
     ToggleLayerUseCase,
   } from "web/application";
   import { NODE_LABELS } from "../../hooks";
-  import { getEditorSession, type ViewNodeOf } from "../../state";
+  import { getEditorSession } from "../../state";
+  import type { ViewNodeOf } from "../../state";
   import { RowDrag } from "../../hooks";
 
   // layers rules — the stage-5 ports take the instances over

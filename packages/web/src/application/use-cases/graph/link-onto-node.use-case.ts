@@ -1,6 +1,7 @@
 import type { FlowEdge, FlowNode, Link } from "../../entities";
 import { CanConnectUseCase } from "./can-connect.use-case";
-import { ScopeMapper, type Scope } from "../../mappers/scope.mapper";
+import { ScopeMapper } from "../../mappers/scope.mapper";
+import type { Scope } from "../../mappers/scope.mapper";
 
 // A pixel wire let go over a node's frame, not on a handle, goes into the node's input (30.10, done 10.11): no aiming
 // at the handle. A layers node takes it into the row under the pointer — a taken one is replaced, like a drop on its

@@ -1,5 +1,6 @@
 import type { FlowEdge, FlowNode } from "../entities";
-import { paramOf, type ParamOf } from "./param-of.util";
+import { paramOf } from "./param-of.util";
+import type { ParamOf } from "./param-of.util";
 import { trackLink } from "./track-link.util";
 
 // the param a track drives, through any delays

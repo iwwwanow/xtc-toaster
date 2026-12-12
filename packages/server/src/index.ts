@@ -16,8 +16,8 @@ import {
   SystemClockAdapter,
   createServer,
   render,
-  type RenderFrame,
 } from "./infrastructure";
+import type { RenderFrame } from "./infrastructure";
 
 const env = process.env;
 

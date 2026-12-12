@@ -1,8 +1,10 @@
 <script lang="ts">
   import { t } from "../../../localization";
-  import { Handle, Position, type NodeProps } from "@xyflow/svelte";
+  import { Handle, Position } from "@xyflow/svelte";
+  import type { NodeProps } from "@xyflow/svelte";
   import { nodeLabel } from "../../hooks";
-  import { getEditorSession, type ViewNodeOf } from "../../state";
+  import { getEditorSession } from "../../state";
+  import type { ViewNodeOf } from "../../state";
   import { errorText } from "../../utils";
 
   // node data is not used here — state lives in session

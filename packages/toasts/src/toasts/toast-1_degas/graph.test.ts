@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { graphAtFrame, parseToastGraph, validateGraph, type GraphNode } from "@xtc-toaster/contract";
+import { graphAtFrame, parseToastGraph, validateGraph } from "@xtc-toaster/contract";
+import type { GraphNode } from "@xtc-toaster/contract";
 import json from "./toast.json";
 import { toast1degas } from "./graph";
 

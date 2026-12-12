@@ -1,4 +1,5 @@
-import { isDriver, type ToastGraph } from "@xtc-toaster/contract";
+import { isDriver } from "@xtc-toaster/contract";
+import type { ToastGraph } from "@xtc-toaster/contract";
 
 // What the server renders: the graph without the animation itself.
 

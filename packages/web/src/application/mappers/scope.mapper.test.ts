@@ -1,10 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import {
-  TOAST_GRAPH_VERSION,
-  type GraphEdge,
-  type GraphNode,
-  type ToastGraph,
-} from "@xtc-toaster/contract";
+import { TOAST_GRAPH_VERSION } from "@xtc-toaster/contract";
+import type { GraphEdge, GraphNode, ToastGraph } from "@xtc-toaster/contract";
 import { FlowMapper } from "./flow.mapper";
 import { ScopeMapper } from "./scope.mapper";
 

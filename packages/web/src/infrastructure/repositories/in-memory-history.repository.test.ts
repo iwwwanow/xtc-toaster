@@ -1,10 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import {
-  TOAST_GRAPH_VERSION,
-  type GraphNode,
-  type ToastGraph,
-} from "@xtc-toaster/contract";
-import { FlowMapper, type FlowRoot } from "web/application";
+import { TOAST_GRAPH_VERSION } from "@xtc-toaster/contract";
+import type { GraphNode, ToastGraph } from "@xtc-toaster/contract";
+import { FlowMapper } from "web/application";
+import type { FlowRoot } from "web/application";
 import { InMemoryHistoryRepository } from "./in-memory-history.repository";
 import { toSaved } from "./local-storage-persist.repository";
 

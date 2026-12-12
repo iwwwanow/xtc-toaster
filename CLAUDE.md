@@ -12,6 +12,7 @@ Dependencies: always the latest released version, pinned exactly (`"zod": "4.6.5
 bun install          # install workspace deps
 bun run typecheck    # each package's own `typecheck` via `bun run --filter` (one root tsconfig.json, packages extend it)
 bun run lint         # each package's own `lint` via `bun run --filter` (web and server: `@iwwwanow/eslint-config`)
+bun run lint:fix     # the same with `eslint --fix`
 bun run test         # each package's own `bun test` via `bun run --filter`
 bun run toast-1      # bake toast-1 (degas) → baked/*.mp4
 bun run web:dev      # web: vite dev server, proxies /api + /ws to SERVER_HOST (default localhost:3000)

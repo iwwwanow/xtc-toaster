@@ -1,9 +1,11 @@
 <script lang="ts">
   import { t } from "../../../localization";
-  import { Handle, Position, type NodeProps } from "@xyflow/svelte";
+  import { Handle, Position } from "@xyflow/svelte";
+  import type { NodeProps } from "@xyflow/svelte";
   import { ExposedParamsUseCase } from "web/application";
   import { exposedParamLabel } from "../../hooks";
-  import { getEditorSession, type ViewNodeOf } from "../../state";
+  import { getEditorSession } from "../../state";
+  import type { ViewNodeOf } from "../../state";
   import { Slider, stepOf } from "../controls";
 
   const exposedParams = new ExposedParamsUseCase();

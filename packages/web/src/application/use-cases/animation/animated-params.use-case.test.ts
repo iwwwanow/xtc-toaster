@@ -1,9 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import {
-  TOAST_GRAPH_VERSION,
-  type AnimationTrack,
-  type ToastGraph,
-} from "@xtc-toaster/contract";
+import { TOAST_GRAPH_VERSION } from "@xtc-toaster/contract";
+import type { AnimationTrack, ToastGraph } from "@xtc-toaster/contract";
 import { AnimatedParamsUseCase } from "./animated-params.use-case";
 
 const animatedParams = new AnimatedParamsUseCase();

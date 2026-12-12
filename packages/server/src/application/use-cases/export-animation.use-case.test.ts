@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { TOAST_GRAPH_VERSION, type AnimationNode, type ToastGraph } from "@xtc-toaster/contract";
+import { TOAST_GRAPH_VERSION } from "@xtc-toaster/contract";
+import type { AnimationNode, ToastGraph } from "@xtc-toaster/contract";
 import type { AnimationAssemblyPort } from "../ports";
 import type { AnimationJob, AnimationsRepository } from "../repositories";
 import { GraphError } from "../shared/run-graph.util";

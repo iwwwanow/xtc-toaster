@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { TOAST_GRAPH_VERSION, type ToastGraph } from "@xtc-toaster/contract";
+import { TOAST_GRAPH_VERSION } from "@xtc-toaster/contract";
+import type { ToastGraph } from "@xtc-toaster/contract";
 import type { RenderSocketPort } from "../../ports";
 import { RenderFrameUseCase } from "./render-frame.use-case";
 

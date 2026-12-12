@@ -1,9 +1,11 @@
 <script lang="ts">
   import { t } from "../../../localization";
-  import { Handle, Position, type NodeProps } from "@xyflow/svelte";
+  import { Handle, Position } from "@xyflow/svelte";
+  import type { NodeProps } from "@xyflow/svelte";
   import { PARAMS } from "@xtc-toaster/contract";
   import { NODE_LABELS } from "../../hooks";
-  import { getEditorSession, type ViewNodeOf } from "../../state";
+  import { getEditorSession } from "../../state";
+  import type { ViewNodeOf } from "../../state";
   import { Slider } from "../controls";
 
   // param → value: every param wired into its one input takes the number, clamped to its own bounds (graphAtFrame).

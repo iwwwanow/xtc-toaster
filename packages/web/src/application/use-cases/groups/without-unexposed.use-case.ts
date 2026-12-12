@@ -1,10 +1,5 @@
-import {
-  isInstance,
-  type FlowEdge,
-  type FlowGroup,
-  type FlowNode,
-  type FlowRoot,
-} from "../../entities";
+import { isInstance } from "../../entities";
+import type { FlowEdge, FlowGroup, FlowNode, FlowRoot } from "../../entities";
 import { ExposedParamsUseCase } from "./exposed-params.use-case";
 
 // What an edit inside a group takes away from its instances (12.11), wherever they stand — the root or inside

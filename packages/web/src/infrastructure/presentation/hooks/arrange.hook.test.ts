@@ -1,10 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { toast1degas } from "@xtc-toaster/toasts";
-import {
-  arrange,
-  type ArrangeHandle,
-  type ArrangeNode,
-} from "./arrange.hook";
+import { arrange } from "./arrange.hook";
+import type { ArrangeHandle, ArrangeNode } from "./arrange.hook";
 import { FlowMapper } from "web/application";
 
 // degas with sizes as xyflow would measure them: a plain node 200 × 120, a node with param rows grows with

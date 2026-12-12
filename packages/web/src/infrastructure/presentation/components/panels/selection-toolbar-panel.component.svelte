@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { NodeToolbar, Position, useSvelteFlow, type Node } from "@xyflow/svelte";
+  import { NodeToolbar, Position, useSvelteFlow } from "@xyflow/svelte";
+  import type { Node } from "@xyflow/svelte";
   import { untrack } from "svelte";
   import { isFixed } from "web/application";
   import { t } from "../../../localization";

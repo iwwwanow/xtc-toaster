@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from "../../../../localization";
-  import { groupKeyFrames, rulerLabels, useTimeline, type SelectedKey, type TimelineZoom } from "../../../hooks";
+  import { groupKeyFrames, rulerLabels, useTimeline } from "../../../hooks";
+  import type { SelectedKey, TimelineZoom } from "../../../hooks";
   import type { ViewNodeOf } from "../../../state";
 
   // the timeline under the channels: the ruler and the playhead, a row of keys per track. The markup draws the hook's

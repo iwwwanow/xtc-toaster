@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { DebugMenuLayout, WorkspaceLayout, type Session } from "web/infrastructure";
+  import { DebugMenuLayout, WorkspaceLayout } from "web/infrastructure";
+  import type { Session } from "web/infrastructure";
   import type { AppConfig } from "../config";
   import { isDebugMenu } from "./debug.entrypoint";
 

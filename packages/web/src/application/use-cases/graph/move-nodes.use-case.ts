@@ -1,4 +1,5 @@
-import { levelIn, withLevel, type FlowPosition } from "../../entities";
+import { levelIn, withLevel } from "../../entities";
+import type { FlowPosition } from "../../entities";
 import type { EditorRepository } from "../../repositories";
 
 // A drag settled — xyflow's payload holds every node of the gesture, already at its final position. One write of the

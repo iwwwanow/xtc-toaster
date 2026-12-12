@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { INITIAL_DATA, TOAST_GRAPH_VERSION, type GraphEdge, type GraphNode } from "@xtc-toaster/contract";
+import { INITIAL_DATA, TOAST_GRAPH_VERSION } from "@xtc-toaster/contract";
+import type { GraphEdge, GraphNode } from "@xtc-toaster/contract";
 import type { FlowEdge } from "../../entities";
 import { FlowMapper } from "../../mappers/flow.mapper";
 import { CreateNodeUseCase } from "./create-node.use-case";

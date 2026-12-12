@@ -1,11 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { toast2signac } from "@xtc-toaster/toasts";
-import {
-  TOAST_GRAPH_VERSION,
-  type GraphEdge,
-  type GraphNode,
-  type ToastGraph,
-} from "@xtc-toaster/contract";
+import { TOAST_GRAPH_VERSION } from "@xtc-toaster/contract";
+import type { GraphEdge, GraphNode, ToastGraph } from "@xtc-toaster/contract";
 import { layout } from "./layout.util";
 
 // input fans out: one row straight, one through hue noise; the layers node into the output

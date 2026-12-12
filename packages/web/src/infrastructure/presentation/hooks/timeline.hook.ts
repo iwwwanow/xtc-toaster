@@ -1,7 +1,5 @@
-import {
-  timelineWindow,
-  type AnimationNode,
-} from "@xtc-toaster/contract";
+import { timelineWindow } from "@xtc-toaster/contract";
+import type { AnimationNode } from "@xtc-toaster/contract";
 
 // The playhead and the transport: where it stands, the frame after it, the nearest key either way.
 

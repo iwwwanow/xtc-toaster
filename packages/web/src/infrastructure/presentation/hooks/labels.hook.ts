@@ -1,15 +1,6 @@
 import type { Edge } from "@xyflow/svelte";
-import {
-  ExposedParamsUseCase,
-  groupOf,
-  isInstance,
-  paramOf,
-  type Exposed,
-  type FlowGroup,
-  type FlowNode,
-  type MenuNodeType,
-  type ParamOf,
-} from "web/application";
+import { ExposedParamsUseCase, groupOf, isInstance, paramOf } from "web/application";
+import type { Exposed, FlowGroup, FlowNode, MenuNodeType, ParamOf } from "web/application";
 import { t } from "../../localization";
 
 // How a node and the params on it read in the editor: `move.x`, a group's instance by its group's name.

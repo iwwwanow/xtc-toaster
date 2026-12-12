@@ -1,4 +1,5 @@
-import { parseToastGraph, type ToastGraph } from "@xtc-toaster/contract";
+import { parseToastGraph } from "@xtc-toaster/contract";
+import type { ToastGraph } from "@xtc-toaster/contract";
 import json from "./toast.json";
 
 // toast-1 as a graph: the script's 7 layers as layers rows (index.ts stays the video CLI —

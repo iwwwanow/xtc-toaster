@@ -1,11 +1,5 @@
-import {
-  behindDelays,
-  exposedEnd,
-  exposedParams as wiredParams,
-  type GroupDefinition,
-  type GroupParam,
-  type ParamBounds,
-} from "@xtc-toaster/contract";
+import { behindDelays, exposedEnd, exposedParams as wiredParams } from "@xtc-toaster/contract";
+import type { GroupDefinition, GroupParam, ParamBounds } from "@xtc-toaster/contract";
 import type { FlowGroup } from "../../entities";
 import { FlowMapper } from "../../mappers/flow.mapper";
 

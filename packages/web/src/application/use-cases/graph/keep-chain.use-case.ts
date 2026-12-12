@@ -1,7 +1,8 @@
 import type { FlowEdge, FlowNode, Link } from "../../entities";
 import { CanConnectUseCase } from "./can-connect.use-case";
 import { FlowMapper } from "../../mappers/flow.mapper";
-import { ScopeMapper, type Scope } from "../../mappers/scope.mapper";
+import { ScopeMapper } from "../../mappers/scope.mapper";
+import type { Scope } from "../../mappers/scope.mapper";
 import { pixelLinks } from "../../shared/link.util";
 import { WithLinkUseCase } from "./with-link.use-case";
 

@@ -1,4 +1,5 @@
-import { TOAST_GRAPH_VERSION, type ToastGraph } from "@xtc-toaster/contract";
+import { TOAST_GRAPH_VERSION } from "@xtc-toaster/contract";
+import type { ToastGraph } from "@xtc-toaster/contract";
 import type { Flow, Level } from "../entities";
 import { FlowMapper } from "./flow.mapper";
 

@@ -1,4 +1,5 @@
-import { isFixed, type FlowEdge, type FlowNode } from "../../entities";
+import { isFixed } from "../../entities";
+import type { FlowEdge, FlowNode } from "../../entities";
 import { FlowMapper } from "../../mappers/flow.mapper";
 import type { IdPort } from "../../ports";
 import { linkId } from "../../shared/link.util";

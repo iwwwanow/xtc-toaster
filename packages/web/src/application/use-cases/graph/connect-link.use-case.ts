@@ -1,12 +1,5 @@
-import {
-  levelIn,
-  withLevel,
-  type FlowEdge,
-  type FlowGroup,
-  type FlowNode,
-  type FlowNodeOf,
-  type Link,
-} from "../../entities";
+import { levelIn, withLevel } from "../../entities";
+import type { FlowEdge, FlowGroup, FlowNode, FlowNodeOf, Link } from "../../entities";
 import type { EditorRepository } from "../../repositories";
 import { paramOf } from "../../shared/param-of.util";
 import { ParamValueUseCase } from "../animation/param-value.use-case";

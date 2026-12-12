@@ -1,5 +1,7 @@
-import { useSvelteFlow, type Edge, type Node } from "@xyflow/svelte";
-import { itemGroup, isMenuNodeType, NODE_TYPE_MIME, type MenuItem } from "./node-menu.hook";
+import { useSvelteFlow } from "@xyflow/svelte";
+import type { Edge, Node } from "@xyflow/svelte";
+import { itemGroup, isMenuNodeType, NODE_TYPE_MIME } from "./node-menu.hook";
+import type { MenuItem } from "./node-menu.hook";
 import { drawnLinks, linksUnder } from "../utils";
 import type { Session } from "../state";
 

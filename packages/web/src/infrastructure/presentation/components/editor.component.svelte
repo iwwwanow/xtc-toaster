@@ -3,7 +3,8 @@
   import { untrack } from "svelte";
   import { t } from "../../localization";
   import { useEditor } from "../hooks";
-  import { setEditorSession, type Session } from "../state";
+  import { setEditorSession } from "../state";
+  import type { Session } from "../state";
   import { LinkEdge } from "./edges";
   import { nodeTypes } from "./nodes";
   import { ActionsPanel, ConnectionPanel, DragZones, GroupPanel, NodeMenu, SelectionToolbar, VersionPanel } from "./panels";

@@ -7,9 +7,8 @@ import {
   RemoveTrackUseCase,
   RemoveRowEdgesUseCase,
   SeedTrackUseCase,
-  type FlowNode,
-  type Link,
 } from "web/application";
+import type { FlowNode, Link } from "web/application";
 import type { Session } from "./editor.store.svelte";
 
 const addLinkedTrack = new AddLinkedTrackUseCase();

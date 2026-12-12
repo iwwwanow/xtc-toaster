@@ -1,7 +1,8 @@
 <script lang="ts">
   import { Panel } from "@xyflow/svelte";
   import { onDestroy } from "svelte";
-  import { ANIMATION_FORMATS, type AnimationFormat, type AnimationLoop } from "@xtc-toaster/contract";
+  import { ANIMATION_FORMATS } from "@xtc-toaster/contract";
+  import type { AnimationFormat, AnimationLoop } from "@xtc-toaster/contract";
   import { t } from "../../../localization";
   import type { Session } from "../../state";
 

@@ -2,14 +2,12 @@
 // mp4. Every frame is the usual render of `graphAtFrame`, written as a png into a sequence on disk — the
 // container's memory has no room for the clip (docs/backlog/2026-11-06_animation-frames-in-memory.md) — then the
 // assembly port makes the file from it.
-import {
-  expandGroups,
-  graphAtFrame,
-  timelineWindow,
-  type AnimationExport,
-  type AnimationFormat,
-  type AnimationNode,
-  type ToastGraph,
+import { expandGroups, graphAtFrame, timelineWindow } from "@xtc-toaster/contract";
+import type {
+  AnimationExport,
+  AnimationFormat,
+  AnimationNode,
+  ToastGraph,
 } from "@xtc-toaster/contract";
 import type { AnimationAssemblyPort, AnimationLength } from "../ports";
 import type { AnimationsRepository } from "../repositories";

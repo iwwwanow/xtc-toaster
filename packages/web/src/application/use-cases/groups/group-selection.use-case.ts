@@ -1,12 +1,6 @@
 import { validateGraph } from "@xtc-toaster/contract";
-import {
-  levelIn,
-  withLevel,
-  type FlowEdge,
-  type FlowGroup,
-  type FlowNode,
-  type FlowRoot,
-} from "../../entities";
+import { levelIn, withLevel } from "../../entities";
+import type { FlowEdge, FlowGroup, FlowNode, FlowRoot } from "../../entities";
 import { FlowMapper } from "../../mappers/flow.mapper";
 import { ScopeMapper } from "../../mappers/scope.mapper";
 import type { IdPort } from "../../ports";

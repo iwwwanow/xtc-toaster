@@ -1,13 +1,6 @@
 import { expandGroups } from "@xtc-toaster/contract";
-import {
-  groupOf,
-  levelIn,
-  withLevel,
-  type FlowEdge,
-  type FlowNode,
-  type FlowPosition,
-  type FlowRoot,
-} from "../../entities";
+import { groupOf, levelIn, withLevel } from "../../entities";
+import type { FlowEdge, FlowNode, FlowPosition, FlowRoot } from "../../entities";
 import { FlowMapper } from "../../mappers/flow.mapper";
 import type { IdPort } from "../../ports";
 

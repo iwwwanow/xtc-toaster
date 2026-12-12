@@ -1,7 +1,8 @@
 import { tick } from "svelte";
 import { timelineWindow } from "@xtc-toaster/contract";
 import { MoveKeysUseCase } from "web/application";
-import { getEditorSession, type ViewNodeOf } from "../state";
+import { getEditorSession } from "../state";
+import type { ViewNodeOf } from "../state";
 import { DRAG_THRESHOLD } from "../utils";
 import { blockedFrames, dragKeyTo } from "./key-drag.hook";
 import type { SelectedKey } from "./key-selection.hook";

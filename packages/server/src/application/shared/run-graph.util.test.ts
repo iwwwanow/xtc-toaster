@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { resolve } from "node:path";
-import { TOAST_GRAPH_VERSION, graphAtFrame, type BlendMode, type GraphEdge, type GraphNode, type GroupDefinition } from "@xtc-toaster/contract";
+import { TOAST_GRAPH_VERSION, graphAtFrame } from "@xtc-toaster/contract";
+import type { BlendMode, GraphEdge, GraphNode, GroupDefinition } from "@xtc-toaster/contract";
 import { imageFileToRawData } from "@xtc-toaster/lib";
 import { GraphError, RENDER_MAX_LAYERS_DEFAULT, focalLengthPx, percentPx, cornersQuad, runGraph } from "./run-graph.util";
 

@@ -1,9 +1,5 @@
-import {
-  ServerMessageSchema,
-  type ClientMessage,
-  type ServerMessage,
-  type ToastGraph,
-} from "@xtc-toaster/contract";
+import { ServerMessageSchema } from "@xtc-toaster/contract";
+import type { ClientMessage, ServerMessage, ToastGraph } from "@xtc-toaster/contract";
 import type {
   RenderSocketHandlers,
   RenderSocketPort,

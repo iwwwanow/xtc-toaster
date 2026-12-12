@@ -10,7 +10,8 @@ import type {
 } from "web/application";
 import { levelIn, ScopeMapper, WithoutUnexposedUseCase } from "web/application";
 import type { MenuItem } from "../hooks";
-import { FlowView, type LevelSelection } from "./flow-view.util";
+import { FlowView } from "./flow-view.util";
+import type { LevelSelection } from "./flow-view.util";
 import type { Session } from "./editor.store.svelte";
 
 const withoutUnexposed = new WithoutUnexposedUseCase();

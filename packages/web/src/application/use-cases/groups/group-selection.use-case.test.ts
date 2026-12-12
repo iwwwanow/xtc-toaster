@@ -1,17 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import type { FlowEdge, FlowGroup, FlowNode } from "../../entities";
-import {
-  expandGroups,
-  TOAST_GRAPH_VERSION,
-  validateGraph,
-  type ToastGraph,
-} from "@xtc-toaster/contract";
+import { expandGroups, TOAST_GRAPH_VERSION, validateGraph } from "@xtc-toaster/contract";
+import type { ToastGraph } from "@xtc-toaster/contract";
 import { FlowMapper } from "../../mappers/flow.mapper";
 import type { MessageKey } from "../../localization";
-import {
-  GroupSelectionUseCase,
-  type Grouped,
-} from "./group-selection.use-case";
+import { GroupSelectionUseCase } from "./group-selection.use-case";
+import type { Grouped } from "./group-selection.use-case";
 import { ExposedParamsUseCase } from "./exposed-params.use-case";
 import { UngroupUseCase } from "./ungroup.use-case";
 

@@ -1,9 +1,5 @@
-import {
-  UPLOAD_MAX_BYTES,
-  UPLOAD_MAX_MEGAPIXELS,
-  type UploadError,
-  type UploadResponse,
-} from "@xtc-toaster/contract";
+import { UPLOAD_MAX_BYTES, UPLOAD_MAX_MEGAPIXELS } from "@xtc-toaster/contract";
+import type { UploadError, UploadResponse } from "@xtc-toaster/contract";
 import type { SaveUploadUseCase } from "../../../application";
 
 const uploadError = (message: UploadError) => Response.json(message, { status: 400 });

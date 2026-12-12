@@ -1,9 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import {
-  TOAST_GRAPH_VERSION,
-  type GraphNode,
-  type ToastGraph,
-} from "@xtc-toaster/contract";
+import { TOAST_GRAPH_VERSION } from "@xtc-toaster/contract";
+import type { GraphNode, ToastGraph } from "@xtc-toaster/contract";
 import type { FlowRoot } from "../../entities";
 import { FlowMapper } from "../../mappers/flow.mapper";
 import type { EditorRepository } from "../../repositories";

@@ -1,10 +1,7 @@
-import { instanceOf, type AnimationExport, type AnimationFormat, type ServerMessage } from "@xtc-toaster/contract";
-import {
-  AnimatedParamsUseCase,
-  DownloadFileUseCase,
-  ExportToastUseCase,
-  type FileDownloadPort,
-} from "web/application";
+import { instanceOf } from "@xtc-toaster/contract";
+import type { AnimationExport, AnimationFormat, ServerMessage } from "@xtc-toaster/contract";
+import { AnimatedParamsUseCase, DownloadFileUseCase, ExportToastUseCase } from "web/application";
+import type { FileDownloadPort } from "web/application";
 import { nodeLabel } from "../hooks";
 import { t } from "../../localization";
 import { deadline, errorText } from "../utils";

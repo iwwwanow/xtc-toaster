@@ -1,7 +1,9 @@
 <script lang="ts">
-  import { Handle, Position, type NodeProps } from "@xyflow/svelte";
+  import { Handle, Position } from "@xyflow/svelte";
+  import type { NodeProps } from "@xyflow/svelte";
   import { NODE_LABELS } from "../../hooks";
-  import { getEditorSession, type ViewNodeOf } from "../../state";
+  import { getEditorSession } from "../../state";
+  import type { ViewNodeOf } from "../../state";
 
   // the store of the editor this node is drawn in (editor.context.ts)
   const session = getEditorSession();

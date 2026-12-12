@@ -1,6 +1,8 @@
-import { Position, useNodesInitialized, useSvelteFlow, type Edge, type Node, type Viewport } from "@xyflow/svelte";
+import { Position, useNodesInitialized, useSvelteFlow } from "@xyflow/svelte";
+import type { Edge, Node, Viewport } from "@xyflow/svelte";
 import { tick, untrack } from "svelte";
-import { arrange as layout, type ArrangeHandle, type ArrangeNode } from "./arrange.hook";
+import { arrange as layout } from "./arrange.hook";
+import type { ArrangeHandle, ArrangeNode } from "./arrange.hook";
 import type { Session } from "../state";
 
 // xyflow's default 0.5 can't frame a big toast (degas: 26 nodes) — fitView stops at it

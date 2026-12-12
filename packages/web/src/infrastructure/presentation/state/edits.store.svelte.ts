@@ -12,14 +12,17 @@ import {
   RemoveRowEdgesUseCase,
   UnlinkUseCase,
   WithLinkUseCase,
-  type FlowEdge,
-  type FlowNode,
-  type FlowNodeOf,
-  type FlowPosition,
-  type Link,
-  type MenuNodeType,
 } from "web/application";
-import { itemGroup, type MenuItem } from "../hooks";
+import type {
+  FlowEdge,
+  FlowNode,
+  FlowNodeOf,
+  FlowPosition,
+  Link,
+  MenuNodeType,
+} from "web/application";
+import { itemGroup } from "../hooks";
+import type { MenuItem } from "../hooks";
 import type { Session } from "./editor.store.svelte";
 
 const insertOnLinkUseCase = new InsertOnLinkUseCase();

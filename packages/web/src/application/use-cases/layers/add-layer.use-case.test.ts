@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { INITIAL_DATA, type LayerRow } from "@xtc-toaster/contract";
+import { INITIAL_DATA } from "@xtc-toaster/contract";
+import type { LayerRow } from "@xtc-toaster/contract";
 import { AddLayerUseCase } from "./add-layer.use-case";
 
 const addLayer = new AddLayerUseCase();

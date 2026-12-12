@@ -1,9 +1,11 @@
-import { useSvelteFlow, type Edge, type Node } from "@xyflow/svelte";
+import { useSvelteFlow } from "@xyflow/svelte";
+import type { Edge, Node } from "@xyflow/svelte";
 import type { Session } from "../state";
 import { useCanvas } from "./canvas.hook.svelte";
 import { useConnections } from "./connections.hook.svelte";
 import { useMenuDrop } from "./menu-drop.hook";
-import { useNodeDrag, type DragState } from "./node-drag.hook.svelte";
+import { useNodeDrag } from "./node-drag.hook.svelte";
+import type { DragState } from "./node-drag.hook.svelte";
 
 // The editor's behaviour, out of the markup: the canvas (arrange, viewport), a node dropped from the menu, node drags
 // and wires. `useEditor(session)` returns the one instance the component spreads into SvelteFlow; the reactive fields

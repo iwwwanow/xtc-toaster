@@ -1,4 +1,5 @@
-import { useSvelteFlow, type Edge, type Node } from "@xyflow/svelte";
+import { useSvelteFlow } from "@xyflow/svelte";
+import type { Edge, Node } from "@xyflow/svelte";
 import { drawnLinks, linksUnder, pointOf } from "../utils";
 import type { Session } from "../state";
 

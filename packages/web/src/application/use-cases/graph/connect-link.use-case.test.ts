@@ -1,10 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import {
-  INITIAL_DATA,
-  TOAST_GRAPH_VERSION,
-  type GraphNode,
-  type ToastGraph,
-} from "@xtc-toaster/contract";
+import { INITIAL_DATA, TOAST_GRAPH_VERSION } from "@xtc-toaster/contract";
+import type { GraphNode, ToastGraph } from "@xtc-toaster/contract";
 import type { FlowRoot } from "../../entities";
 import type { EditorRepository } from "../../repositories";
 import { ConnectLinkUseCase } from "./connect-link.use-case";

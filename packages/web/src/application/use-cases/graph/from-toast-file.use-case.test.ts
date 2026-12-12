@@ -1,10 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { toast2signac } from "@xtc-toaster/toasts";
-import {
-  TOAST_GRAPH_VERSION,
-  type GraphEdge,
-  type GraphNode,
-} from "@xtc-toaster/contract";
+import { TOAST_GRAPH_VERSION } from "@xtc-toaster/contract";
+import type { GraphEdge, GraphNode } from "@xtc-toaster/contract";
 import { FlowMapper } from "../../mappers/flow.mapper";
 import type { MessageKey } from "../../localization";
 import { FromToastFileUseCase, ToastFileError } from "./from-toast-file.use-case";

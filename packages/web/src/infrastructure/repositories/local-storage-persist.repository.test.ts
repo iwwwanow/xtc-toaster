@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { toast2signac } from "@xtc-toaster/toasts";
-import { TOAST_GRAPH_VERSION, type ToastGraph } from "@xtc-toaster/contract";
+import { TOAST_GRAPH_VERSION } from "@xtc-toaster/contract";
+import type { ToastGraph } from "@xtc-toaster/contract";
 import { FlowMapper } from "web/application";
 import { fromSaved, LocalStoragePersistRepository, STORAGE_KEY, toSaved } from "./local-storage-persist.repository";
 

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Handle, Position } from "@xyflow/svelte";
-  import { INTERPOLATIONS, type AnimationTrack, type Interpolation } from "@xtc-toaster/contract";
+  import { INTERPOLATIONS } from "@xtc-toaster/contract";
+  import type { AnimationTrack, Interpolation } from "@xtc-toaster/contract";
   import {
     AddKeyUseCase,
     AddTrackUseCase,
@@ -10,12 +11,10 @@
     trackLink,
   } from "web/application";
   import { t } from "../../../../localization";
-  import {
-    RowDrag,
-    type SelectedKey,
-    type TrackGroup,
-  } from "../../../hooks";
-  import { getEditorSession, type ViewNodeOf } from "../../../state";
+  import { RowDrag } from "../../../hooks";
+  import type { SelectedKey, TrackGroup } from "../../../hooks";
+  import { getEditorSession } from "../../../state";
+  import type { ViewNodeOf } from "../../../state";
 
   // the channels: one row a track, grouped by the node it animates. Editing a track (its curve, a key, the row's
   // order) is a rule of the toast; collapsing a group is ui only.

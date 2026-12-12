@@ -14,9 +14,10 @@
     selectedKeyOf,
     selectedTrackOf,
     wholeFrom,
-    type SelectedKey,
   } from "../../../hooks";
-  import { getEditorSession, type ViewNodeOf } from "../../../state";
+  import type { SelectedKey } from "../../../hooks";
+  import { getEditorSession } from "../../../state";
+  import type { ViewNodeOf } from "../../../state";
 
   // the selected key's own row: its frame and value, both typed — the toast takes only a valid one — and remove.
   // The value stops at the bounds of the param the track is linked to; a frame on another key is refused.

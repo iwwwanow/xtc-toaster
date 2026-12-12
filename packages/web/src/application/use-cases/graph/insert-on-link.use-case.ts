@@ -1,7 +1,9 @@
 import { validateGraph } from "@xtc-toaster/contract";
-import { isFixed, type FlowEdge, type FlowNode, type Link } from "../../entities";
+import { isFixed } from "../../entities";
+import type { FlowEdge, FlowNode, Link } from "../../entities";
 import { FlowMapper } from "../../mappers/flow.mapper";
-import { ScopeMapper, type Scope } from "../../mappers/scope.mapper";
+import { ScopeMapper } from "../../mappers/scope.mapper";
+import type { Scope } from "../../mappers/scope.mapper";
 import { linkId } from "../../shared/link.util";
 
 // A node dropped onto a link A → B goes into it: A → node → B, like blender's auto-attach (28.10). Onto a pixel link —

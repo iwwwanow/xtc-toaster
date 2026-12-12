@@ -1,5 +1,7 @@
-import { instanceOf, type ServerMessage } from "@xtc-toaster/contract";
-import { RenderFrameUseCase, type RenderSocketPort } from "web/application";
+import { instanceOf } from "@xtc-toaster/contract";
+import type { ServerMessage } from "@xtc-toaster/contract";
+import { RenderFrameUseCase } from "web/application";
+import type { RenderSocketPort } from "web/application";
 import { nodeLabel } from "../hooks";
 import { t } from "../../localization";
 import { base64ToBlob, deadline } from "../utils";

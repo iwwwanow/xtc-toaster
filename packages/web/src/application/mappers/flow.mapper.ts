@@ -1,11 +1,10 @@
-import {
-  parseToastGraph,
-  TOAST_GRAPH_VERSION,
-  type AnimationExport,
-  type GraphEdge,
-  type GraphNode,
-  type GroupDefinition,
-  type ToastGraph,
+import { parseToastGraph, TOAST_GRAPH_VERSION } from "@xtc-toaster/contract";
+import type {
+  AnimationExport,
+  GraphEdge,
+  GraphNode,
+  GroupDefinition,
+  ToastGraph,
 } from "@xtc-toaster/contract";
 import type { Flow, FlowEdge, FlowGroup, FlowNode, Level } from "../entities";
 import { layout } from "../shared/layout.util";

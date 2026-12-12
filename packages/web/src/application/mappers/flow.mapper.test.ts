@@ -1,11 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { toast2signac } from "@xtc-toaster/toasts";
-import {
-  TOAST_GRAPH_VERSION,
-  type GraphEdge,
-  type GraphNode,
-  type ToastGraph,
-} from "@xtc-toaster/contract";
+import { TOAST_GRAPH_VERSION } from "@xtc-toaster/contract";
+import type { GraphEdge, GraphNode, ToastGraph } from "@xtc-toaster/contract";
 import { isFixed } from "../entities";
 import { FlowMapper } from "./flow.mapper";
 

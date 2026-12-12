@@ -1,6 +1,7 @@
 import { readPixel } from "../utils/pixel-io";
 import { rgbToHsv, getChannelIndex } from "../utils/color-space";
-import { Channel, type ImageRawDataArray } from "../types";
+import { Channel } from "../types";
+import type { ImageRawDataArray } from "../types";
 
 const HUE_TOLERANCE = 0.02;
 const SATURATION_TOLERANCE = 0.1;

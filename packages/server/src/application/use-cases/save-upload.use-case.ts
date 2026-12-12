@@ -1,4 +1,5 @@
-import { UPLOAD_MAX_MEGAPIXELS, type UploadError } from "@xtc-toaster/contract";
+import { UPLOAD_MAX_MEGAPIXELS } from "@xtc-toaster/contract";
+import type { UploadError } from "@xtc-toaster/contract";
 import type { ImageInfoPort } from "../ports";
 import type { UploadsRepository } from "../repositories";
 

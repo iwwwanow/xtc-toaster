@@ -5,9 +5,8 @@ import {
   SaveEditorUseCase,
   ToastFileError,
   UploadImageUseCase,
-  type ImageUploadPort,
-  type PersistRepository,
 } from "web/application";
+import type { ImageUploadPort, PersistRepository } from "web/application";
 import { t } from "../../localization";
 import { errorText } from "../utils";
 import type { Session } from "./editor.store.svelte";

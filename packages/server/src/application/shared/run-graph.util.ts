@@ -1,29 +1,21 @@
-import {
-  expandGroups,
-  validateGraph,
-  type AnimationNode,
-  type DelayNode,
-  type ErrorKey,
-  type ErrorParams,
-  type LayersNode,
-  type GraphEdge,
-  type GraphNode,
-  type InputNode,
-  type ChannelNode,
-  type NodeId,
-  type OutputNode,
-  type CornersNode,
-  type ToastGraph,
+import { expandGroups, validateGraph } from "@xtc-toaster/contract";
+import type {
+  AnimationNode,
+  DelayNode,
+  ErrorKey,
+  ErrorParams,
+  LayersNode,
+  GraphEdge,
+  GraphNode,
+  InputNode,
+  ChannelNode,
+  NodeId,
+  OutputNode,
+  CornersNode,
+  ToastGraph,
 } from "@xtc-toaster/contract";
-import {
-  Channel,
-  Color,
-  Composition,
-  type ImageRawDataArray,
-  type Layer,
-  type LayerDimensions,
-  type Quad,
-} from "@xtc-toaster/lib";
+import { Channel, Color, Composition } from "@xtc-toaster/lib";
+import type { ImageRawDataArray, Layer, LayerDimensions, Quad } from "@xtc-toaster/lib";
 
 // The port to where pictures live, the adapter comes from outside (render-worker.ts); null — no such picture
 export type LoadImage = (imageId: string) => Promise<({ data: ImageRawDataArray } & LayerDimensions) | null>;

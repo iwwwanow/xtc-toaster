@@ -3,7 +3,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { ERROR_PARAMS } from "@xtc-toaster/contract";
 import { EDITOR_TEXT_PARAMS } from "web/application";
-import { t, type TextKey } from "./t.localization";
+import { t } from "./t.localization";
+import type { TextKey } from "./t.localization";
 
 const DIR = import.meta.dir;
 const FILES = readdirSync(DIR).filter((name) => name.endsWith(".localization.json"));

@@ -1,14 +1,8 @@
-import {
-  useConnection,
-  useSvelteFlow,
-  useUpdateNodeInternals,
-  type Connection,
-  type Edge,
-  type Node,
-  type OnConnectEnd,
-} from "@xyflow/svelte";
+import { useConnection, useSvelteFlow, useUpdateNodeInternals } from "@xyflow/svelte";
+import type { Connection, Edge, Node, OnConnectEnd } from "@xyflow/svelte";
 import { tick, untrack } from "svelte";
-import { LinkOntoNodeUseCase, type Link } from "web/application";
+import { LinkOntoNodeUseCase } from "web/application";
+import type { Link } from "web/application";
 import { pointOf } from "../utils";
 import type { Session } from "../state";
 

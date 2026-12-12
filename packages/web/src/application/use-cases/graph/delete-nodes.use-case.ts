@@ -1,4 +1,5 @@
-import { levelIn, withLevel, type FlowEdge } from "../../entities";
+import { levelIn, withLevel } from "../../entities";
+import type { FlowEdge } from "../../entities";
 import type { EditorRepository } from "../../repositories";
 import { ScopeMapper } from "../../mappers/scope.mapper";
 import { KeepChainUseCase } from "./keep-chain.use-case";

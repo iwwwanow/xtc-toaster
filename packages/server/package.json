@@ -8,6 +8,7 @@
     "start": "bun src/index.ts",
     "test": "bun test",
     "lint": "eslint \"src/**/*.ts\"",
+    "lint:fix": "eslint \"src/**/*.ts\" --fix",
     "typecheck": "tsc"
   },
   "dependencies": {
@@ -16,7 +17,7 @@
     "@xtc-toaster/lib": "workspace:*"
   },
   "devDependencies": {
-    "@iwwwanow/eslint-config": "1.8.1",
+    "@iwwwanow/eslint-config": "1.9.0",
     "@xtc-toaster/toasts": "workspace:*",
     "eslint": "10.16.0",
     "typescript": "6.0.3"

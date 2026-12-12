@@ -1,8 +1,18 @@
 <script lang="ts">
   import { ANIMATION_FPS, timelineWindow } from "@xtc-toaster/contract";
   import { t } from "../../../../localization";
-  import { clampPlayhead, movePlayhead, nextKeyFrame, numberField, prevKeyFrame, wholeFrom, windowFrom, type TimelineZoom } from "../../../hooks";
-  import { getEditorSession, type ViewNodeOf } from "../../../state";
+  import {
+    clampPlayhead,
+    movePlayhead,
+    nextKeyFrame,
+    numberField,
+    prevKeyFrame,
+    wholeFrom,
+    windowFrom,
+  } from "../../../hooks";
+  import type { TimelineZoom } from "../../../hooks";
+  import { getEditorSession } from "../../../state";
+  import type { ViewNodeOf } from "../../../state";
 
   // blender's timeline header: the transport, the frame and the window's range on the right. Text buttons instead of
   // its icons, the key in the title.

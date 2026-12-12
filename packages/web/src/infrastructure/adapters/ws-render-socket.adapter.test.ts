@@ -1,15 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import {
-  TOAST_GRAPH_VERSION,
-  type ServerMessage,
-  type ToastGraph,
-} from "@xtc-toaster/contract";
-import {
-  reconnectDelay,
-  WsRenderSocketAdapter,
-  wsUrl,
-  type SocketFactory,
-} from "./ws-render-socket.adapter";
+import { TOAST_GRAPH_VERSION } from "@xtc-toaster/contract";
+import type { ServerMessage, ToastGraph } from "@xtc-toaster/contract";
+import { reconnectDelay, WsRenderSocketAdapter, wsUrl } from "./ws-render-socket.adapter";
+import type { SocketFactory } from "./ws-render-socket.adapter";
 
 describe("reconnectDelay", () => {
   test("1 → 2 → 4 → … capped at 10 s", () => {

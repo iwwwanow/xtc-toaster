@@ -1,4 +1,5 @@
-import { paramBounds, type ParamBounds } from "@xtc-toaster/contract";
+import { paramBounds } from "@xtc-toaster/contract";
+import type { ParamBounds } from "@xtc-toaster/contract";
 import type { FlowGroup, FlowNode } from "../../entities";
 import { groupOf, isInstance } from "../../entities";
 import { ExposedParamsUseCase } from "./exposed-params.use-case";

@@ -1,9 +1,11 @@
 <script lang="ts">
   import { t } from "../../../localization";
-  import { Handle, Position, useUpdateNodeInternals, type NodeProps } from "@xyflow/svelte";
+  import { Handle, Position, useUpdateNodeInternals } from "@xyflow/svelte";
+  import type { NodeProps } from "@xyflow/svelte";
   import { WithFreeRowUseCase } from "web/application";
   import { delayRowLabel } from "../../hooks";
-  import { getEditorSession, type ViewNodeOf } from "../../state";
+  import { getEditorSession } from "../../state";
+  import type { ViewNodeOf } from "../../state";
 
   const withFreeRow = new WithFreeRowUseCase();
 

@@ -1,4 +1,5 @@
-import { parseToastGraph, validateGraph, type GraphNode, type ToastGraph } from "@xtc-toaster/contract";
+import { parseToastGraph, validateGraph } from "@xtc-toaster/contract";
+import type { GraphNode, ToastGraph } from "@xtc-toaster/contract";
 import type { Flow } from "../../entities";
 import { FlowMapper } from "../../mappers/flow.mapper";
 import type { Message, MessageKey, MessageParams } from "../../localization";

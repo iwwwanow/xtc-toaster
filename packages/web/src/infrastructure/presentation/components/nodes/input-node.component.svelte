@@ -1,7 +1,9 @@
 <script lang="ts">
   import { t } from "../../../localization";
-  import { Handle, Position, type NodeProps } from "@xyflow/svelte";
-  import { getEditorSession, type ViewNodeOf } from "../../state";
+  import { Handle, Position } from "@xyflow/svelte";
+  import type { NodeProps } from "@xyflow/svelte";
+  import { getEditorSession } from "../../state";
+  import type { ViewNodeOf } from "../../state";
 
   // node data is not used here — state lives in session
   // the store of the editor this node is drawn in (editor.context.ts)

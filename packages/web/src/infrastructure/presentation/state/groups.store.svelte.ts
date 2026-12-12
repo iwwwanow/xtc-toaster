@@ -1,10 +1,5 @@
-import {
-  GroupSelectionUseCase,
-  HoldsUseCase,
-  UngroupUseCase,
-  type FlowNode,
-  type Message,
-} from "web/application";
+import { GroupSelectionUseCase, HoldsUseCase, UngroupUseCase } from "web/application";
+import type { FlowNode, Message } from "web/application";
 import type { Session } from "./editor.store.svelte";
 
 const holds = new HoldsUseCase();

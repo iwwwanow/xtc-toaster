@@ -1,6 +1,7 @@
 import type { ExportAnimationUseCase, FindAnimationUseCase, SaveUploadUseCase } from "../../../application";
 import { createStaticHandler, createUploadHandler } from "../handlers";
-import { createWsHandler, initialWsData, type RenderFrame } from "./ws.transport";
+import { createWsHandler, initialWsData } from "./ws.transport";
+import type { RenderFrame } from "./ws.transport";
 
 export type ServerOptions = {
   port: number;

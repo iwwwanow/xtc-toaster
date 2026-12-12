@@ -4,7 +4,8 @@
 // в unit-тестах рядом с domain/services.
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { Color, Composition } from "../domain";
-import { Channel, type ImageRawDataArray, type LayerDimensions, type Quad } from "../domain/types";
+import { Channel } from "../domain/types";
+import type { ImageRawDataArray, LayerDimensions, Quad } from "../domain/types";
 import type { Layer } from "../domain/entities";
 import { alphaChannel, changedRatio, loadFixture, resetOutputDir, savePng, writeContactSheet } from "./helpers";
 

@@ -1,8 +1,11 @@
 <script lang="ts">
-  import { useUpdateNodeInternals, type NodeProps } from "@xyflow/svelte";
+  import { useUpdateNodeInternals } from "@xyflow/svelte";
+  import type { NodeProps } from "@xyflow/svelte";
   import { SvelteSet } from "svelte/reactivity";
-  import { getEditorSession, type ViewNodeOf } from "../../state";
-  import { NODE_LABELS, TimelineZoom, trackGroups, type SelectedKey } from "../../hooks";
+  import { getEditorSession } from "../../state";
+  import type { ViewNodeOf } from "../../state";
+  import { NODE_LABELS, TimelineZoom, trackGroups } from "../../hooks";
+  import type { SelectedKey } from "../../hooks";
   import {
     AnimationChannels,
     AnimationKeySettings,

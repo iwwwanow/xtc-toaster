@@ -3,9 +3,12 @@
 import type { ToastGraph } from "@xtc-toaster/contract";
 import { toast2signac } from "@xtc-toaster/toasts";
 import type { AppConfig } from "../config";
-import { buildApplication, type ApplicationModule } from "./application.module";
-import { buildInfrastructure, type InfrastructureModule } from "./infrastructure.module";
-import { buildPresentation, type PresentationModule } from "./presentation.module";
+import { buildApplication } from "./application.module";
+import type { ApplicationModule } from "./application.module";
+import { buildInfrastructure } from "./infrastructure.module";
+import type { InfrastructureModule } from "./infrastructure.module";
+import { buildPresentation } from "./presentation.module";
+import type { PresentationModule } from "./presentation.module";
 
 export type App = {
   infra: InfrastructureModule;

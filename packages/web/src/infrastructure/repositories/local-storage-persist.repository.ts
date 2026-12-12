@@ -1,14 +1,13 @@
 import type { XYPosition } from "@xyflow/svelte";
 import type { AnimationExport } from "@xtc-toaster/contract";
-import {
-  FromToastFileUseCase,
-  FlowMapper,
-  type Flow,
-  type FlowEdge,
-  type FlowGroup,
-  type FlowNode,
-  type FlowRoot,
-  type PersistRepository,
+import { FromToastFileUseCase, FlowMapper } from "web/application";
+import type {
+  Flow,
+  FlowEdge,
+  FlowGroup,
+  FlowNode,
+  FlowRoot,
+  PersistRepository,
 } from "web/application";
 
 const fromToastFile = new FromToastFileUseCase();
