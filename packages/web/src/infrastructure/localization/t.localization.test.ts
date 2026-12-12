@@ -14,6 +14,12 @@ const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map(([, 
 // every message that crosses a layer boundary (arch-txt-02): the contract registry plus the editor's own keys
 const registry: Record<string, readonly string[]> = { ...ERROR_PARAMS, ...EDITOR_TEXT_PARAMS };
 
+// TODO(localization): part of this file re-checks at runtime what TypeScript could enforce at compile time.
+//   A per-key param type on `t` (a template-literal type over `TextKey`) would make a missing or extra
+//   placeholder a typecheck error, and typing the registry as keys of `TextKey` would cover its test too.
+//   Study later how much of this file a typed `t` can delete; keep only what types cannot express:
+//   the same keys and placeholders across locales, and the dead keys no component names.
+
 describe("localization", () => {
   test("found", () => expect(FILES.length).toBeGreaterThan(0));
 
