@@ -6,26 +6,29 @@
 - layer y-rotation with perspective
 - trail-effect — 09.11 idea: delay + duplicate nodes, `docs/backlog/2026-11-09_delay-and-duplicate-nodes-trail.md`
 
-## release - 07.12
+## release 1.0 — after the 12.12 cleanup
 
-- moved from 28.11: first the architecture refactor (`refactor/architecture`) and the manual tests, then 1.0
-- functionality is tested; the last tag is `v0.12.0` (19.11)
-- [ ] архитектурный остаток — `iwwwanow_architecture/docs/plans/2026-12-07_playbook-v1.4-and-service.md`:
-      плейбук 1.4, сервер (реестр кодов ошибок, хранилище и юс-кейсы), web (таймауты, id через порт,
-      нода анимации); отчёт аудита — `docs/backlog/2026-12-07_architecture-audit.md`. 07.12: фазы 1–9
-      закрыты (плейбук `1.6.1` — правило процесса «без PR»; конфиг `1.6.0`, id через порт, нода
-      анимации на четыре компонента); остаток — ручной прогон UI человеком; дневники —
-      `docs/diary/2026-12-07_server-storage-use-cases.md`, `docs/diary/2026-12-07_phase-7-web-timeouts.md`,
-      `docs/diary/2026-12-07_phase-8-web-id-port.md`, `docs/diary/2026-12-07_phase-9-animation-node-roles.md`
-- [ ] ревизия web (08.12) — план `docs/plans/2026-12-08_web-architecture-cleanup.md`, повестка
-      `docs/backlog/2026-12-08_web-review-ports-components.md`: editor на хуки (фаза 1 сделана),
-      плейбук 1.8.0 (`arch-nam-07`, локализация в `application/localization`, линт межслойных алиасов —
-      фаза 2 сделана в `chore/small-fixes`, не выпущена), мелкие правки web (композиция чистых юс-кейсов
-      — функции в `application/shared`), переезд реестра сообщений в web и `kanalveschaniya`, релиз
-      конфига и пин. Дневники — `docs/diary/2026-12-08_web-architecture-cleanup.md`,
-      `docs/diary/2026-12-08_web-review-decisions-and-editor-hooks.md`
-- [ ] уведомление пользователю о неудачном рендере (`render.store.svelte.ts`) — продуктовое
-      решение: тост, баннер или панель; место — `docs/planning.md`, не код
+- перенесён 28.11 → 07.12 → после архитектурного списка 12.12 (решение владельца); последний тег —
+  `v0.15.1` (07.12), `master` `4c6eeee` (12.12)
+- [x] архитектурный остаток 07.12 — `iwwwanow_architecture/docs/plans/2026-12-07_playbook-v1.4-and-service.md`:
+      фазы 1–9 закрыты (плейбук 1.6.1, конфиг, хранилище и юс-кейсы сервера, id через порт, нода
+      анимации на четыре компонента); дневники — `docs/diary/2026-12-07_*.md`
+- [x] ревизия web 08.12 — `docs/plans/2026-12-08_web-architecture-cleanup.md`: фазы 1–6 закрыты;
+      ручной прогон вынесен в программу 12.12
+- [ ] 12.12 — пять задач до 1.0, каждая своей веткой; планы в `docs/plans/`:
+      1. `refactor/server-composition` — `2026-12-12_server-composition-render-port-2.md`: composition /
+         entrypoints, домен + `RenderOps`, cleanup-воркер
+      2. `refactor/server-reliability` — `2026-12-12_server-reliability.md`: логгер, обработчики,
+         heartbeat, дедлайн рендера, `upload.too_large`, `imageId`, `GET /api/config` и лимит слоёв в web
+      3. `refactor/contract-lib-compliance` — `2026-12-12_contract-lib-compliance.md`: `tst-03`,
+         `helpers.ts`, кодек, `validateGraph` в zod, спеки
+      4. `refactor/web-components` — `2026-12-12_web-components.md`: семь компонентов на хуки, `bnd-08`,
+         `config.test.ts`, баннер ошибки рендера
+      5. `chore/release-1.0` — `2026-12-12_release-1.0.md`: QA, прод, 3 тоста, `BREAKING CHANGE`
+      - другой репозиторий: `iwwwanow_architecture/docs/plans/2026-12-12_eslint-config-subpaths-and-playbook.md`
+        (`applicationPackages` подпути, правки плейбука)
+- [x] уведомление о неудачном рендере — решено 12.12: баннер в `actions-panel` (задача 4)
+- [ ] ручной прогон UI + QA — критерий выхода программы 12.12, не отдельный пункт
 
 ## readiness criteria
 
