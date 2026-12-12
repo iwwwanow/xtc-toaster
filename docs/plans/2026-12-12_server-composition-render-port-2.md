@@ -111,6 +111,11 @@
 ### 2. Домен, порты и рендер-воркер
 
 - `src/domain/graph-error.ts` — перенос класса из `run-graph.util.ts`.
+- Обновить импорты `GraphError` после переноса: `application/use-cases/export-animation.use-case.ts`
+  и его тест, `infrastructure/presentation/transport/ws.transport.ts`,
+  `infrastructure/workers/render-queue.worker.ts`, `render.worker.ts` — из `server/domain`, не из
+  `application/shared` и не из барреля `application`. Внутри `application` — алиас `server/domain`
+  (межслойный относительный путь запрещён).
 - `src/domain/image.ts` — `Pixels` (`Uint8ClampedArray`), `ImageSize`; без lib.
 - `src/domain/render-plan.ts` — `planGraph(expanded, maxLayers)`: ancestry, скрытые строки, `pulls`,
   лимит слоёв; `RenderPlan`; бросает `GraphError`.

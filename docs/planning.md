@@ -24,7 +24,9 @@
          `helpers.ts`, кодек, `validateGraph` в zod, спеки
       4. `refactor/web-components` — `2026-12-12_web-components.md`: семь компонентов на хуки, `bnd-08`,
          `config.test.ts`, баннер ошибки рендера
-      5. `chore/release-1.0` — `2026-12-12_release-1.0.md`: QA, прод, 3 тоста, `BREAKING CHANGE`
+      5. `chore/release-1.0` — `2026-12-12_release-1.0.md`: QA, прод, 3 тоста, `BREAKING CHANGE`;
+         **без ручного теста и явного согласия владельца не выпускать** (semantic-release сработает на
+         push в `master`, поэтому релизный коммит готовится в ветке)
       - другой репозиторий: `iwwwanow_architecture/docs/plans/2026-12-12_eslint-config-subpaths-and-playbook.md`
         (`applicationPackages` подпути, правки плейбука)
 - рабочие места: задачи 1–4 и architecture — каждая в своём worktree (`opencode.worktree_create` или
