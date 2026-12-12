@@ -1,4 +1,3 @@
-import { CleanupUploadsUseCase } from "server/application";
 import type { Config } from "../config";
 import {
   FsAnimationsRepository,
@@ -11,9 +10,9 @@ import {
 } from "server/infrastructure";
 import type { RenderFrame } from "server/infrastructure";
 
-// The cleanup cycle: the first sweep at once, then every `intervalMs`. `unref` — the timer alone doesn't keep the
-// process (or a test run) alive. Phase 3 moves the cycle into a worker of its own.
-export interface CleanupCycle {
+// The cleanup process: the disk sweep runs in a worker of its own, so the main thread never blocks on the disk and
+// the timer is not the entrypoint's business. The worker is unref'd — an idle one doesn't hold the process.
+export interface CleanupProcess {
   start(): void;
   stop(): void;
 }
@@ -28,8 +27,29 @@ export interface InfrastructureModule {
   clock: SystemClockAdapter;
   /** one frame of the graph off the main thread — the queue in front of the render worker */
   renderFrame: RenderFrame;
-  cleanup: CleanupCycle;
+  cleanup: CleanupProcess;
 }
+
+const startCleanupProcess = (): CleanupProcess => {
+  let worker: Worker | null = null;
+
+  return {
+    start: () => {
+      if (worker) return;
+      const started = new Worker(new URL("../entrypoints/cleanup.entrypoint.ts", import.meta.url));
+      started.unref();
+      started.addEventListener("error", (event) => console.error("cleanup worker failed", event.message));
+      started.addEventListener("close", () => {
+        if (worker === started) worker = null;
+      });
+      worker = started;
+    },
+    stop: () => {
+      worker?.terminate();
+      worker = null;
+    },
+  };
+};
 
 export function buildInfrastructure(config: Config): InfrastructureModule {
   const uploads = new FsUploadsRepository({ dir: config.uploadsDir, maxTotalBytes: config.uploadsMaxTotalBytes });
@@ -47,24 +67,6 @@ export function buildInfrastructure(config: Config): InfrastructureModule {
   // the presentation's port to the rendering: one frame at a time, in the queue in front of the worker
   const renderFrame: RenderFrame = ({ graph, outPath }) => render({ graph, outPath });
 
-  const cleanupUploads = new CleanupUploadsUseCase({
-    uploads,
-    animations,
-    clock,
-    uploadsTtlMs: config.uploadsTtlMs,
-    framesTtlMs: config.framesTtlMs,
-  });
-  let timer: ReturnType<typeof setInterval> | undefined;
-
-  const sweep = () =>
-    cleanupUploads
-      .execute()
-      .then(({ uploads: gone, frames }) => {
-        if (gone > 0) console.log(`uploads: ${gone} expired removed`);
-        if (frames > 0) console.log(`animations: ${frames} leftover frame sequences removed`);
-      })
-      .catch((error) => console.error("cleanup failed", error));
-
   return {
     uploads,
     animations,
@@ -72,16 +74,6 @@ export function buildInfrastructure(config: Config): InfrastructureModule {
     animationAssembly: new LibAnimationAssemblyAdapter(),
     clock,
     renderFrame,
-    cleanup: {
-      start: () => {
-        timer ??= setInterval(sweep, config.cleanupIntervalMs);
-        timer.unref();
-        void sweep();
-      },
-      stop: () => {
-        if (timer) clearInterval(timer);
-        timer = undefined;
-      },
-    },
+    cleanup: startCleanupProcess(),
   };
 }

@@ -1,6 +1,5 @@
 // Render worker: the whole render (the plan, the pixel ops, the png encoding) off the main thread, see
 // render-queue.worker.ts. The worker builds nothing itself — the entrypoint hands it the assembled use case deps.
-import { encodePng } from "@xtc-toaster/lib/infrastructure";
 import { RenderUseCase } from "server/application";
 import type { RenderUseCaseDeps } from "server/application";
 import { GraphError } from "server/domain";
@@ -16,6 +15,7 @@ export const startRenderWorker = (deps: RenderUseCaseDeps): void => {
     try {
       const { data, width, height } = await render.execute(graph);
       // the scenario gives pixels; the codec is I/O, so the adapter around it encodes and delivers
+      const { encodePng } = await import("@xtc-toaster/lib/infrastructure");
       const png = encodePng(data, { width, height });
       if (outPath) await Bun.write(outPath, png);
       reply = outPath ? { width, height } : { width, height, png: png.toString("base64") };
