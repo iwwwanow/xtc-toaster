@@ -6,7 +6,8 @@ import {
   LibAnimationAssemblyAdapter,
   LibImageInfoAdapter,
   SystemClockAdapter,
-  render,
+  createRenderQueue,
+  renderWorkerUrl,
 } from "server/infrastructure";
 import type { RenderFrame } from "server/infrastructure";
 
@@ -35,9 +36,16 @@ export function buildInfrastructure(config: Config): InfrastructureModule {
   const animations = new FsAnimationsRepository(config.uploadsDir);
   const clock = new SystemClockAdapter();
 
+  // the worker reads its own settings from `process.env` (loadConfig) — the config picked here is the one it gets,
+  // so a test's uploads dir and cap reach it too
+  const render = createRenderQueue(renderWorkerUrl, {
+    ...(Object.fromEntries(Object.entries(process.env).filter(([, value]) => value !== undefined)) as Record<string, string>),
+    UPLOADS_DIR: config.uploadsDir,
+    RENDER_MAX_LAYERS: String(config.renderMaxLayers),
+  });
+
   // the presentation's port to the rendering: one frame at a time, in the queue in front of the worker
-  const renderFrame: RenderFrame = ({ graph, outPath }) =>
-    render({ graph, uploadsDir: config.uploadsDir, maxLayers: config.renderMaxLayers, outPath });
+  const renderFrame: RenderFrame = ({ graph, outPath }) => render({ graph, outPath });
 
   const cleanupUploads = new CleanupUploadsUseCase({
     uploads,

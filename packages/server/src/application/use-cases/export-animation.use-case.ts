@@ -11,7 +11,7 @@ import type {
 } from "@xtc-toaster/contract";
 import type { AnimationAssemblyPort, AnimationLength } from "../ports";
 import type { AnimationsRepository } from "../repositories";
-import { GraphError } from "../shared";
+import { GraphError } from "server/domain";
 
 // the port to the renderer: one frame's graph → a png at `pngPath` (render.worker.ts behind the render queue)
 export type RenderFrameTo = (graph: ToastGraph, pngPath: string) => Promise<void>;

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { createRenderQueue } from "./render-queue.worker";
-import type { RenderRequest } from "./render.worker";
+import type { RenderRequest } from "./render-queue.worker";
 
 const scripted = new URL("../../../tests/fixtures/scripted-worker.ts", import.meta.url);
 const broken = new URL("../../../tests/fixtures/broken-worker.ts", import.meta.url);

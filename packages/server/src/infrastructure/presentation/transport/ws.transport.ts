@@ -1,7 +1,7 @@
 import type { Server, ServerWebSocket, WebSocketHandler } from "bun";
 import { ClientMessageSchema, RequestIdSchema } from "@xtc-toaster/contract";
 import type { RenderErrorMessage, ServerMessage, ToastGraph } from "@xtc-toaster/contract";
-import { GraphError } from "server/application";
+import { GraphError } from "server/domain";
 import type { ExportAnimationUseCase } from "server/application";
 
 // Renders run in a worker and can't be aborted → per connection one render

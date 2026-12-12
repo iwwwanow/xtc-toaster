@@ -4,7 +4,8 @@ import { resolve } from "node:path";
 import type { GraphNode, ToastGraph } from "@xtc-toaster/contract";
 import { imageFileToRawData } from "@xtc-toaster/lib/infrastructure";
 import { toast1degas } from "@xtc-toaster/toasts";
-import { runGraph } from "server/application";
+import { RenderUseCase } from "server/application";
+import { LibRenderAdapter } from "server/infrastructure";
 
 // toast-1 (degas) as a graph against the lib golden test of the script's recipe — the same picture, the same
 // hash: `frame t=0` in packages/lib/tests/__snapshots__/pipeline.golden.test.ts.snap. That snapshot changes
@@ -17,6 +18,9 @@ const [WIDTH, HEIGHT] = [250, 359]; // poppies.jpg — the lib golden test pins 
 
 const loadImage = () => imageFileToRawData(FIXTURE_PATH);
 
+const runGraph = (graph: ToastGraph, maxLayers: number) =>
+  new RenderUseCase({ renderer: new LibRenderAdapter(), loadImage, maxLayers }).execute(graph);
+
 // the toast as it is, the picture put into the input
 const withPicture = (graph: ToastGraph, patch: (node: GraphNode) => GraphNode = (node) => node): ToastGraph => ({
   ...graph,
@@ -25,12 +29,12 @@ const withPicture = (graph: ToastGraph, patch: (node: GraphNode) => GraphNode = 
 
 const hash = async (graph: ToastGraph) =>
   createHash("sha256")
-    .update((await runGraph(graph, loadImage, 7)).data)
+    .update((await runGraph(graph, 7)).data)
     .digest("hex");
 
 describe("toast-1 degas as a graph", () => {
   test("7 layers rows — renders under RENDER_MAX_LAYERS 7", async () => {
-    const { width, height } = await runGraph(withPicture(toast1degas), loadImage, 7);
+    const { width, height } = await runGraph(withPicture(toast1degas), 7);
     expect([width, height]).toEqual([WIDTH, HEIGHT]);
   });
 
