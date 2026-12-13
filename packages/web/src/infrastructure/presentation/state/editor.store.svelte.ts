@@ -17,6 +17,7 @@ import type {
   Message,
   PersistRepository,
   RenderSocketPort,
+  ServerConfigPort,
 } from "web/application";
 import type { AppConfig } from "../../../config";
 import type { MenuItem } from "../hooks";
@@ -30,6 +31,7 @@ import { IoState } from "./io.store.svelte";
 import { GroupsState } from "./groups.store.svelte";
 import { EditsState } from "./edits.store.svelte";
 import { AnimationState } from "./animation.store.svelte";
+import { LimitsState } from "./limits.store.svelte";
 import type { LevelSelection } from "./flow-view.util";
 
 // what the store is built with — composed in composition/presentation.module.ts: the editor's repositories and the ports of the server
@@ -41,6 +43,8 @@ export type SessionDependencies = {
   upload: ImageUploadPort;
   socket: RenderSocketPort;
   download: FileDownloadPort;
+  // the caps the server runs with, read once at start (GET /api/config)
+  serverConfig: ServerConfigPort;
   // new ids of the nodes, groups and links the editor makes
   id: IdPort;
   // read once in src/config.ts, passed down from the entrypoint
@@ -71,6 +75,7 @@ export class Session {
   readonly uploadPort: ImageUploadPort;
   readonly downloadPort: FileDownloadPort;
   readonly idPort: IdPort;
+  readonly serverConfigPort: ServerConfigPort;
 
   readonly flow: FlowState;
   readonly graph: GraphState;
@@ -82,6 +87,7 @@ export class Session {
   readonly groupStore: GroupsState;
   readonly edits: EditsState;
   readonly animation: AnimationState;
+  readonly limits: LimitsState;
 
   constructor({
     repository,
@@ -91,6 +97,7 @@ export class Session {
     socket,
     download,
     id,
+    serverConfig,
     config,
   }: SessionDependencies) {
     this.repository = repository;
@@ -100,6 +107,7 @@ export class Session {
     this.uploadPort = upload;
     this.downloadPort = download;
     this.idPort = id;
+    this.serverConfigPort = serverConfig;
     this.appVersion = config.appVersion;
     this.menuHref = config.debugToastsUrl ? "/?menu" : undefined;
 
@@ -113,6 +121,7 @@ export class Session {
     this.groupStore = new GroupsState(this);
     this.edits = new EditsState(this);
     this.animation = new AnimationState(this);
+    this.limits = new LimitsState(this);
   }
 
   // ── the flow on screen (flow.store) ─────────────────────────────────────────────────────────────────────────────
@@ -244,6 +253,23 @@ export class Session {
   }
   render() {
     this.renderStore.render();
+  }
+
+  // ── the server's caps (limits.store) ───────────────────────────────────────────────────────────────────────────
+  get renderMaxLayers() {
+    return this.limits.renderMaxLayers;
+  }
+  get layerCount() {
+    return this.limits.layerCount;
+  }
+  get canAddLayer() {
+    return this.limits.canAddLayer;
+  }
+  get addLayerTitle() {
+    return this.limits.addLayerTitle;
+  }
+  loadLimits() {
+    return this.limits.load();
   }
 
   // ── the export (export.store) ───────────────────────────────────────────────────────────────────────────────────

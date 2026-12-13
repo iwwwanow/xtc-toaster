@@ -156,6 +156,7 @@
   "selection.openTitle": "into the group",
   "dragZones.delete": "delete",
   "layers.add": "+ layer",
+  "layers.limitTitle": "at most {max} layers in one render — remove a layer first",
   "layers.dragTitle": "drag to reorder",
   "layers.visibleTitle": "show / hide the layer",
   "layers.renameTitle": "double-click to rename",
