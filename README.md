@@ -6,7 +6,7 @@
 
 Node editor for layer-based pixel processing. Upload a picture, build a toast — a graph `input → … → output` of effect, mask and transform nodes — the server renders it, download the png, export / import the toast as a file.
 
-Status: `0.x` until the 1.0 release; the architecture cleanup of 12.12 is done and 1.0 goes out after QA ([`journal/planning.md`](journal/planning.md)). Nodes — every single-layer operation lib has: hue noise, blur; hue / saturation / value mask; isolate channel; fill, tint, opacity; translate, rotate, scale, skew, perspective, homography, y-rotation. Plan and sprints — [`journal/planning.md`](journal/planning.md), [`journal/backlog/sprints/`](journal/backlog/sprints/).
+Status: `1.0` (released 13.12). The toast format (`TOAST_GRAPH_VERSION 1`) is frozen: a breaking change bumps the version with a migration. Nodes — every single-layer operation lib has: hue noise, blur; hue / saturation / value mask; isolate channel; fill, tint, opacity; translate, rotate, scale, skew, perspective, homography, y-rotation. Plan and sprints — [`journal/planning.md`](journal/planning.md), [`journal/backlog/sprints/`](journal/backlog/sprints/).
 
 ## Packages
 
