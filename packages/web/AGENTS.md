@@ -1,7 +1,7 @@
 # packages/web — architecture rules
 
 Профиль `web`; версия плейбука и пин линтера — корневой `AGENTS.md`.
-Отступлений нет; план и история решений — `docs/backlog/2026-11-30_web-architecture.md`.
+Отступлений нет; план и история решений — `journal/backlog/2026-11-30_web-architecture.md`.
 
 ## Направление вызовов
 

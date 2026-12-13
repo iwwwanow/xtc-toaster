@@ -53,7 +53,7 @@ Versions (decided 01.11):
 
 - **app** — the semantic-release tag, the only version users see (ui corner, image tag). `0.x` until the release 28.11: never `feat!` / a `BREAKING CHANGE` footer — the default commit-analyzer makes it a major even on `0.x` and ships `1.0.0` early; a breaking change before 1.0 is a plain `feat` / `fix` / `refactor`. `1.0.0` — one deliberate `BREAKING CHANGE` commit on release day
 - **toast format** (`TOAST_GRAPH_VERSION`) — stays `1` until 1.0, the format breaks freely without migrations (an old file → «not a toast file», a saved editor → the default graph). From 1.0 it is frozen: an optional field keeps the version, a breaking change is `+1` with a migration
-- **packages** — private, all `0.0.0`, versioned together with the app (one image, one deploy); contract gets its own semver only if web and server ever deploy apart (`docs/backlog/2026-10-19_split-web-server-contract.md`)
+- **packages** — private, all `0.0.0`, versioned together with the app (one image, one deploy); contract gets its own semver only if web and server ever deploy apart (`journal/backlog/2026-10-19_split-web-server-contract.md`)
 
 Tests: `bun test` in `packages/lib` — unit tests sit next to the code (`*.test.ts`), integration/visual tests in `packages/lib/tests/`. The visual run writes every filter applied to `tests/fixtures/poppies.jpg` into `tests/output/` (gitignored, overwritten each run; `filters/_contact-sheet.png` shows all of them). Golden hashes of the toast-1 pipeline live in `tests/__snapshots__/` — update with `bun test --update-snapshots` only after an intentional change. `packages/server`: unit tests next to the code, integration in `tests/server.test.ts` (real `Bun.serve` on a random port, uploads into `tests/output/uploads`). `bun run lint` — ESLint in `packages/web` and `packages/server` (`@iwwwanow/eslint-config/web` and `/service`: boundaries, file names, packages); the other packages have no linter.
 
@@ -70,9 +70,9 @@ Bun workspace, packages in `packages/*`:
 
 - `web` (`@xtc-toaster/web`) — Svelte + Vite SPA on `@xyflow/svelte`: fixed graph from `toast2signac`, upload, ws render, png download. Three layers: `application/` (use cases — `use-cases/animation/`, `layers`, `delay`, `graph`, `groups`, `history`, `editor`; `entities/`, `mappers/`, `shared/`, `ports/` and `repositories/` — contracts only), `infrastructure/repositories/` (toast file, history, persist — the editor state), `infrastructure/adapters/` (render socket, image upload, file download), `infrastructure/presentation/` (`state/editor.store.svelte.ts` — the `Session` facade the ui speaks to, its state in sub-stores by responsibility (`flow`, `graph`, `playback`, `renderStore`, `export`, `io`, `groupStore`, `edits`, `animation`), `localization/` — the user texts, `components/{nodes,panels,controls,edges}`, `hooks/`, `layouts/`, `styles/`); `composition/` holds the per-layer assembly modules and `root.module.ts` (`composeApp(config)`), so `entrypoints/main.ts` only loads the config (`src/config.ts` — the one `import.meta.env` read), mounts the page and connects the socket (`index.html`), the root component is `entrypoints/app.entrypoint.svelte`. Never imports `lib`. Favicon: the source is `favicon/favicon.svg` (Inkscape, two opaque pages labeled `light` / `dark`); the plugin in `favicon/favicon.ts` generates ico / svg (theme via `prefers-color-scheme`) / apple-touch / manifest pngs (light page) on every dev start and build — nothing generated is committed
 
-Layer rules and the running layout plan — `packages/web/AGENTS.md`, `docs/backlog/2026-11-30_web-architecture.md`.
+Layer rules and the running layout plan — `packages/web/AGENTS.md`, `journal/backlog/2026-11-30_web-architecture.md`.
 
-Target structure, layer rules and the ws/http contract — `packages/web/AGENTS.md` and the code itself; sprint specs in `docs/backlog/sprints/` are history, not a source of truth.
+Target structure, layer rules and the ws/http contract — `packages/web/AGENTS.md` and the code itself; sprint specs in `journal/backlog/sprints/` are history, not a source of truth.
 
 ## Project-wide conventions
 
@@ -81,7 +81,7 @@ Target structure, layer rules and the ws/http contract — `packages/web/AGENTS.
 
 ## Sprint process
 
-- **QA runs once, at the end of the release** (sprint 6, before 28.11 — decided 01.11, confirmed 06.11). During a sprint nobody runs QA, and a sprint closes without it: each sprint only writes its `docs/backlog/sprints/sprint-N.qa.md` list, the open items of every list are run all at once at the end. Checks while implementing (tests, a headless browser) are not QA and stay
+- **QA runs once, at the end of the release** (sprint 6, before 28.11 — decided 01.11, confirmed 06.11). During a sprint nobody runs QA, and a sprint closes without it: each sprint only writes its `journal/backlog/sprints/sprint-N.qa.md` list, the open items of every list are run all at once at the end. Checks while implementing (tests, a headless browser) are not QA and stay
 - **The UI will be redrawn by the user by hand** (06.11). Until then the ui only has to work: no visual polish, no layout rework beyond what a feature needs
 
 ## UI styles — uiu first
@@ -113,7 +113,7 @@ Public surface is `domain/entities` + `domain/types`; services and utils are int
 
 ## Docs
 
-- `docs/backlog/sprints/` — current sprint spec + d2 diagram (`d2 --watch docs/backlog/sprints/sprint-1.diagram.d2 docs/backlog/sprints/sprint-1.diagram.svg`)
-- `docs/backlog/` — open ideas, frozen plans, tech debt (native Zig + Skia backend, hot-loop allocations, lib tech debt, …)
-- `docs/diary/` — session logs
+- `journal/backlog/sprints/` — current sprint spec + d2 diagram (`d2 --watch journal/backlog/sprints/sprint-1.diagram.d2 journal/backlog/sprints/sprint-1.diagram.svg`)
+- `journal/backlog/` — open ideas, frozen plans, tech debt (native Zig + Skia backend, hot-loop allocations, lib tech debt, …)
+- `journal/diary/` — session logs
 - `docs/specs/` — lib specs

@@ -1,6 +1,6 @@
 // Buffer-level image codec: the pieces of `canvas` the server (and anything
 // without files on disk) needs to decode / encode images. Moved from
-// packages/server/src/codec.ts — docs/backlog/2026-10-06_image-codec-into-lib.md.
+// packages/server/src/codec.ts — journal/backlog/2026-10-06_image-codec-into-lib.md.
 import { createCanvas, loadImage } from "canvas";
 import type { ImageRawDataArray, LayerDimensions } from "../domain/types";
 

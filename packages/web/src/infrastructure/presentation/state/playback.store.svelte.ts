@@ -3,7 +3,7 @@ import type { Session } from "./editor.store.svelte";
 
 // The playhead and play: a frame at a time — one is rendered, then the playhead moves on and the next one is
 // rendered. A frame is shown no shorter than 1 / fps, but as long as its render takes — no frames rendered ahead
-// yet (`docs/backlog/2026-11-06_play-frame-cache-on-client.md`).
+// yet (`journal/backlog/2026-11-06_play-frame-cache-on-client.md`).
 export class PlaybackState {
   private readonly store: Session;
 

@@ -2,9 +2,9 @@
 
 Решения по `packages/lib` (профиль `lib`): границы слоёв, единицы и поведение операций — то, что нельзя
 прочитать из кода без потери «почему». Текущую раскладку файлов спека не пересказывает: её источник —
-сам код и `AGENTS.md`. История решений — `docs/diary/2026-08-31_render-stack-architecture-decision.md`,
-`docs/diary/2026-08-29_domain-spec-review.md`; старый план на libvips отменён
-(`docs/backlog/2026-08-30_sharp-libvips-integration.md`).
+сам код и `AGENTS.md`. История решений — `journal/diary/2026-08-31_render-stack-architecture-decision.md`,
+`journal/diary/2026-08-29_domain-spec-review.md`; старый план на libvips отменён
+(`journal/backlog/2026-08-30_sharp-libvips-integration.md`).
 
 ## Границы
 
@@ -78,4 +78,4 @@
 - Bun ↔ Skia не говорит напрямую: Skia линкуется в Zig на этапе сборки, границу через `dlopen` видит только
   Bun ↔ Zig.
 
-Детали и статус — `docs/backlog/2026-10-06_native-backend-zig-skia-migration.md`.
+Детали и статус — `journal/backlog/2026-10-06_native-backend-zig-skia-migration.md`.

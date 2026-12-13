@@ -95,7 +95,7 @@ export const DELAY_FRAMES = { min: -240, max: 240, initial: 3 } as const satisfi
 export const CHANNELS = ["red", "green", "blue", "alpha"] as const;
 
 // how a layers row lays its layer onto the ones below — lib's BlendMode, duplicated for now
-// (docs/backlog/2026-10-27_contract-lib-shared-types.md)
+// (journal/backlog/2026-10-27_contract-lib-shared-types.md)
 export const BLEND_MODES = ["normal", "add", "lch-hue"] as const;
 
 // nodes whose params are not ranges — what a node dropped from the menu starts with

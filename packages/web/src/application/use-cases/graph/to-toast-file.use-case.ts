@@ -3,7 +3,7 @@ import type { FlowEdge, FlowGroup, FlowNode } from "../../entities";
 import { FlowMapper } from "../../mappers";
 
 // The toast file: the graph only, imageId: null — a toast is a preset, not a picture.
-// whether to save the picture too is open — docs/backlog/2026-10-13_toast-export-with-image.md
+// whether to save the picture too is open — journal/backlog/2026-10-13_toast-export-with-image.md
 export class ToToastFileUseCase {
   execute(
     nodes: FlowNode[],

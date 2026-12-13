@@ -1,6 +1,6 @@
 // The export-animation use case: one cycle of the graph's animation node — its timeline's window — → a gif or an
 // mp4. Every frame is the usual render of `graphAtFrame`, written as a png into a sequence on disk — the
-// container's memory has no room for the clip (docs/backlog/2026-11-06_animation-frames-in-memory.md) — then the
+// container's memory has no room for the clip (journal/backlog/2026-11-06_animation-frames-in-memory.md) — then the
 // assembly port makes the file from it.
 import { expandGroups, graphAtFrame, timelineWindow } from "@xtc-toaster/contract";
 import type {

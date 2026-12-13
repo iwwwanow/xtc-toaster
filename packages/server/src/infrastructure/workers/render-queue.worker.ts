@@ -1,7 +1,7 @@
 // A render (pixel loops + png encoding) blocks its thread for seconds. It runs in a worker, so the
 // event loop stays free and ws messages reach the per-connection queue while a render goes
 // (latest-wins, ws.ts). One worker for the whole process: native canvas crashes bun once a second
-// worker uses it. Renders of different connections wait in line — docs/backlog/2026-10-11_render-pipeline-evolution.md
+// worker uses it. Renders of different connections wait in line — journal/backlog/2026-10-11_render-pipeline-evolution.md
 import type { ErrorKey, ErrorParams, NodeId, ToastGraph } from "@xtc-toaster/contract";
 import type { Logger } from "server/application";
 import { GraphError } from "server/domain";
