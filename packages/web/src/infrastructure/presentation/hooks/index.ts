@@ -16,6 +16,7 @@ export * from "./node-drag.hook.svelte";
 export * from "./node-menu.hook";
 export * from "./number-field.hook";
 export * from "./row-drag.hook.svelte";
+export * from "./slider.hook.svelte";
 export * from "./timeline.hook";
 export * from "./timeline-view.hook";
 export * from "./timeline-zoom.hook.svelte";
