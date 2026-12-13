@@ -9,5 +9,8 @@ export default [
     deepImports: ["@xtc-toaster/lib/domain", "@xtc-toaster/lib/infrastructure"],
     // the domains model: application sees the contract, never lib (arch-bnd-03)
     applicationPackages: ["@xtc-toaster/contract"],
+    // lib publishes a subpath per layer, boundaries resolves a live workspace subpath to a file and
+    // lets it through, so the package is closed as a whole instead (1.12.0, arch-bnd-03)
+    closedApplicationPackages: ["@xtc-toaster/lib"],
   }),
 ];
