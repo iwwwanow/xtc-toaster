@@ -1,5 +1,7 @@
+import type { Logger } from "server/application";
 import type { Config } from "../config";
 import {
+  ConsoleLoggerAdapter,
   FsAnimationsRepository,
   FsUploadsRepository,
   LibAnimationAssemblyAdapter,
@@ -20,6 +22,8 @@ export interface CleanupProcess {
 // The infrastructure module: every concrete adapter and repository. Nothing outside composition/ constructs these —
 // the layers see the ports (arch-bnd-05).
 export interface InfrastructureModule {
+  /** the process's one logger (arch-rel-02); every subsystem takes a `child` of it */
+  logger: Logger;
   uploads: FsUploadsRepository;
   animations: FsAnimationsRepository;
   imageInfo: LibImageInfoAdapter;
@@ -30,7 +34,7 @@ export interface InfrastructureModule {
   cleanup: CleanupProcess;
 }
 
-const startCleanupProcess = (): CleanupProcess => {
+const startCleanupProcess = (log: Logger): CleanupProcess => {
   let worker: Worker | null = null;
 
   return {
@@ -38,7 +42,7 @@ const startCleanupProcess = (): CleanupProcess => {
       if (worker) return;
       const started = new Worker(new URL("../entrypoints/cleanup.entrypoint.ts", import.meta.url));
       started.unref();
-      started.addEventListener("error", (event) => console.error("cleanup worker failed", event.message));
+      started.addEventListener("error", (event) => log.error("cleanup worker failed:", event.message));
       started.addEventListener("close", () => {
         if (worker === started) worker = null;
       });
@@ -52,6 +56,8 @@ const startCleanupProcess = (): CleanupProcess => {
 };
 
 export function buildInfrastructure(config: Config): InfrastructureModule {
+  // one logger of the process, created before anything that can log (arch-rel-02)
+  const logger = new ConsoleLoggerAdapter("server");
   const uploads = new FsUploadsRepository({ dir: config.uploadsDir, maxTotalBytes: config.uploadsMaxTotalBytes });
   const animations = new FsAnimationsRepository(config.uploadsDir);
   const clock = new SystemClockAdapter();
@@ -68,12 +74,13 @@ export function buildInfrastructure(config: Config): InfrastructureModule {
   const renderFrame: RenderFrame = ({ graph, outPath }) => render({ graph, outPath });
 
   return {
+    logger,
     uploads,
     animations,
     imageInfo: new LibImageInfoAdapter(),
     animationAssembly: new LibAnimationAssemblyAdapter(),
     clock,
     renderFrame,
-    cleanup: startCleanupProcess(),
+    cleanup: startCleanupProcess(logger.child("cleanup")),
   };
 }

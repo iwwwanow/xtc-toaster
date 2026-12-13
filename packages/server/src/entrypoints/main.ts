@@ -11,4 +11,4 @@ const app = composeApp(config);
 const { url } = await app.presentation.start();
 app.infra.cleanup.start();
 
-console.log(`server listening on ${url}`);
+app.infra.logger.info(`server listening on ${url}`);

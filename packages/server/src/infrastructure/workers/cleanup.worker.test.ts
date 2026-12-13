@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { CleanupUploadsUseCase } from "server/application";
+import type { CleanupUploadsUseCase, Logger } from "server/application";
 import { startCleanupWorker } from "./cleanup.worker";
 
 // the worker only needs `execute`; the use case itself is tested apart
@@ -8,12 +8,15 @@ const cleanup = (execute: () => Promise<{ uploads: number; frames: number }>) =>
 
 const log = () => {
   const lines: string[] = [];
-  const errors: unknown[] = [];
-  return {
-    log: { log: (line: string) => void lines.push(line), error: (...args: unknown[]) => void errors.push(args) },
-    lines,
-    errors,
+  const errors: unknown[][] = [];
+  const logger: Logger = {
+    info: (...args) => void lines.push(args.join(" ")),
+    warn: () => {},
+    debug: () => {},
+    error: (...args) => void errors.push(args),
+    child: () => logger,
   };
+  return { logger, lines, errors };
 };
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -28,7 +31,7 @@ describe("cleanup worker", () => {
         return { uploads: 2, frames: 1 };
       }),
       intervalMs: 60_000,
-      log: logger.log,
+      log: logger.logger,
     });
     await sleep(5);
     worker.stop();
@@ -47,7 +50,7 @@ describe("cleanup worker", () => {
         return { uploads: 0, frames: 0 };
       }),
       intervalMs: 5,
-      log: logger.log,
+      log: logger.logger,
     });
     await sleep(40);
     worker.stop();
@@ -64,7 +67,7 @@ describe("cleanup worker", () => {
         return { uploads: 0, frames: 0 };
       }),
       intervalMs: 5,
-      log: log().log,
+      log: log().logger,
     });
     await sleep(20);
     worker.stop();
