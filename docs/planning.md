@@ -21,9 +21,11 @@
          entrypoints, домен + `RenderOps`, cleanup-воркер — влито в `master` 13.12 (`bb2f349`); дневник —
          `docs/diary/2026-12-12_server-composition-and-cleanup-worker.md`
       2. [ ] `refactor/server-reliability` — `2026-12-12_server-reliability.md`: логгер, обработчики,
-         heartbeat, дедлайн рендера, `upload.too_large`, `imageId`, `GET /api/config` и лимит слоёв в web
+         heartbeat, дедлайн рендера, `upload.too_large`, `imageId`, `GET /api/config` и лимит слоёв в web —
+         worktree `iwwwanow_xtc-toaster-server-reliability`, в работе с 13.12
       3. [ ] `refactor/contract-lib-compliance` — `2026-12-12_contract-lib-compliance.md`: `tst-03`,
-         `helpers.ts`, кодек, `validateGraph` в zod, спеки
+         `helpers.ts`, кодек, `validateGraph` в zod, спеки — worktree `iwwwanow_xtc-toaster-contract-lib`,
+         в работе с 13.12; мерж после задачи 2
       4. [x] `refactor/web-components` — `2026-12-12_web-components.md`: семь компонентов на хуки, `bnd-08`,
          `config.test.ts`, баннер ошибки рендера — влито в `master` 13.12 (`690cdcf`); дневник —
          `docs/diary/2026-12-13_web-components-hooks.md`
@@ -36,6 +38,11 @@
 - рабочие места: задачи 1–4 и architecture — каждая в своём worktree (`opencode.worktree_create` или
   `git worktree`), основной чекаут остаётся на `master` для мержа; в worktree свой `bun install`,
   `.env` и `PORT`/`WEB_PORT`. Задача 5 (релиз) — в основном чекауте после мержа 1–4.
+- [ ] `@iwwwanow/eslint-config`: boundaries не ловит подпуть workspace-пакета из `application` —
+  проверено 13.12: `@xtc-toaster/lib/infrastructure` в `src/application` проходит, если пакет не
+  объявлен в `applicationPackages` с подпутём; `@xtc-toaster/toasts` ловится только
+  `import-x/no-extraneous-dependencies`. Нужен способ объявить пакет закрытым целиком; правка — в
+  `iwwwanow_architecture` (подробности — `docs/plans/2026-12-12_release-1.0.md`, фаза 1)
 - [x] уведомление о неудачном рендере — решено 12.12: баннер в `actions-panel` (задача 4)
 - [ ] ручной прогон UI + QA — критерий выхода программы 12.12, не отдельный пункт
 
