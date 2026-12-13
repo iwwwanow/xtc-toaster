@@ -1,3 +1,4 @@
+// TODO: почему это отдельный модуль?
 import type { RenderUseCaseDeps } from "server/application";
 import { loadUpload } from "server/infrastructure";
 import { LibRenderAdapter } from "server/infrastructure";

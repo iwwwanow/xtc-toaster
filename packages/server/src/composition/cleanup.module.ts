@@ -1,6 +1,10 @@
+// TODO: аналогично. почему это отдельный модуль?
 import { CleanupUploadsUseCase } from "server/application";
 import { SystemClockAdapter } from "server/infrastructure/adapters";
-import { FsAnimationsFiles, FsUploadsFiles } from "server/infrastructure/repositories";
+import {
+  FsAnimationsFiles,
+  FsUploadsFiles,
+} from "server/infrastructure/repositories";
 import type { Config } from "../config";
 
 // The cleanup worker's assembly: the codec-free halves of the repositories, no canvas / ffmpeg. Nothing reachable

@@ -1,4 +1,11 @@
-import type { GraphEdge, GraphNode, LayersNode, NodeId } from "@xtc-toaster/contract";
+// TODO: оркестрация - не должно ли это быть в application?
+
+import type {
+  GraphEdge,
+  GraphNode,
+  LayersNode,
+  NodeId,
+} from "@xtc-toaster/contract";
 import { GraphError } from "./graph-error";
 import type { ImageSize, Pixels } from "./image";
 import type { RenderOps } from "./render-ops";
@@ -25,13 +32,17 @@ export const renderPixels = (
     const flow = results.get(id)!;
     const left = pulls.get(id)! - 1;
     pulls.set(id, left);
-    if (left > 0) return { data: new Uint8ClampedArray(flow.data), opacity: flow.opacity };
+    if (left > 0)
+      return { data: new Uint8ClampedArray(flow.data), opacity: flow.opacity };
     results.delete(id);
     return flow;
   };
 
   // linked shown rows bottom → top; the bottom row's blend mode has nothing under it
-  const compose = ({ data: { layers } }: LayersNode, links: GraphEdge[]): Flow => {
+  const compose = (
+    { data: { layers } }: LayersNode,
+    links: GraphEdge[],
+  ): Flow => {
     const rows = [...layers].reverse().flatMap(({ id, blendMode, visible }) => {
       const link = links.find(({ targetHandle }) => targetHandle === id);
       if (!link || visible === false) return [];
@@ -51,7 +62,8 @@ export const renderPixels = (
     // the animation node, a delay, a value and a factor are never on the way (no pixel links out of them), this only
     // narrows the type — what a value or a factor gives is already in the params (graphAtFrame)
     // (group nodes never reach here either — expanded above)
-    if (node.type === "opacity") return { data: flow.data, opacity: flow.opacity * node.data.opacity };
+    if (node.type === "opacity")
+      return { data: flow.data, opacity: flow.opacity * node.data.opacity };
     if (
       node.type === "output" ||
       node.type === "animation" ||
@@ -67,10 +79,16 @@ export const renderPixels = (
       return { data: ops.apply(node, flow.data, size), opacity: flow.opacity };
     } catch (error) {
       // lib throws plain errors (a singular matrix of a degenerate perspective / homography) — point them at the node
-      throw error instanceof GraphError ? error : new GraphError("error.render_failed", { nodeId: node.id });
+      throw error instanceof GraphError
+        ? error
+        : new GraphError("error.render_failed", { nodeId: node.id });
     }
   };
 
   const { data: result, opacity } = evaluate(byId.get(plan.outputId)!);
-  return { data: ops.compose([{ data: result, opacity, blendMode: "normal" }], size), width, height };
+  return {
+    data: ops.compose([{ data: result, opacity, blendMode: "normal" }], size),
+    width,
+    height,
+  };
 };
