@@ -37,6 +37,7 @@ export function buildPresentation(
         hostname: config.hostname,
         staticDir: config.staticDir,
         health,
+        serverConfig: { renderMaxLayers: config.renderMaxLayers },
         saveUpload: application.saveUpload,
         render: infra.renderFrame,
         exportAnimation: application.exportAnimation,

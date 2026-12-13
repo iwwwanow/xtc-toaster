@@ -1,3 +1,4 @@
+import type { ServerConfig } from "@xtc-toaster/contract";
 import type { ExportAnimationUseCase, FindAnimationUseCase, SaveUploadUseCase } from "server/application";
 import { createAnimationHandler, createStaticHandler, createUploadHandler } from "../handlers";
 import type { HealthMonitor } from "../handlers";
@@ -12,6 +13,8 @@ export type BunServerOptions = {
   hostname?: string;
   /** GET /healthz: the liveness of the main thread */
   health: HealthMonitor;
+  /** GET /api/config: the caps the web reads at start */
+  serverConfig: ServerConfig;
   /** POST /api/images: the picture's bytes in, its size out */
   saveUpload: SaveUploadUseCase;
   /** ws: one frame of the graph, off the main thread */
@@ -28,6 +31,7 @@ export const createBunServer = async ({
   port,
   hostname,
   health,
+  serverConfig,
   saveUpload,
   render,
   exportAnimation,
@@ -39,6 +43,9 @@ export const createBunServer = async ({
     hostname,
     routes: {
       "/healthz": health.handle,
+      // the static settings the editor needs before its first render; before the build fallback, so a stale build
+      // can't shadow it
+      "/api/config": () => Response.json(serverConfig),
       "/api/images": {
         POST: createUploadHandler(saveUpload),
       },
