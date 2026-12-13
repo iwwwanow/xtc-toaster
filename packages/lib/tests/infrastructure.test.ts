@@ -21,7 +21,7 @@ import {
 } from "../infrastructure";
 import { colorNoise } from "../domain/services";
 import type { ImageRawDataArray } from "../domain/types";
-import { FIXTURE_PATH, alphaChannel, resetOutputDir } from "./helpers";
+import { FIXTURE_PATH, alphaChannel, resetOutputDir, seededRandom } from "./helpers";
 
 const hasFfmpeg =
   spawnSync("ffmpeg", ["-version"]).status === 0 && spawnSync("ffprobe", ["-version"]).status === 0;
@@ -132,7 +132,7 @@ describe.skipIf(!hasFfmpeg)("ffmpeg assembly", () => {
     width = fixture.width;
     height = fixture.height;
     frames = Array.from({ length: 6 }, (_, i) =>
-      colorNoise(fixture.data, { deviationCoefficient: i * 0.05 }),
+      colorNoise(fixture.data, { deviationCoefficient: i * 0.05 }, seededRandom(1 + i)),
     );
   });
 

@@ -7,7 +7,7 @@ import { Color, Composition } from "../domain";
 import { Channel } from "../domain/types";
 import type { ImageRawDataArray, LayerDimensions, Quad } from "../domain/types";
 import type { Layer } from "../domain/entities";
-import { alphaChannel, changedRatio, loadFixture, resetOutputDir, savePng, writeContactSheet } from "./helpers";
+import { alphaChannel, changedRatio, loadFixture, resetOutputDir, savePng, seededRandom, writeContactSheet } from "./helpers";
 
 let source: ImageRawDataArray;
 let dims: LayerDimensions;
@@ -131,14 +131,14 @@ describe("effects", () => {
     expect(maskedShare(out)).toBeGreaterThan(0);
   });
 
-  test("color noise 0.05 / 0.3 (random — differs between runs)", async () => {
+  test("color noise 0.05 / 0.3 (fixed seed — the same picture between runs)", async () => {
     const subtle = await run(
       "33_color-noise_0.05",
-      withLayer((l) => l.colorNoise({ deviationCoefficient: 0.05 })),
+      withLayer((l) => l.colorNoise({ deviationCoefficient: 0.05 }, seededRandom(1))),
     );
     const loud = await run(
       "34_color-noise_0.3",
-      withLayer((l) => l.colorNoise({ deviationCoefficient: 0.3 })),
+      withLayer((l) => l.colorNoise({ deviationCoefficient: 0.3 }, seededRandom(2))),
     );
     expect(changedRatio(subtle, source)).toBeGreaterThan(0);
     expect(changedRatio(loud, source)).toBeGreaterThan(0);

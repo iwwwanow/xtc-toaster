@@ -36,11 +36,15 @@ const CHANNEL: Record<ChannelNode["data"]["channel"], Channel> = {
 // degrees → shear factor, hex → Color). lib's ops are eager and a few replace the buffer — `apply` hands back
 // `layer.imageData`, never the argument.
 export class LibRenderAdapter implements RenderOps {
+  // Math.random is a platform concern, allowed in infrastructure; the domain gets a function
+  // (tests pass a fixed generator)
+  constructor(private readonly random: () => number = Math.random) {}
+
   apply(node: PixelNode, pixels: Pixels, { width, height }: ImageSize): Pixels {
     const layer = new Composition(width, height).createLayerFromPixelData(pixels);
     switch (node.type) {
       case "colorNoise":
-        layer.colorNoise({ deviationCoefficient: node.data.deviationCoefficient });
+        layer.colorNoise({ deviationCoefficient: node.data.deviationCoefficient }, this.random);
         break;
       case "selectColor":
         // lib takes the tolerance normalized to the wheel

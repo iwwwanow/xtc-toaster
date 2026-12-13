@@ -81,9 +81,10 @@ export class Layer {
     }
   }
 
-  // shifts every pixel's hue at random by up to deviationCoefficient (0–1) of the wheel — Math.random
-  colorNoise({ deviationCoefficient }: { deviationCoefficient: number }): void {
-    this._imageData = colorNoise(this._imageData, { deviationCoefficient });
+  // shifts every pixel's hue at random by up to deviationCoefficient (0–1) of the wheel; the
+  // caller picks the source (the server passes the platform generator, tests a fixed one)
+  colorNoise({ deviationCoefficient }: { deviationCoefficient: number }, random: () => number): void {
+    this._imageData = colorNoise(this._imageData, { deviationCoefficient }, random);
   }
 
   // kept, not applied here: Composition.render() bakes it (0 — transparent, 1 — as is)

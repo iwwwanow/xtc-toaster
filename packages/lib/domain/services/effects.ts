@@ -7,6 +7,7 @@ type ColorNoiseOptions = { deviationCoefficient: number };
 export const colorNoise = (
   data: ImageRawDataArray,
   options: ColorNoiseOptions,
+  random: () => number,
 ): ImageRawDataArray => {
   const { deviationCoefficient } = options;
 
@@ -20,7 +21,7 @@ export const colorNoise = (
     const [r, g, b] = readNormalizedPixel(data, i);
     let [h, s, l] = rgbToHsl([r, g, b]);
 
-    const noise = (Math.random() * 2 - 1) * deviationCoefficient;
+    const noise = (random() * 2 - 1) * deviationCoefficient;
     h = (h + noise) % 1.0;
     if (h < 0) h += 1.0;
 

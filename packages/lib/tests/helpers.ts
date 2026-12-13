@@ -25,6 +25,13 @@ export const savePng = (dir: string, name: string, data: ImageRawDataArray, dime
 export const sha256 = (data: ImageRawDataArray): string =>
   createHash("sha256").update(data).digest("hex");
 
+// Deterministic colour-noise source: a plain 32-bit LCG, so the visual output is
+// reproducible run to run (Math.random would repaint it every time).
+export const seededRandom = (seed = 1): (() => number) => {
+  let state = seed >>> 0;
+  return () => (state = (state * 1664525 + 1013904223) >>> 0) / 4294967296;
+};
+
 export const alphaChannel = (data: ImageRawDataArray): number[] =>
   [...data].filter((_, i) => i % 4 === 3);
 

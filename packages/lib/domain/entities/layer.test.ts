@@ -42,7 +42,7 @@ describe("Layer", () => {
 
   test("colorNoise replaces imageData with the effect output", () => {
     const layer = makeLayer([255, 0, 0, 255], 1);
-    layer.colorNoise({ deviationCoefficient: 0 });
+    layer.colorNoise({ deviationCoefficient: 0 }, () => 0.5);
     // deviation 0 => no hue shift, output should equal input
     expect([...layer.imageData]).toEqual([255, 0, 0, 255]);
   });

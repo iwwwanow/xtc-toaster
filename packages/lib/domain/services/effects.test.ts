@@ -1,7 +1,9 @@
-import { afterEach, describe, expect, spyOn, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import { colorNoise, boxBlur } from "./effects";
 
 const px = (...values: number[]) => new Uint8ClampedArray(values);
+// fixed sources: at(1) hits the top of the range, at(0) the bottom
+const at = (value: number) => () => value;
 
 describe("boxBlur", () => {
   test("radius 0 returns an equal copy, not the same buffer", () => {
@@ -56,52 +58,44 @@ describe("boxBlur", () => {
 });
 
 describe("colorNoise", () => {
-  afterEach(() => {
-    (Math.random as unknown as { mockRestore?: () => void }).mockRestore?.();
-  });
-
   test("rejects deviationCoefficient outside 0..1", () => {
     const data = px(255, 0, 0, 255);
-    expect(() => colorNoise(data, { deviationCoefficient: -0.1 })).toThrow();
-    expect(() => colorNoise(data, { deviationCoefficient: 1.1 })).toThrow();
+    expect(() => colorNoise(data, { deviationCoefficient: -0.1 }, at(0.5))).toThrow();
+    expect(() => colorNoise(data, { deviationCoefficient: 1.1 }, at(0.5))).toThrow();
   });
 
   test("deviation 0 is an identity for colors, grays and partial alpha", () => {
     const data = px(255, 0, 0, 255, 12, 200, 99, 128, 128, 128, 128, 255, 0, 0, 0, 0);
-    const result = colorNoise(data, { deviationCoefficient: 0 });
+    const result = colorNoise(data, { deviationCoefficient: 0 }, at(0.5));
     expect([...result]).toEqual([...data]);
   });
 
   test("shifts hue by +deviation when random() is at its max", () => {
-    spyOn(Math, "random").mockReturnValue(1);
     // red (hue 0) + 1/3 turn → green
-    const result = colorNoise(px(255, 0, 0, 255), { deviationCoefficient: 1 / 3 });
+    const result = colorNoise(px(255, 0, 0, 255), { deviationCoefficient: 1 / 3 }, at(1));
     expect([...result]).toEqual([0, 255, 0, 255]);
   });
 
   test("wraps negative hue shifts around the circle", () => {
-    spyOn(Math, "random").mockReturnValue(0);
     // red (hue 0) − 1/3 turn → hue 2/3 → blue
-    const result = colorNoise(px(255, 0, 0, 255), { deviationCoefficient: 1 / 3 });
+    const result = colorNoise(px(255, 0, 0, 255), { deviationCoefficient: 1 / 3 }, at(0));
     expect([...result]).toEqual([0, 0, 255, 255]);
   });
 
   test("grays have no hue to shift and stay gray", () => {
-    spyOn(Math, "random").mockReturnValue(1);
-    const result = colorNoise(px(77, 77, 77, 255), { deviationCoefficient: 0.5 });
+    const result = colorNoise(px(77, 77, 77, 255), { deviationCoefficient: 0.5 }, at(1));
     expect([...result]).toEqual([77, 77, 77, 255]);
   });
 
   test("returns a new buffer and keeps the input intact", () => {
     const data = px(255, 0, 0, 255);
-    const result = colorNoise(data, { deviationCoefficient: 0.2 });
+    const result = colorNoise(data, { deviationCoefficient: 0.2 }, at(0.5));
     expect(result).not.toBe(data);
     expect([...data]).toEqual([255, 0, 0, 255]);
   });
 
   test("alpha is always preserved", () => {
-    spyOn(Math, "random").mockReturnValue(1);
-    const result = colorNoise(px(255, 0, 0, 100), { deviationCoefficient: 1 / 3 });
+    const result = colorNoise(px(255, 0, 0, 100), { deviationCoefficient: 1 / 3 }, at(1));
     expect(result[3]).toBe(100);
   });
 });
