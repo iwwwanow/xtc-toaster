@@ -1,6 +1,9 @@
 <p align="center">
   <img src="assets/logo/logo-color.png" alt="xtc toaster" width="220" />
 </p>
+<p align="center">
+  <img src="packages/toasts/src/toasts/toast-3_matisse/xtc-toaster_20261213-230209.gif" alt="toast-3 matisse, rendered" width="320" />
+</p>
 
 # xtc toaster
 
@@ -73,3 +76,14 @@ await rawDataToImageFile(comp.render(), { width, height }, "out.png");
 - **I/O** — `imageFileToRawData` / `rawDataToImageFile` (via `canvas`), `assembleVideo` / `loopVideoTo` (ffmpeg)
 
 Decisions — layers, units, op behaviour: [`docs/specs/lib.spec.md`](docs/specs/lib.spec.md).
+
+## Screens
+
+The editor on `toast-3 matisse`: the whole graph with its render, a group node opened as its own graph, and the inside of a group.
+
+<img src="assets/screenshots/screenshot-2026-12-13-230700.png" width="900" alt="the whole graph and its render" />
+
+<img src="assets/screenshots/screenshot-2026-12-13-230716.png" width="900" alt="a group node opened as its own graph" />
+
+<img src="assets/screenshots/screenshot-2026-12-13-230742.png" width="900" alt="inside a group: group input → select color → corners → move → opacity → group output" />
+
