@@ -1,7 +1,7 @@
 import type { Server, ServerWebSocket, WebSocketHandler } from "bun";
 import { ClientMessageSchema, RequestIdSchema } from "@xtc-toaster/contract";
 import type { RenderErrorMessage, ServerMessage, ToastGraph } from "@xtc-toaster/contract";
-import { GraphError } from "server/application";
+import { GraphError } from "server/domain";
 import type { ExportAnimationUseCase } from "server/application";
 
 // Renders run in a worker and can't be aborted → per connection one render
@@ -22,7 +22,7 @@ export const upgradeWs = (req: Request, server: Server<WsData>): Response | unde
     : new Response("websocket upgrade expected", { status: 400 });
 
 // One render of the graph off the main thread — the render queue in front of the worker (render.worker.ts): the png
-// back, or none when `outPath` is given (an animation frame). The queue and its knobs are assembled in src/index.ts.
+// back, or none when `outPath` is given (an animation frame). The queue and its knobs are assembled in composition/.
 export type RenderFrame = (request: {
   graph: ToastGraph;
   outPath?: string;

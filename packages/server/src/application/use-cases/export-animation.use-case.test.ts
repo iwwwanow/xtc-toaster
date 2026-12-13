@@ -3,7 +3,7 @@ import { TOAST_GRAPH_VERSION } from "@xtc-toaster/contract";
 import type { AnimationNode, ToastGraph } from "@xtc-toaster/contract";
 import type { AnimationAssemblyPort } from "../ports";
 import type { AnimationJob, AnimationsRepository } from "../repositories";
-import { GraphError } from "../shared";
+import { GraphError } from "server/domain";
 import { animationLength, ExportAnimationUseCase } from "./export-animation.use-case";
 
 const animation = (data: Partial<AnimationNode["data"]> = {}): AnimationNode => ({

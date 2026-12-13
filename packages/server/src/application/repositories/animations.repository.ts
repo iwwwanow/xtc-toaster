@@ -26,3 +26,6 @@ export interface AnimationsRepository {
   /** every frame sequence directory on disk, of any age */
   listLeftovers(): Promise<LeftoverFrames[]>;
 }
+
+// The cleanup's half — no lib, no ffmpeg: the cleanup worker may hold the adapter (`animations-files.repository.ts`).
+export type AnimationsCleanup = Pick<AnimationsRepository, "listLeftovers" | "removeFrames">;

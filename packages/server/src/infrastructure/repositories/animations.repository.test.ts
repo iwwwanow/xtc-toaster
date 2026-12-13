@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { mkdir, readdir, rm, utimes } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { FsAnimationsRepository, animationsDir } from "./animations.repository";
+import { animationsDir } from "./animations-files.repository";
+import { FsAnimationsRepository } from "./animations.repository";
 
 const UPLOADS_DIR = resolve(import.meta.dirname, "../../../tests/output/animations-repo");
 

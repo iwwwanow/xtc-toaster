@@ -70,7 +70,7 @@ beforeAll(async () => {
 
 afterAll(() => {
   socket.close();
-  server.stop(true);
+  server.close();
 });
 
 describe("POST /api/images", () => {

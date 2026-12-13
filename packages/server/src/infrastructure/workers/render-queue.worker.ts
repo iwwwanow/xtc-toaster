@@ -1,13 +1,20 @@
 // A render (pixel loops + png encoding) blocks its thread for seconds. It runs in a worker, so the
-// event loop stays free and ws messages reach the per-connection queue while a render is going
+// event loop stays free and ws messages reach the per-connection queue while a render goes
 // (latest-wins, ws.ts). One worker for the whole process: native canvas crashes bun once a second
 // worker uses it. Renders of different connections wait in line — docs/backlog/2026-10-11_render-pipeline-evolution.md
-import { GraphError } from "server/application";
-import type { RenderReply, RenderRequest } from "./render.worker";
+import type { ErrorKey, ErrorParams, NodeId, ToastGraph } from "@xtc-toaster/contract";
+import { GraphError } from "server/domain";
+
+// the ws contract: a graph, and where the png goes — a file (an animation frame) or back in the reply
+export type RenderRequest = { graph: ToastGraph; outPath?: string };
+export type RenderReply =
+  | { width: number; height: number; png?: string } // base64; none with `outPath`
+  | { error: { key: ErrorKey; params?: ErrorParams; nodeId?: NodeId } };
 
 type Rendered = Exclude<RenderReply, { error: unknown }>;
 
-export const createRenderQueue = (workerUrl: URL) => {
+// `env` — the worker's process.env: it reads its own settings from it (uploads dir, layer cap); unset — inherits
+export const createRenderQueue = (workerUrl: URL, env?: Record<string, string>) => {
   let worker: Worker | null = null;
   let failRender: ((reason: Error) => void) | null = null;
   let queue: Promise<unknown> = Promise.resolve();
@@ -21,7 +28,7 @@ export const createRenderQueue = (workerUrl: URL) => {
   };
 
   const startWorker = () => {
-    const started = new Worker(workerUrl);
+    const started = new Worker(workerUrl, env && { env });
     started.unref(); // an idle worker doesn't keep the process alive
     started.addEventListener("error", (event) => {
       discard(started, event.message);
@@ -51,4 +58,5 @@ export const createRenderQueue = (workerUrl: URL) => {
   };
 };
 
-export const render = createRenderQueue(new URL("./render.worker.ts", import.meta.url));
+// the worker reads its settings itself (entrypoints/render.entrypoint.ts), so a request is the graph and the output only
+export const renderWorkerUrl = new URL("../../entrypoints/render.entrypoint.ts", import.meta.url);

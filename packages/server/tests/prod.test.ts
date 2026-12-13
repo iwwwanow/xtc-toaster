@@ -37,7 +37,7 @@ beforeAll(async () => {
   });
 });
 
-afterAll(() => server.stop(true));
+afterAll(() => server.close());
 
 describe("healthz", () => {
   test("200", async () => {

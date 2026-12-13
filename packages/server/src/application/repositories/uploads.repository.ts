@@ -1,7 +1,7 @@
 // A stored upload: the picture file, its size and when it appeared — the cleanup goes by age.
 export type StoredUpload = { id: string; size: number; storedAt: number };
 
-// A picture as a render reads it. Same shape as `LoadImage` gives (shared/run-graph.util.ts), so a repository
+// A picture as a render reads it. Same shape as `LoadImage` gives (ports/load-image.port.ts), so a repository
 // loaded picture plugs into the render unchanged.
 export type UploadPixels = { data: Uint8ClampedArray; width: number; height: number };
 
@@ -17,3 +17,7 @@ export interface UploadsRepository {
   /** removes the files; a missing one is not an error */
   remove(ids: readonly string[]): Promise<void>;
 }
+
+// The cleanup's half — everything it needs, and no codec: the cleanup worker may hold the adapter without loading
+// canvas (`infrastructure/repositories/uploads-files.repository.ts`).
+export type UploadsCleanup = Pick<UploadsRepository, "list" | "remove">;

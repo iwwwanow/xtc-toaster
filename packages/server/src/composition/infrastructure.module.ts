@@ -1,0 +1,79 @@
+import type { Config } from "../config";
+import {
+  FsAnimationsRepository,
+  FsUploadsRepository,
+  LibAnimationAssemblyAdapter,
+  LibImageInfoAdapter,
+  SystemClockAdapter,
+  createRenderQueue,
+  renderWorkerUrl,
+} from "server/infrastructure";
+import type { RenderFrame } from "server/infrastructure";
+
+// The cleanup process: the disk sweep runs in a worker of its own, so the main thread never blocks on the disk and
+// the timer is not the entrypoint's business. The worker is unref'd — an idle one doesn't hold the process.
+export interface CleanupProcess {
+  start(): void;
+  stop(): void;
+}
+
+// The infrastructure module: every concrete adapter and repository. Nothing outside composition/ constructs these —
+// the layers see the ports (arch-bnd-05).
+export interface InfrastructureModule {
+  uploads: FsUploadsRepository;
+  animations: FsAnimationsRepository;
+  imageInfo: LibImageInfoAdapter;
+  animationAssembly: LibAnimationAssemblyAdapter;
+  clock: SystemClockAdapter;
+  /** one frame of the graph off the main thread — the queue in front of the render worker */
+  renderFrame: RenderFrame;
+  cleanup: CleanupProcess;
+}
+
+const startCleanupProcess = (): CleanupProcess => {
+  let worker: Worker | null = null;
+
+  return {
+    start: () => {
+      if (worker) return;
+      const started = new Worker(new URL("../entrypoints/cleanup.entrypoint.ts", import.meta.url));
+      started.unref();
+      started.addEventListener("error", (event) => console.error("cleanup worker failed", event.message));
+      started.addEventListener("close", () => {
+        if (worker === started) worker = null;
+      });
+      worker = started;
+    },
+    stop: () => {
+      worker?.terminate();
+      worker = null;
+    },
+  };
+};
+
+export function buildInfrastructure(config: Config): InfrastructureModule {
+  const uploads = new FsUploadsRepository({ dir: config.uploadsDir, maxTotalBytes: config.uploadsMaxTotalBytes });
+  const animations = new FsAnimationsRepository(config.uploadsDir);
+  const clock = new SystemClockAdapter();
+
+  // the worker reads its own settings from `process.env` (loadConfig) — the config picked here is the one it gets,
+  // so a test's uploads dir and cap reach it too
+  const render = createRenderQueue(renderWorkerUrl, {
+    ...(Object.fromEntries(Object.entries(process.env).filter(([, value]) => value !== undefined)) as Record<string, string>),
+    UPLOADS_DIR: config.uploadsDir,
+    RENDER_MAX_LAYERS: String(config.renderMaxLayers),
+  });
+
+  // the presentation's port to the rendering: one frame at a time, in the queue in front of the worker
+  const renderFrame: RenderFrame = ({ graph, outPath }) => render({ graph, outPath });
+
+  return {
+    uploads,
+    animations,
+    imageInfo: new LibImageInfoAdapter(),
+    animationAssembly: new LibAnimationAssemblyAdapter(),
+    clock,
+    renderFrame,
+    cleanup: startCleanupProcess(),
+  };
+}

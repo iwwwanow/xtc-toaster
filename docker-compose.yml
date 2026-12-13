@@ -30,7 +30,7 @@ services:
     build:
       context: .
       target: ffmpeg
-    command: bun --watch packages/server/src/index.ts
+    command: bun --watch packages/server/src/entrypoints/main.ts
     environment:
       PORT: 3000
       UPLOADS_DIR: /data/uploads

@@ -1,9 +1,9 @@
 import type { ClockPort } from "../ports";
-import type { AnimationsRepository, UploadsRepository } from "../repositories";
+import type { AnimationsCleanup, UploadsCleanup } from "../repositories";
 
 export type CleanupUploadsDeps = {
-  uploads: UploadsRepository;
-  animations: AnimationsRepository;
+  uploads: UploadsCleanup;
+  animations: AnimationsCleanup;
   clock: ClockPort;
   // how long an upload lives; expired / evicted pictures give the usual `image not found`
   uploadsTtlMs: number;
