@@ -15,4 +15,9 @@ describe("error registry", () => {
     expect(UserMessageSchema.safeParse({ key: "error.nope" }).success).toBe(false);
     expect(ErrorKeySchema.options).toContain("upload.too_large");
   });
+
+  test("the upload's two caps are separate keys: the file's bytes and the picture's pixels", () => {
+    expect(ERROR_PARAMS["upload.too_large"]).toEqual(["megabytes"]);
+    expect(ERROR_PARAMS["upload.too_many_megapixels"]).toEqual(["megapixels"]);
+  });
 });

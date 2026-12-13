@@ -73,6 +73,14 @@ afterAll(() => {
   server.close();
 });
 
+describe("GET /api/config", () => {
+  test("the layer cap the web reads at start", async () => {
+    const response = await fetch(new URL("/api/config", server.url));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ renderMaxLayers: 4 });
+  });
+});
+
 describe("POST /api/images", () => {
   test("stores a jpeg and returns its id and size", async () => {
     const response = await upload(Bun.file(FIXTURE_PATH), "poppies.jpg");

@@ -58,7 +58,9 @@ export const ERROR_PARAMS = {
   "error.group_loop": [],
   "error.group_ends_placement": [],
   // the upload
-  "upload.too_large": ["megapixels"],
+  "upload.too_large": ["megabytes"],
+  // the picture itself, not its file: the stored pixels exceed the cap
+  "upload.too_many_megapixels": ["megapixels"],
   "upload.unsupported_format": [],
 } as const satisfies Record<string, readonly string[]>;
 

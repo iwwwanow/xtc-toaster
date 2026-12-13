@@ -1,19 +1,30 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { UploadPixels, UploadsRepository } from "server/application";
+import type { Logger, UploadPixels, UploadsRepository } from "server/application";
 import { FsUploadsFiles, listFiles, removeFiles } from "./uploads-files.repository";
 import type { StoredFile } from "./uploads-files.repository";
 
 // A public upload fills the disk without this; docker can't cap a bind mount's size, so the app does it. An
 // expired / evicted picture → the usual `image not found`.
 
-export type UploadsOptions = { dir: string; maxTotalBytes: number };
+export type UploadsOptions = {
+  dir: string;
+  maxTotalBytes: number;
+  /** the eviction is logged here; without a logger nothing is */
+  log?: Logger;
+};
+
+// An id becomes a path segment: the contract rejects anything else before it reaches us, and this is the last stop
+// before `join` — a new caller that passes a raw string must not read or write outside the directory.
+const IMAGE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export const isImageId = (imageId: string): boolean => IMAGE_ID.test(imageId);
 
 // null when the file is gone (expired / evicted) — the caller turns it into its error. No exists() before the read:
 // the main thread removes files while the render worker reads them, ENOENT is the only honest answer.
-// imageId must be a uuid (contract validates it) — it builds the path: docs/backlog/2026-11-02_image-id-path-safety.md
 // The render worker plugs this straight into its `LoadImage` port (render.worker.ts), hence a plain function.
 export const loadUpload = async (dir: string, imageId: string): Promise<UploadPixels | null> => {
+  if (!isImageId(imageId)) return null;
   const bytes = await readFile(join(dir, imageId)).catch((error: NodeJS.ErrnoException) => {
     if (error.code === "ENOENT") return null;
     throw error;
@@ -36,7 +47,8 @@ export class FsUploadsRepository implements UploadsRepository {
   }
 
   // before writing `bytes`: the oldest files go until the new one fits
-  save(imageId: string, bytes: Uint8Array): Promise<void> {
+  async save(imageId: string, bytes: Uint8Array): Promise<void> {
+    if (!isImageId(imageId)) throw new Error(`not an image id: "${imageId}"`);
     const run = this.saving.then(async () => {
       const files = await listFiles(this.options.dir);
       let total = files.reduce((sum, { size }) => sum + size, 0) + bytes.length;
@@ -47,6 +59,7 @@ export class FsUploadsRepository implements UploadsRepository {
         total -= file.size;
       }
       await removeFiles(evicted);
+      if (evicted.length > 0) this.options.log?.warn(`uploads: ${evicted.length} evicted, the quota is full`);
       await Bun.write(join(this.options.dir, imageId), bytes);
     });
     this.saving = run.catch(() => {});

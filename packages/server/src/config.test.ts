@@ -15,6 +15,9 @@ describe("loadConfig", () => {
       cleanupIntervalMs: HOUR,
       renderMaxLayers: RENDER_MAX_LAYERS_DEFAULT,
       renderMaxFrames: RENDER_MAX_FRAMES_DEFAULT,
+      renderTimeoutMs: 60_000,
+      healthMaxLagMs: 5_000,
+      healthIntervalMs: 1_000,
     });
   });
 
@@ -27,6 +30,8 @@ describe("loadConfig", () => {
       UPLOADS_TTL_HOURS: "2",
       RENDER_MAX_LAYERS: "8",
       RENDER_MAX_FRAMES: "",
+      RENDER_TIMEOUT_MS: "90000",
+      HEALTH_MAX_LAG_MS: "3000",
     });
 
     expect(config).toMatchObject({
@@ -37,6 +42,8 @@ describe("loadConfig", () => {
       uploadsTtlMs: 2 * HOUR,
       renderMaxLayers: 8,
       renderMaxFrames: RENDER_MAX_FRAMES_DEFAULT,
+      renderTimeoutMs: 90_000,
+      healthMaxLagMs: 3_000,
     });
   });
 
