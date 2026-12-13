@@ -1,9 +1,11 @@
 # Сервер: надёжность, логгер и лимиты клиенту
 
-Ветка — `refactor/server-reliability`, база — `master` (текущий HEAD). Зависит от
-`2026-12-12_server-composition-render-port-2.md`: правки в `composition`/`entrypoints`/`workers`
-встают поверх него. Пока `refactor/server-composition` не влит, можно независимо сделать логгер,
-`redact`, тесты и `GET /api/config`; проводку отложить до мержа.
+Ветка — `refactor/server-reliability`, база — `master` `ceb9042` (задача
+`2026-12-12_server-composition-render-port-2.md` влита 13.12), worktree
+`/home/iwwwanow/Projects/iwwwanow_xtc-toaster-server-reliability`. Зависимости от других ветвей нет;
+`composition`/`entrypoints` уже в базе, проводка делается на месте.
+
+**Статус (13.12):** в работе, отдельная сессия агента.
 
 ## Цель и приёмка
 

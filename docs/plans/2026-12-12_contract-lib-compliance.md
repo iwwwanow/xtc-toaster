@@ -1,9 +1,13 @@
 # Контракт и lib: случайность, кодек, валидация графа и спеки
 
-Ветка — `refactor/contract-lib-compliance`, база — `master` (текущий HEAD). `tst-03` меняет публичный API
-`Layer.colorNoise`; серверный адаптер обновляется после мержа
-`2026-12-12_server-composition-render-port-2.md` (или в этой же ветке поверх него — тогда база
-`refactor/server-composition`).
+Ветка — `refactor/contract-lib-compliance`, база — `master` `ceb9042` (задача
+`2026-12-12_server-composition-render-port-2.md` влита 13.12), worktree
+`/home/iwwwanow/Projects/iwwwanow_xtc-toaster-contract-lib`. `tst-03` меняет публичный API
+`Layer.colorNoise`; серверный адаптер `packages/server/src/infrastructure/adapters/lib-render.adapter.ts`
+уже в базе и обновляется в этой же ветке. Параллельно идёт `refactor/server-reliability` — мерж после
+неё, master вливается в ветку (`git merge`), без rebase.
+
+**Статус (13.12):** в работе, отдельная сессия агента.
 
 ## Цель и приёмка
 
