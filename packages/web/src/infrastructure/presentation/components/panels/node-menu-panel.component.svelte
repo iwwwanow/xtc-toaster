@@ -1,57 +1,31 @@
 <script lang="ts">
   import { Panel } from "@xyflow/svelte";
-  import { NODE_CATEGORIES, NODE_HINTS, NODE_LABELS, NODE_TYPE_MIME, groupItem } from "../../hooks";
-  import type { MenuItem } from "../../hooks";
+  import { untrack } from "svelte";
+  import { NODE_CATEGORIES, NODE_HINTS, NODE_LABELS, groupItem, useNodeMenuPanel } from "../../hooks";
   import { t } from "../../../localization";
   import type { Session } from "../../state";
 
   let { session }: { session: Session } = $props();
 
-  // dev only (vite.config.ts): the page with every test toast by name — hidden in a build, the list doesn't ship
-  const menuHref = $derived(session.menuHref);
-
-  // dropped or not — the drag is over, the link under it isn't highlighted any more
-  const ondragend = () => {
-    session.menuDrag = null;
-    session.dropLink = null;
-  };
-
-  const ondragstart = (event: DragEvent, item: MenuItem) => {
-    hint = null;
-    session.menuDrag = item;
-    event.dataTransfer?.setData(NODE_TYPE_MIME, item);
-    if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
-  };
-
-  // the menu scrolls, and a scroll box clips what sticks out of it — so the hint isn't a child of the item
-  // (uiu's css tooltip) but one fixed element beside the hovered item; gone on leave / scroll / drag
-  const HINT_GAP = 4;
-  let hint = $state<{ text: string; x: number; y: number } | null>(null);
-  const onenter = (text: string, { currentTarget }: MouseEvent & { currentTarget: HTMLElement }) => {
-    // right of the whole menu, not of the item — the scrollbar sits between them
-    const { right } = (currentTarget.closest(".node-menu") ?? currentTarget).getBoundingClientRect();
-    const { top, height } = currentTarget.getBoundingClientRect();
-    hint = { text, x: right + HINT_GAP, y: top + height / 2 };
-  };
+  // the menu's behaviour (the drag, the hint) is the hook's; the items themselves are node-menu.hook's
+  const menu = useNodeMenuPanel(untrack(() => session));
 </script>
 
 <Panel position="top-left">
   <div class="node-menu-panel">
-    {#if menuHref}
-      <a class="btn_ai-generated node-menu__menu" href={menuHref} title={t("menu.linkTitle")}
+    {#if menu.menuHref}
+      <a class="btn_ai-generated node-menu__menu" href={menu.menuHref} title={t("menu.linkTitle")}
         >{t("menu.menu")}</a
       >
     {/if}
-    <fieldset class="frame node-menu" onscroll={() => (hint = null)}>
+    <fieldset class="frame node-menu" onscroll={menu.onscroll}>
     <legend><h6>{t("menu.nodes")}</h6></legend>
     {#each NODE_CATEGORIES as { name, types } (name)}
       <!-- a labeled rule (uiu) over each group, the first included -->
       <fieldset class="hr_fieldset"><legend><h6>{name}</h6></legend></fieldset>
       {#each types as type (type)}
-        <!-- dragged onto the canvas, not clicked — a button only by its look (uiu), hover included.
-             One animation node per graph (contract), at the root — never inside a group -->
-        {@const taken =
-          (type === "animation" && session.animationNode !== undefined) || (type === "animation" && session.openGroup !== undefined)}
+        <!-- dragged onto the canvas, not clicked — a button only by its look (uiu), hover included -->
+        {@const taken = menu.taken(type)}
         <div
           class="btn_ai-generated btn-sm_ai-generated"
           draggable={!taken}
@@ -59,10 +33,10 @@
           style="justify-content: flex-start"
           style:cursor={taken ? "not-allowed" : "grab"}
           style:opacity={taken ? 0.4 : 1}
-          ondragstart={(event) => ondragstart(event, type)}
-          {ondragend}
-          onmouseenter={(event) => onenter(NODE_HINTS[type], event)}
-          onmouseleave={() => (hint = null)}
+          ondragstart={(event) => menu.ondragstart(event, type)}
+          ondragend={menu.ondragend}
+          onmouseenter={(event) => menu.onenter(NODE_HINTS[type], event)}
+          onmouseleave={menu.onleave}
         >
           {NODE_LABELS[type]}
         </div>
@@ -83,11 +57,11 @@
             style="justify-content: flex-start; flex: 1; min-width: 0"
             style:cursor={nested ? "not-allowed" : "grab"}
             style:opacity={nested ? 0.4 : 1}
-            ondragstart={(event) => ondragstart(event, groupItem(id))}
-            {ondragend}
+            ondragstart={(event) => menu.ondragstart(event, groupItem(id))}
+            ondragend={menu.ondragend}
             onmouseenter={(event) =>
-              onenter(nested ? t("menu.nestedHint") : t("menu.instanceHint"), event)}
-            onmouseleave={() => (hint = null)}
+              menu.onenter(nested ? t("menu.nestedHint") : t("menu.instanceHint"), event)}
+            onmouseleave={menu.onleave}
           >
             {name}
           </div>
@@ -106,8 +80,8 @@
   </div>
 </Panel>
 
-{#if hint}
-  {#key hint.text}
-    <span class="tooltip__content_ai-generated fixed-hint" style="left: {hint.x}px; top: {hint.y}px">{hint.text}</span>
+{#if menu.hint}
+  {#key menu.hint.text}
+    <span class="tooltip__content_ai-generated fixed-hint" style="left: {menu.hint.x}px; top: {menu.hint.y}px">{menu.hint.text}</span>
   {/key}
 {/if}

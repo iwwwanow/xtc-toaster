@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { loadConfig } from "../src/config";
+import { loadConfig } from "./config";
 
 describe("loadConfig", () => {
   test("unset env (a build / a local dev server without the plugins) — defaults", () => {

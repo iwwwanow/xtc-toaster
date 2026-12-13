@@ -5,8 +5,9 @@
   import { ExposedParamsUseCase } from "web/application";
   import { exposedParamLabel } from "../../hooks";
   import { getEditorSession } from "../../state";
+  import { stepOf } from "../../utils";
   import type { ViewNodeOf } from "../../state";
-  import { Slider, stepOf } from "../controls";
+  import { Slider } from "../controls";
 
   const exposedParams = new ExposedParamsUseCase();
 
