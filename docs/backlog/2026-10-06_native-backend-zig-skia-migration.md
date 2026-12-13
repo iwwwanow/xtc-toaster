@@ -14,4 +14,4 @@
 
 Когда интерфейс обкатается: замерить задержку рендера и переключить сервер на нативный бэк через границу рендера — `docs/backlog/2026-10-06_render-boundary.md`.
 
-Контекст решений: `docs/diary/2026-08-28_ddd-lite-go-ffi-planning.md`, `docs/diary/2026-08-29_domain-spec-review.md`, `docs/diary/2026-08-29_domain-ts-implementation.md`, `docs/diary/2026-08-31_render-stack-architecture-decision.md`, `docs/diary/2026-10-03_skia-status-and-interface-sprint.md`. Спека — `docs/specs/domain.spec.ts`, финальная архитектура — `docs/backlog/2026-08-31_final-render-export-stack-architecture.md`.
+Контекст решений: `docs/diary/2026-08-28_ddd-lite-go-ffi-planning.md`, `docs/diary/2026-08-29_domain-spec-review.md`, `docs/diary/2026-08-29_domain-ts-implementation.md`, `docs/diary/2026-08-31_render-stack-architecture-decision.md`, `docs/diary/2026-10-03_skia-status-and-interface-sprint.md`. Решения — `docs/specs/lib.spec.md`, финальная архитектура — `docs/backlog/2026-08-31_final-render-export-stack-architecture.md`.

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { LAYER_NAME_MAX, TOAST_GRAPH_VERSION } from "./constants";
-import { parseToastGraph, type LayerRow, type GraphEdge, type GraphNode } from "./graph";
+import { RawToastGraphSchema, type LayerRow, type GraphEdge, type GraphNode } from "./graph";
 import { INITIAL_DATA } from "./params";
 import { validateGraph } from "./validate";
 
@@ -191,9 +191,9 @@ describe("validateGraph, a delay", () => {
 
   test("its shift is whole frames within the bounds", () => {
     const file = (frames: number) => ({ version: TOAST_GRAPH_VERSION, nodes: [{ ...delay(), data: { frames, rows: [] } }], edges: [] });
-    expect(() => parseToastGraph(file(-12))).not.toThrow();
-    expect(() => parseToastGraph(file(1.5))).toThrow();
-    expect(() => parseToastGraph(file(5000))).toThrow();
+    expect(() => RawToastGraphSchema.parse(file(-12))).not.toThrow();
+    expect(() => RawToastGraphSchema.parse(file(1.5))).toThrow();
+    expect(() => RawToastGraphSchema.parse(file(5000))).toThrow();
   });
 });
 
@@ -247,8 +247,8 @@ describe("validateGraph, a value", () => {
 
   test("its number stays within −1000…1000", () => {
     const file = (number: number) => ({ version: TOAST_GRAPH_VERSION, nodes: [{ ...value(), data: { value: number } }], edges: [] });
-    expect(() => parseToastGraph(file(-12.5))).not.toThrow();
-    expect(() => parseToastGraph(file(5000))).toThrow();
+    expect(() => RawToastGraphSchema.parse(file(-12.5))).not.toThrow();
+    expect(() => RawToastGraphSchema.parse(file(5000))).toThrow();
   });
 });
 
@@ -260,12 +260,12 @@ describe("the animation node in parseToastGraph", () => {
     ["no tracks", base],
     ["keys", { ...base, tracks: [{ id: "t1", keys: [{ frame: 47, value: 10 }, { frame: 0, value: 0.5 }] }] }],
   ])("round-trips %s", (_, data) => {
-    expect<unknown>(parseToastGraph(nodeWith(data)).nodes[0]!.data).toEqual(data);
+    expect<unknown>(RawToastGraphSchema.parse(nodeWith(data)).nodes[0]!.data).toEqual(data);
   });
 
   test("a param link keeps sourceHandle", () => {
     const link = { id: "1", source: "mv", sourceHandle: "x", target: "anim", targetHandle: "t1" };
-    expect<unknown>(parseToastGraph({ ...nodeWith(base), edges: [link] }).edges[0]).toEqual(link);
+    expect<unknown>(RawToastGraphSchema.parse({ ...nodeWith(base), edges: [link] }).edges[0]).toEqual(link);
   });
 
   test.each([
@@ -277,7 +277,7 @@ describe("the animation node in parseToastGraph", () => {
     ["a fractional key frame", { ...base, tracks: [{ id: "t1", keys: [{ frame: 0.5, value: 0 }] }] }],
     ["a duplicate track id", { ...base, tracks: [{ id: "t1", keys: [] }, { id: "t1", keys: [] }] }],
   ])("rejects %s", (_, data) => {
-    expect(() => parseToastGraph(nodeWith(data))).toThrow();
+    expect(() => RawToastGraphSchema.parse(nodeWith(data))).toThrow();
   });
 });
 
@@ -291,17 +291,17 @@ describe("export settings in parseToastGraph", () => {
     ["seconds", { loop: { seconds: 15 } }],
     ["exact seconds", { format: "mp4", loop: { seconds: 2.5, wholeCycles: false } }],
   ])("round-trips %s", (_, exp) => {
-    expect<unknown>(parseToastGraph(withExport(exp)).export).toEqual(exp);
+    expect<unknown>(RawToastGraphSchema.parse(withExport(exp)).export).toEqual(exp);
   });
 
   test("absent stays absent", () => {
-    expect(parseToastGraph({ version: TOAST_GRAPH_VERSION, nodes: [], edges: [] })).not.toHaveProperty("export");
+    expect(RawToastGraphSchema.parse({ version: TOAST_GRAPH_VERSION, nodes: [], edges: [] })).not.toHaveProperty("export");
   });
 
   // pre-release, no migration: a loop in the animation node (before 09.11) is dropped, the file still opens
   test("a loop left in the animation node is dropped", () => {
     const data = { fps: 24, frames: 48, tracks: [], loop: { reps: 3 } };
-    const graph = parseToastGraph({ version: TOAST_GRAPH_VERSION, nodes: [{ id: "anim", type: "animation", data }], edges: [] });
+    const graph = RawToastGraphSchema.parse({ version: TOAST_GRAPH_VERSION, nodes: [{ id: "anim", type: "animation", data }], edges: [] });
     expect(graph.nodes[0]!.data).not.toHaveProperty("loop");
   });
 
@@ -314,27 +314,27 @@ describe("export settings in parseToastGraph", () => {
     ["zero seconds", { loop: { seconds: 0 } }],
     ["wholeCycles with reps", { loop: { reps: 2, wholeCycles: false } }],
   ])("rejects %s", (_, exp) => {
-    expect(() => parseToastGraph(withExport(exp))).toThrow();
+    expect(() => RawToastGraphSchema.parse(withExport(exp))).toThrow();
   });
 });
 
 describe("layersNode in parseToastGraph", () => {
   test("a fan-out graph round-trips, targetHandle kept", () => {
-    expect<unknown>(parseToastGraph(fanOut())).toEqual(fanOut());
+    expect<unknown>(RawToastGraphSchema.parse(fanOut())).toEqual(fanOut());
   });
 
   test("an edge without targetHandle stays without it — sprint 2–3 files are unchanged", () => {
-    expect(parseToastGraph(fanOut()).edges[0]).not.toHaveProperty("targetHandle");
+    expect(RawToastGraphSchema.parse(fanOut()).edges[0]).not.toHaveProperty("targetHandle");
   });
 
   test("a new layers node starts with 2 normal rows", () => {
     const nodes = [input, { id: "cmp", type: "layers", data: INITIAL_DATA.layers }, output];
-    expect(() => parseToastGraph(graph(nodes as GraphNode[], []))).not.toThrow();
+    expect(() => RawToastGraphSchema.parse(graph(nodes as GraphNode[], []))).not.toThrow();
   });
 
   test("a layer keeps its name and visibility; both optional", () => {
     const layers: LayerRow[] = [{ id: "a", blendMode: "normal", name: "poppies", visible: false }, { id: "b", blendMode: "add" }];
-    const parsed = parseToastGraph(graph([input, { ...layersNode, data: { layers } } as GraphNode, output], []));
+    const parsed = RawToastGraphSchema.parse(graph([input, { ...layersNode, data: { layers } } as GraphNode, output], []));
     expect(parsed.nodes[1]!.data).toEqual({ layers });
   });
 
@@ -354,9 +354,9 @@ describe("layersNode in parseToastGraph", () => {
     ],
   ])("rejects %s, the path at the node", (_, data, path) => {
     const g = graph([input, { ...layersNode, data } as GraphNode, output], []);
-    expect(() => parseToastGraph(g)).toThrow();
+    expect(() => RawToastGraphSchema.parse(g)).toThrow();
     try {
-      parseToastGraph(g);
+      RawToastGraphSchema.parse(g);
     } catch (error) {
       expect((error as { issues: Array<{ path: unknown }> }).issues[0]!.path).toEqual(path);
     }

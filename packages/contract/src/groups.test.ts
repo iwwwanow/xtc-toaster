@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { graphAtFrame } from "./animation";
 import { TOAST_GRAPH_VERSION } from "./constants";
-import { parseToastGraph, type GraphEdge, type GraphNode, type GroupDefinition, type ToastGraph } from "./graph";
+import { type GraphEdge, type GraphNode, type GroupDefinition, type ToastGraph } from "./graph";
+import { parseToastGraph } from "./toast-graph";
 import { expandGroups, exposedEnd, exposedParams, instanceOf } from "./groups";
 import { validateGraph } from "./validate";
 
@@ -211,7 +212,7 @@ describe("validateGraph with groups", () => {
 
   test("the toast file takes groups; without them it's unchanged", () => {
     expect(parseToastGraph(chain({ r: 10 })).groups).toHaveLength(1);
-    const { groups: _, ...plain } = chain();
+    const { groups: _, ...plain } = toast([], [{ id: "1", source: "in", target: "out" }], []);
     expect(parseToastGraph(plain)).not.toHaveProperty("groups");
   });
 });

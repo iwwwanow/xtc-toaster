@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { drivenValues, graphAtFrame, timelineWindow, paramSources, valueAtFrame } from "./animation";
 import { TOAST_GRAPH_VERSION } from "./constants";
-import { AnimationTrackSchema, parseToastGraph, type GraphNode, type ToastGraph } from "./graph";
+import { AnimationTrackSchema, type GraphNode, type ToastGraph } from "./graph";
+import { parseToastGraph } from "./toast-graph";
 import { PARAMS } from "./params";
 
 const keys = (...pairs: [frame: number, value: number][]) => pairs.map(([frame, value]) => ({ frame, value }));

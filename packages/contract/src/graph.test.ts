@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { z } from "zod";
 import { TOAST_GRAPH_VERSION } from "./constants";
-import { parseToastGraph } from "./graph";
+import { RawToastGraphSchema } from "./graph";
 
 const IMAGE_ID = "3f6c1a52-8e0b-4c1d-9a7e-2b5f4d6e8a90";
 
@@ -20,7 +20,7 @@ const validGraph = () => ({
 
 const issuesOf = (data: unknown) => {
   try {
-    parseToastGraph(data);
+    RawToastGraphSchema.parse(data);
   } catch (error) {
     if (error instanceof z.ZodError) return error.issues;
     throw error;
@@ -28,21 +28,21 @@ const issuesOf = (data: unknown) => {
   throw new Error("expected parse to fail");
 };
 
-describe("parseToastGraph", () => {
+describe("the format schema", () => {
   test("accepts a valid graph", () => {
-    expect<unknown>(parseToastGraph(validGraph())).toEqual(validGraph());
+    expect<unknown>(RawToastGraphSchema.parse(validGraph())).toEqual(validGraph());
   });
 
   test("accepts imageId: null (toast preset)", () => {
     const graph = validGraph();
     graph.nodes[0]!.data = { imageId: null as unknown as string };
-    expect(() => parseToastGraph(graph)).not.toThrow();
+    expect(() => RawToastGraphSchema.parse(graph)).not.toThrow();
   });
 
   test("strips ui fields from nodes", () => {
     const graph = validGraph();
     Object.assign(graph.nodes[0]!, { position: { x: 0, y: 0 }, selected: true });
-    expect(parseToastGraph(graph).nodes[0]).not.toHaveProperty("position");
+    expect(RawToastGraphSchema.parse(graph).nodes[0]).not.toHaveProperty("position");
   });
 
   test("rejects missing edges", () => {
@@ -70,7 +70,7 @@ describe("parseToastGraph", () => {
   test("accepts a hue mask at its bounds", () => {
     const graph = validGraph();
     graph.nodes[1] = { id: "hm", type: "selectColor", data: { hue: 360, tolerance: 0 } } as never;
-    expect(() => parseToastGraph(graph)).not.toThrow();
+    expect(() => RawToastGraphSchema.parse(graph)).not.toThrow();
   });
 
   test.each([
@@ -90,7 +90,7 @@ describe("parseToastGraph", () => {
   ])("accepts a y-rotation at its bounds: angle %p, focalLength %p", (angle, focalLength) => {
     const graph = validGraph();
     graph.nodes[1] = { id: "yr", type: "turn3d", data: { angle, focalLength } } as never;
-    expect(() => parseToastGraph(graph)).not.toThrow();
+    expect(() => RawToastGraphSchema.parse(graph)).not.toThrow();
   });
 
   test.each([
@@ -130,8 +130,8 @@ describe("parseToastGraph", () => {
     ["opacity", { opacity: 0 }, { opacity: 1 }],
     ["corners", corners(-50), corners(150)],
   ])("accepts %s at its bounds", (type, min, max) => {
-    expect(() => parseToastGraph(nodeAt(type, min))).not.toThrow();
-    expect(() => parseToastGraph(nodeAt(type, max))).not.toThrow();
+    expect(() => RawToastGraphSchema.parse(nodeAt(type, min))).not.toThrow();
+    expect(() => RawToastGraphSchema.parse(nodeAt(type, max))).not.toThrow();
   });
 
   test.each([
@@ -155,11 +155,11 @@ describe("parseToastGraph", () => {
   });
 
   test.each(["red", "green", "blue", "alpha"])("accepts channel %s", (channel) => {
-    expect(() => parseToastGraph(nodeAt("channel", { channel }))).not.toThrow();
+    expect(() => RawToastGraphSchema.parse(nodeAt("channel", { channel }))).not.toThrow();
   });
 
   test("accepts a homography: any 9 finite numbers", () => {
-    expect(() => parseToastGraph(nodeAt("matrix", { matrix: [1, 0.2, 0, -0.1, 1, 0.001, 30, -20, 1] }))).not.toThrow();
+    expect(() => RawToastGraphSchema.parse(nodeAt("matrix", { matrix: [1, 0.2, 0, -0.1, 1, 0.001, 30, -20, 1] }))).not.toThrow();
   });
 
   test.each([
@@ -171,7 +171,7 @@ describe("parseToastGraph", () => {
   });
 
   test.each(["fill", "tint"])("%s takes a #rrggbb color, any case", (type) => {
-    expect(() => parseToastGraph(nodeAt(type, { color: "#A4a4ff" }))).not.toThrow();
+    expect(() => RawToastGraphSchema.parse(nodeAt(type, { color: "#A4a4ff" }))).not.toThrow();
   });
 
   test.each(["red", "#fff", "#a4a4a4ff", "a4a4a4"])("rejects a fill color %p", (color) => {

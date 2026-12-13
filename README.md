@@ -72,4 +72,4 @@ await rawDataToImageFile(comp.render(), { width, height }, "out.png");
 - **Layer** — select: `selectColor` / `selectVivid` / `selectBright` (hue / saturation / value mask), `channel` (isolate); color: `fill` / `tint` / `colorNoise` / `opacity`; effect: `blur`; move: `move` / `rotate` / `scale` / `skew` / `turn3d` / `corners` / `matrix`; `setBlendMode` (`normal`, `add`, `lch-hue`)
 - **I/O** — `imageFileToRawData` / `rawDataToImageFile` (via `canvas`), `assembleVideo` / `loopVideoTo` (ffmpeg)
 
-Spec: [`docs/specs/domain.spec.ts`](docs/specs/domain.spec.ts).
+Decisions — layers, units, op behaviour: [`docs/specs/lib.spec.md`](docs/specs/lib.spec.md).

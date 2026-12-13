@@ -171,9 +171,9 @@ describe("ws render: layersNode", () => {
     expect([message.width, message.height]).toEqual([250, 359]);
   });
 
-  test("a link the web would refuse → render-error on the node", async () => {
+  test("a link the web would refuse → render-error on the node, the schema names the rule", async () => {
     send({ type: "render", requestId: 12, graph: composed(imageId, [{ id: "nz-cmp-2", source: "nz", target: "cmp", targetHandle: "bottom" }]) });
-    expect(await nextMessage()).toMatchObject({ type: "render-error", requestId: 12, nodeId: "cmp" });
+    expect(await nextMessage()).toMatchObject({ type: "render-error", requestId: 12, nodeId: "cmp", key: "error.one_link_per_input" });
   });
 });
 
