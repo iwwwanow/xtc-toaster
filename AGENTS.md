@@ -102,7 +102,7 @@ Zero-DOM: everything works on raw `Uint8ClampedArray` RGBA (`ImageRawDataArray`)
 4. `Composition.render()` reduces layers in creation order through composers: `normal` (alpha), `add`, `lch-hue`
 5. `rawDataToImageFile` / `assembleVideo` / `loopVideoTo` — export
 
-Public surface is `domain/entities` + `domain/types`; services and utils are internal (called only from Layer / Composition). Full spec — `docs/specs/domain.spec.ts`.
+Public surface is `domain/entities` + `domain/types`; services and utils are internal (called only from Layer / Composition). Decisions (layers, units, op behaviour) — `docs/specs/lib.spec.md`.
 
 ### Conventions
 
