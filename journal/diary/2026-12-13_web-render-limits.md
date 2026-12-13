@@ -1,10 +1,10 @@
 ---
-status: open
+status: done
 topics: [web, server, limits]
 ---
 # 2026-12-13 — Лимит слоёв в вебе: GET /api/config, store лимитов, disabled +
 
-Работа по плану `docs/plans/2026-12-12_server-reliability.md` (веб-часть фазы 4). Worktree `~/Projects/iwwwanow_xtc-toaster-web-limits`, ветка `feat/web-render-limits` от master `e16b4db`. Один коммит `372e51b` (`feat(web): cap the layers + with the server's render limit`). Ветка не запушена и не смержена — мерж за владельцем.
+Работа по плану `journal/plans/2026-12-12_server-reliability.md` (веб-часть фазы 4). Worktree `~/Projects/iwwwanow_xtc-toaster-web-limits`, ветка `feat/web-render-limits` от master `e16b4db`. Один коммит `372e51b` (`feat(web): cap the layers + with the server's render limit`). Влита в `master` 13.12 мержем `--no-ff`; гейты на объединённом дереве зелёные. Хеши — в `journal/backlog/2026-12-12_release-1.0-parallel-sequence.md`.
 
 ### Сделано
 *   **Порт (`server-config.port.ts`):** `ServerConfigPort { load(): Promise<ServerConfig> }` в `application/ports` — HTTP в `application` нет.
@@ -30,8 +30,6 @@ topics: [web, server, limits]
 *   **Конфликт с группировкой:** внутри групп счётчик видит текущий уровень (без множителя инстансов), сервер при этом может отказать в рендере. Требует уточнения в спеке, но пока — ограничение метода.
 
 ### Остаток
-*   Пуш и мерж ветки — за владельцем.
-*   Веб-проверка (браузер) `+` при достижении лимита.
-*   После мержа — закрыть фазу 4 в `docs/plans/2026-12-12_server-reliability.md`.
-
-*Примечание: хранилище всё ещё на legacy-раскладке `docs/`. Переезд: `bun ~/.agents/scripts/docs/migrate-docs-layout.ts --apply ~/Projects/iwwwanow_xtc-toaster`.*
+*   Веб-проверка (браузер) `+` при достижении лимита — в ручном прогоне релиза 1.0.
+*   Внутри групп счётчик видит только текущий уровень, без множителя инстансов: сервер может отказать в рендере, хотя `+` доступен. Уточнить в спеке лимитов отдельной задачей.
+*   Фаза 4 плана `journal/plans/2026-12-12_server-reliability.md` закрыта после мержа.
