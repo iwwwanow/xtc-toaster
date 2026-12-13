@@ -15,7 +15,7 @@
       анимации на четыре компонента); дневники — `journal/diary/2026-12-07_*.md`
 - [x] ревизия web 08.12 — `journal/plans/2026-12-08_web-architecture-cleanup.md`: фазы 1–6 закрыты;
       ручной прогон вынесен в программу 12.12
-- [ ] 12.12 — пять задач до 1.0, каждая своей веткой; планы в `journal/plans/`, порядок запуска —
+- [x] 12.12 — пять задач до 1.0, каждая своей веткой; 1.0 выпущен 13.12; планы в `journal/plans/`, порядок запуска —
       `journal/backlog/2026-12-12_release-1.0-parallel-sequence.md`:
       1. [x] `refactor/server-composition` — `2026-12-12_server-composition-render-port-2.md`: composition /
          entrypoints, домен + `RenderOps`, cleanup-воркер — влито в `master` 13.12 (`bb2f349`); дневник —
@@ -30,11 +30,11 @@
       4. [x] `refactor/web-components` — `2026-12-12_web-components.md`: семь компонентов на хуки, `bnd-08`,
          `config.test.ts`, баннер ошибки рендера — влито в `master` 13.12 (`690cdcf`); дневник —
          `journal/diary/2026-12-13_web-components-hooks.md`
-      5. [ ] `chore/release-1.0` — `2026-12-12_release-1.0.md`: QA, прод, 3 тоста, `BREAKING CHANGE`;
-         ветка создана 13.12 от `master` (`5e2e757`), фаза 1 закрыта (`14079a2` — пин 1.12.0,
-         `closedApplicationPackages`, документы); 13.12 ручной прогон и QA закрыты владельцем («всё
-         работает»), релиз выпускается; **без ручного теста и явного согласия владельца не выпускать**
-         (semantic-release сработает на push в `master`, поэтому релизный коммит готовится в ветке)
+      5. [x] `chore/release-1.0` — `2026-12-12_release-1.0.md`: `v1.0.0` выпущен 13.12 (semantic-release,
+         GitHub Release, `ghcr.io/iwwwanow/xtc-toaster:1.0.0`), прод обновлён Renovate
+         (`iwwwanow_infrastructure` #23), `/healthz` 200, в ui `1.0.0`; ветка создана 13.12 от `master`
+         (`5e2e757`), пин 1.12.0 (`14079a2`), `closedApplicationPackages`; ручной прогон и QA закрыты
+         владельцем («всё работает»); `RENDER_MAX_FRAMES` не задан в стеке — дефолт 48
       6. [x] другой репозиторий: `iwwwanow_architecture/journal/plans/2026-12-12_eslint-config-subpaths-and-playbook.md`
          (`applicationPackages` подпути, правки плейбука) — 1.11.0 выпущен 12.12; пин 1.11.0 поднят в
          `packages/web` / `packages/server` 13.12 (`bun run lint` зелёный); отметки в аудите — фаза 1 задачи 5
