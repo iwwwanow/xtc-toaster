@@ -22,6 +22,9 @@ services:
   install:
     <<: *bun
     command: bun install --frozen-lockfile
+    environment:
+      # @iwwwanow/eslint-config comes from GitHub Packages: export NODE_AUTH_TOKEN before `docker compose up`
+      NODE_AUTH_TOKEN: ${NODE_AUTH_TOKEN:-}
 
   server:
     <<: *bun
@@ -34,10 +37,17 @@ services:
     environment:
       PORT: 3000
       UPLOADS_DIR: /data/uploads
+      # uploads quota and TTL; unset in .env — the server fallbacks (512 MB, 24 h)
+      UPLOADS_MAX_TOTAL_MB: ${UPLOADS_MAX_TOTAL_MB:-}
+      UPLOADS_TTL_HOURS: ${UPLOADS_TTL_HOURS:-}
       # linked composer rows over one render; unset in .env — the server fallback (4)
       RENDER_MAX_LAYERS: ${RENDER_MAX_LAYERS:-}
       # frames of one gif export; unset in .env — the server fallback (48)
       RENDER_MAX_FRAMES: ${RENDER_MAX_FRAMES:-}
+      # silence from the render worker before it is killed as stuck; unset — the server fallback (60000)
+      RENDER_TIMEOUT_MS: ${RENDER_TIMEOUT_MS:-}
+      # stale heartbeat before /healthz answers 503; unset — the server fallback (5000)
+      HEALTH_MAX_LAG_MS: ${HEALTH_MAX_LAG_MS:-}
     depends_on:
       install:
         condition: service_completed_successfully

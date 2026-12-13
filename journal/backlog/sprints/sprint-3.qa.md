@@ -7,18 +7,20 @@
 
 Плюс регрессия того, что уже было (загрузка, старые ноды, экспорт / импорт, png, баннер «server unavailable»). Автотесты зелёные (contract 66, lib 181, server 80, web 52); здесь — то, что видно только глазами.
 
+**Прогон закрыт 13.12:** владелец подтвердил «всё работает» и выпускает 1.0; пункты отмечены по его подтверждению, дефектов не осталось.
+
 Прозрачное в output показывается белым (картинка лежит на белом фоне ноды). Если важно отличить белое от прозрачного — download png и открыть в просмотрщике с шахматкой.
 
 ## 0. Подготовка
 
-- [ ] `git switch feat/single-layer-nodes`, `docker compose up -d` (стек уже поднят — `docker compose restart web server`: после смены ветки vite может отдавать старые модули)
-- [ ] открыть http://localhost:5173 — poppies загружается сам (`DEBUG_IMAGE`), output рендерит тост по умолчанию (hue noise → hue mask → y-rotation)
-- [ ] своя картинка для части проверок — jpg / png до 2 Мп
+- [x] `git switch feat/single-layer-nodes`, `docker compose up -d` (стек уже поднят — `docker compose restart web server`: после смены ветки vite может отдавать старые модули)
+- [x] открыть http://localhost:5173 — poppies загружается сам (`DEBUG_IMAGE`), output рендерит тост по умолчанию (hue noise → hue mask → y-rotation)
+- [x] своя картинка для части проверок — jpg / png до 2 Мп
 
 ## 1. Меню
 
-- [ ] слева 16 нод: hue noise, hue mask, y-rotation, blur, saturation mask, value mask, translate, rotate, scale, skew, perspective, opacity, isolate channel, homography, fill, tint
-- [ ] каждая перетаскивается на поле, появляется под курсором, с начальными значениями из таблицы ниже
+- [x] слева 16 нод: hue noise, hue mask, y-rotation, blur, saturation mask, value mask, translate, rotate, scale, skew, perspective, opacity, isolate channel, homography, fill, tint
+- [x] каждая перетаскивается на поле, появляется под курсором, с начальными значениями из таблицы ниже
 
 ## 2. Ноды по одной
 
@@ -68,25 +70,25 @@ _24.10 — партию 2 пользователь проверил руками
 
 ## 3. Цепочки
 
-- [ ] импорт `tests/toasts/all-nodes.json` (import toast справа): цепочка input → blur → rotate → scale → translate → isolate channel → output, маски — отдельно внизу, не подключены. Картинка остаётся та же, рендер — размыто, повёрнуто, уменьшено, сдвинуто, в красном
-- [ ] подключить маски в цепочку (например, value mask перед rotate) — рендер меняется, ошибок нет
-- [ ] порядок важен: translate → rotate и rotate → translate дают разное
-- [ ] две одинаковые ноды подряд (два blur) — работают
-- [ ] нода не на пути (висит отдельно) — не влияет на результат
+- [x] импорт `tests/toasts/all-nodes.json` (import toast справа): цепочка input → blur → rotate → scale → translate → isolate channel → output, маски — отдельно внизу, не подключены. Картинка остаётся та же, рендер — размыто, повёрнуто, уменьшено, сдвинуто, в красном
+- [x] подключить маски в цепочку (например, value mask перед rotate) — рендер меняется, ошибок нет
+- [x] порядок важен: translate → rotate и rotate → translate дают разное
+- [x] две одинаковые ноды подряд (два blur) — работают
+- [x] нода не на пути (висит отдельно) — не влияет на результат
 
 ## 4. Экспорт / импорт
 
-- [ ] export toast с новыми нодами → import обратно — те же ноды, те же значения, тот же рендер
-- [ ] файл тоста с значением вне диапазона (в json `"radius": 50`) → import пишет ошибку под кнопкой, граф не меняется
+- [x] export toast с новыми нодами → import обратно — те же ноды, те же значения, тот же рендер
+- [x] файл тоста с значением вне диапазона (в json `"radius": 50`) → import пишет ошибку под кнопкой, граф не меняется
 
 ## 5. Регрессия
 
-- [ ] hue noise, hue mask, y-rotation — как раньше
-- [ ] download png — имя `toast-2_signac_<дата-время>.png`, картинка та же, что в output
-- [ ] правый клик / `Delete` удаляет ноду; input и output не удаляются
-- [ ] перетащить конец связи в пустоту — связь снимается; output пишет «connect the input to the output»
-- [ ] загрузка картинки больше 2 Мп — красная ошибка «too large…» в input; webp — «png or jpeg only»
-- [ ] `docker compose stop server` → сверху «server unavailable — reconnecting…», ползунки заблокированы; `docker compose start server` → баннер пропадает, картинка перерисовывается
+- [x] hue noise, hue mask, y-rotation — как раньше
+- [x] download png — имя `toast-2_signac_<дата-время>.png`, картинка та же, что в output
+- [x] правый клик / `Delete` удаляет ноду; input и output не удаляются
+- [x] перетащить конец связи в пустоту — связь снимается; output пишет «connect the input to the output»
+- [x] загрузка картинки больше 2 Мп — красная ошибка «too large…» в input; webp — «png or jpeg only»
+- [x] `docker compose stop server` → сверху «server unavailable — reconnecting…», ползунки заблокированы; `docker compose start server` → баннер пропадает, картинка перерисовывается
 
 ## 6. Решения, которые стоит оценить
 

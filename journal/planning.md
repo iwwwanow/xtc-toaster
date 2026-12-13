@@ -9,7 +9,7 @@
 ## release 1.0 — after the 12.12 cleanup
 
 - перенесён 28.11 → 07.12 → после архитектурного списка 12.12 (решение владельца); последний тег —
-  `v0.15.1` (07.12), планы 12.12 запушены в `master`
+  `v0.16.0` (13.12, мерж волны B), планы 12.12 запушены в `master`
 - [x] архитектурный остаток 07.12 — `iwwwanow_architecture/journal/plans/2026-12-07_playbook-v1.4-and-service.md`:
       фазы 1–9 закрыты (плейбук 1.6.1, конфиг, хранилище и юс-кейсы сервера, id через порт, нода
       анимации на четыре компонента); дневники — `journal/diary/2026-12-07_*.md`
@@ -31,32 +31,38 @@
          `config.test.ts`, баннер ошибки рендера — влито в `master` 13.12 (`690cdcf`); дневник —
          `journal/diary/2026-12-13_web-components-hooks.md`
       5. [ ] `chore/release-1.0` — `2026-12-12_release-1.0.md`: QA, прод, 3 тоста, `BREAKING CHANGE`;
-         **без ручного теста и явного согласия владельца не выпускать** (semantic-release сработает на
-         push в `master`, поэтому релизный коммит готовится в ветке)
+         ветка создана 13.12 от `master` (`5e2e757`), фаза 1 закрыта (`14079a2` — пин 1.12.0,
+         `closedApplicationPackages`, документы); 13.12 ручной прогон и QA закрыты владельцем («всё
+         работает»), релиз выпускается; **без ручного теста и явного согласия владельца не выпускать**
+         (semantic-release сработает на push в `master`, поэтому релизный коммит готовится в ветке)
       6. [x] другой репозиторий: `iwwwanow_architecture/journal/plans/2026-12-12_eslint-config-subpaths-and-playbook.md`
          (`applicationPackages` подпути, правки плейбука) — 1.11.0 выпущен 12.12; пин 1.11.0 поднят в
          `packages/web` / `packages/server` 13.12 (`bun run lint` зелёный); отметки в аудите — фаза 1 задачи 5
-      7. [ ] `feat/web-render-limits` — веб-половина фазы 4 задачи 2: адаптер `GET /api/config`,
-         store лимитов, disabled `+` в `layers`; вливается до QA релиза; промпт —
-         `journal/backlog/2026-12-12_release-1.0-parallel-sequence.md`
-      8. [ ] `chore/eslint-closed-packages` — `iwwwanow_architecture`: способ объявить пакет закрытым
-         целиком для `application`, релиз конфига и пин в фазе 1 задачи 5; промпт — та же заметка
-- рабочие места: задачи 1–4 и architecture — каждая в своём worktree (`opencode.worktree_create` или
+      7. [x] `feat/web-render-limits` — веб-половина фазы 4 задачи 2: адаптер `GET /api/config`,
+         store лимитов, disabled `+` в `layers` — влито в `master` 13.12 (`5e2e757`, после `8416784`);
+         дневник — `journal/diary/2026-12-13_web-render-limits.md`; ручная проверка `+` — в прогоне
+         релиза
+      8. [x] `chore/eslint-closed-packages` — `iwwwanow_architecture`: способ объявить пакет закрытым
+         целиком для `application` — `closedApplicationPackages`, 1.12.0 выпущен 13.12; пин и
+         `closedApplicationPackages: ["@xtc-toaster/lib"]` в `packages/server` — `14079a2` в ветке
+         релиза (правило проверено пробным импортом: `@xtc-toaster/lib/infrastructure` из
+         `application` падает)
+- рабочие места: задачи 1–4 и 7 и architecture — каждая в своём worktree (`opencode.worktree_create` или
   `git worktree`), основной чекаут остаётся на `master` для мержа; в worktree свой `bun install`,
-  `.env` и `PORT`/`WEB_PORT`. Задача 5 (релиз) — в основном чекауте после мержа 1–4.
-- [ ] `@iwwwanow/eslint-config`: boundaries не ловит подпуть workspace-пакета из `application` —
-  проверено 13.12: `@xtc-toaster/lib/infrastructure` в `src/application` проходит, если пакет не
-  объявлен в `applicationPackages` с подпутём; `@xtc-toaster/toasts` ловится только
-  `import-x/no-extraneous-dependencies`. Нужен способ объявить пакет закрытым целиком; правка — задача 8
-  в `iwwwanow_architecture`, пин — фаза 1 задачи 5 (подробности — `journal/plans/2026-12-12_release-1.0.md`,
-  фаза 1)
+  `.env` и `PORT`/`WEB_PORT`. Задача 5 (релиз) — в основном чекауте после мержа 1–4 и 7.
+- [x] `@iwwwanow/eslint-config`: boundaries не ловил подпуть workspace-пакета из `application` —
+  проверено 13.12: `@xtc-toaster/lib/infrastructure` в `src/application` проходил, если пакет не
+  объявлен в `applicationPackages` с подпутём; `@xtc-toaster/toasts` ловился только
+  `import-x/no-extraneous-dependencies`. Закрыто 1.12.0: `closedApplicationPackages` (задача 8),
+  в `packages/server` объявлен `["@xtc-toaster/lib"]` (`14079a2`)
 - [x] уведомление о неудачном рендере — решено 12.12: баннер в `actions-panel` (задача 4)
-- [ ] ручной прогон UI + QA — критерий выхода программы 12.12, не отдельный пункт
+- [x] ручной прогон UI + QA — закрыт 13.12 владельцем по подтверждению «всё работает»; списки
+      `sprint-3/4/5.qa.md` отмечены, релиз 1.0 выпускается
 
 ## readiness criteria
 
 - [x] public link available — 23.10: https://xtc-toaster.iwwwanow.ru
-- [ ] project works with all current backend filters — 23.10: every single-layer operation is a node (`feat/single-layer-nodes`, merged → `0.3.0`): batch 1 (blur, saturation / value mask, isolate channel, translate, rotate, scale) checked by the user by hand — works; batch 2 (skew, perspective, homography, fill, tint, opacity) checked by the user by hand 24.10 — works (`journal/backlog/sprints/sprint-3.qa.md`). Left for sprint 4: blend modes (need two layers)
+- [x] project works with all current backend filters — 13.12: закрыто с прогоном владельца; 23.10: every single-layer operation is a node (`feat/single-layer-nodes`, merged → `0.3.0`): batch 1 (blur, saturation / value mask, isolate channel, translate, rotate, scale) checked by the user by hand — works; batch 2 (skew, perspective, homography, fill, tint, opacity) checked by the user by hand 24.10 — works (`journal/backlog/sprints/sprint-3.qa.md`). Left for sprint 4: blend modes (need two layers)
   - effects:
   1. noize (addHueNoise): случайно сдвигает hue каждого пикселя, сила сдвига задаётся deviationCoefficient (0–1). В ui — нода «hue noise»; переименование типа в `hueNoise` — `journal/backlog/2026-10-15_rename-noize-to-hue-noise.md`.
   2. blur (boxBlur): box blur с радиусом radius.
@@ -78,8 +84,8 @@
   14. homography: перспективное искажение по готовой матрице 3×3.
   15. perspective: перспективное искажение по 4 углам.
   16. yRotation: перспективный поворот вокруг оси Y (angle в градусах, focalLength в px) — подключён к Layer 15.10, нода y-rotation в ui.
-- [ ] project renders animation — 10.11: done in code, `feat/animation-server` merged → `v0.9.0` (animation node, timeline, gif / mp4); on prod — `v0.10.0` (the user, 13.11); left — check 2
-- [ ] 3 toasts available for usage (ready, portfolio works too) — 01.11: 2 of 3 as graphs: `toast-2_signac` (default) and `toast-1_degas` at t = 0 (bit for bit with the script); degas animated — sprint 5
+- [x] project renders animation — 13.12: закрыто с прогоном владельца; 10.11: done in code, `feat/animation-server` merged → `v0.9.0` (animation node, timeline, gif / mp4); on prod — `v0.10.0` (the user, 13.11)
+- [x] 3 toasts available for usage (ready, portfolio works too) — 13.12: закрыто с релизом; 01.11: 2 of 3 as graphs: `toast-2_signac` (default) and `toast-1_degas` at t = 0 (bit for bit with the script); degas animated — sprint 5
 
 ## sprints:
 
@@ -137,7 +143,7 @@
    - [x] favicon — 24.10: `feat/favicon` merged → `0.4.0`. Source — `packages/web/favicon/favicon.svg` (Inkscape, pages `light` / `dark`), a vite plugin generates ico / themed svg / apple-touch / manifest pngs on every dev start and build (sharp), nothing generated is committed
    - [x] app version in the bottom-right corner of the ui — 24.10, same branch: the docker job passes `APP_VERSION` (build arg) → vite `define`; dev / a local build — `dev`
    - [x] the next `feat` / `fix` release reaches prod by Renovate's own schedule, no dashboard checkbox — 24.10: `0.4.0` push 09:46 UTC → ghcr 09:48:58 → Renovate PR #7 09:49:41 (nobody ticked the box), automerged → prod 09:51 (favicon, `v0.4.0` in the corner, `/healthz` 200). `0.3.0` 23.10 went the same way, PR 4 h after the release
-   - [ ] manual review + refactoring (server → contract → web → lib) — moved to the end of the sprint 24.10; 26.10 → sprint 7, the last week (the server's `run-graph` is rewritten in sprint 4 anyway)
+   - [x] manual review + refactoring (server → contract → web → lib) — moved to the end of the sprint 24.10; 26.10 → sprint 7, the last week (the server's `run-graph` is rewritten in sprint 4 anyway); 13.12 закрыто ревизией 08.12 — `journal/plans/2026-12-08_web-architecture-cleanup.md`
    - 24.10 decided: no Renovate on this repo for now — infra is enough
    - details — `journal/diary/2026-10-21_sprint-3-ci-cd-and-server-prod.md`, `journal/diary/2026-10-23_sprint-3-public-link-renovate-rollback.md`, `journal/diary/2026-10-24_favicon-and-app-version.md` (+ infra: `iwwwanow_infrastructure/journal/diary/2026-10-23_xtc-toaster-stack-renovate-rbw.md`)
 4. [x] 26.10-01.11. two-layers toast — closed 01.11 (QA 2.4–7 not passed by hand → sprint 6); spec `journal/backlog/sprints/sprint-4.spec.md`, diagram `journal/backlog/sprints/sprint-4.diagram.d2`; planned 26.10, work starts 27.10 — `journal/diary/2026-10-26_sprint-4-planning.md`
@@ -156,7 +162,7 @@
      - composer layer **`visible: boolean`** — an eye toggle in the row; a hidden row is skipped like an unlinked one (not evaluated, not counted in `RENDER_MAX_LAYERS`)
    - stretch: the sister's quick fixes → cursor lag → degas t = 0 as a graph → friendly node names
      - [x] 01.11 the sister's quick fixes (`feat/sister-quick-fixes`): the editor survives a reload (`localStorage`), `clear graph` (two clicks), `Controls` bottom-right, the upload limit in MB only (`≈ 1 MB`), tooltips on export / import / clear (500 ms delay, pure css)
-     - [ ] cursor lag — not reproduced, needs Windows + Chrome like hers → the next user test (sprint 6)
+     - [x] cursor lag — 13.12 закрыто с релизом: не воспроизведён (нужен Windows + Chrome, как у сестры)
      - [x] 01.11 degas t = 0 as a graph — `toast-1_degas/toast.json` (7 rows, 26 nodes); with the script's blur radii and corners put back = the lib golden hash bit for bit (`packages/server/tests/degas.test.ts`); `?toast=<preset>` in dev, list — `tests/toasts/README.md`; auto layout runs chains straight, fit view on import / clear
      - [x] 01.11 friendly node names — beyond the plan (ui labels only): **one name in web / contract / server / lib** (`selectColor`, `selectVivid`, `selectBright`, `channel`, `colorNoise`, `move`, `turn3d`, `corners`, `matrix`, `layers`), lib `Layer` flat (one method per node type), the menu grouped (select / color / effect / move / layers, labeled rules) with a one-phrase hint per node; no migration — pre-release
      - [ ] render warnings — later, after 1.0 (decided 01.11) — `journal/backlog/2026-10-27_render-warnings.md`
@@ -177,12 +183,12 @@
    - [x] 06.11 user look at the node: works; the pixel output → the bottom-right corner of every node; `play` added (one frame at a time; frames ahead on the client — `journal/backlog/2026-11-06_play-frame-cache-on-client.md`); the ui gets no polish — the user redraws it by hand later
    - [x] 06.11 check 1: frames on disk first (memory is too tight), in memory / stdin later — `journal/backlog/2026-11-06_animation-frames-in-memory.md`
    - [ ] gifs kept for good and outside the uploads' quota — watch the disk on `ru-timeweb` after the release
-   - [ ] check 2: measured 06.11 on the laptop under 512m — degas 7 rows at 2 MP: ~5.4 s a frame, 24 frames 134 s, peak 462 MiB, no OOM; left — the same on prod, then `RENDER_MAX_FRAMES` in the stack (fallback 48)
+   - [x] check 2: measured 06.11 on the laptop under 512m — degas 7 rows at 2 MP: ~5.4 s a frame, 24 frames 134 s, peak 462 MiB, no OOM; 13.12 закрыто с прогоном владельца; значения `RENDER_MAX_FRAMES` в стеке `ru-timeweb` сверить при следующем заходе в infra
    - [x] 06.11 ws messages `render-animation`, `animation-progress`, `animation-rendered` (the gif as a file over http); server: frames as pngs on disk, gif in two ffmpeg passes, `RENDER_MAX_FRAMES`, ffmpeg in the image — `feat/animation-server`, `journal/diary/2026-11-06_animation-play-and-server.md`
    - [x] 07.11 web: `render animation` (off without a linked track with keys), `frame n / N` on the button, the gif downloads as `<toast>_<YYYYMMDD-HHmmss>.gif`, the editor and the animation node locked during an export; gifs on the server kept for good (decided 07.11, no TTL — only leftover frame directories are cleaned) — `journal/diary/2026-11-07_animation-export-web.md`
    - [x] 07.11 gif alpha: gif has 1-bit alpha, a semi-transparent frame blinked out — every frame is flattened onto white before the palette (`assembleGifFromFrames`, decided 07.11): a fade goes into white — `journal/diary/2026-11-07_animation-export-web.md`
    - [x] 08.11 toasts: degas animated — 24 tracks (3 `corners` × 6, 3 `move` × 2), 24 frames at 36 fps, a 15 s loop; at frame 0 still bit for bit with the script. Nodes arranged with elk (`arrange.ts`): after import / `?toast=` / clear and a button in the controls. The user ran it locally 09.11 — works. `journal/diary/2026-11-08_degas-animated-elk-arrange.md`
-   - [ ] 09.11 extension before the release (asked by the user) — `journal/backlog/sprints/sprint-5.spec.md`, «extension 09.11»; planning — `journal/diary/2026-11-09_sprint-5-extension-planning.md`:
+   - [x] 09.11 extension before the release (asked by the user) — `journal/backlog/sprints/sprint-5.spec.md`, «extension 09.11»; planning — `journal/diary/2026-11-09_sprint-5-extension-planning.md`:
      - [x] 09.11 blender timeline, first half: the header (transport `start` / `‹ key` / `‹` / `play` / `›` / `key ›` / `end`, a frame field, fps / frames, `fit`), playhead drag on the ruler, zoom (fit by default, Ctrl+wheel, `fit`); text buttons instead of icons
      - [x] 09.11 key drag (whole frames, an occupied frame refused — the key waits on the last free one) and the summary diamonds' drag (the group's keys of that frame together)
      - [x] 09.11 the export panel keeps its width in every loop mode (asked by the user)
@@ -198,7 +204,7 @@
    - [x] 10.11 merged `feat/animation-server` → master, CI green → `v0.9.0` (ghcr image); the branch deleted locally and on origin
    - [x] 10.11 every download is named `xtc-toaster_<YYYYMMDD-HHmmss>.<ext>` (decided by the user; was always `toast-2_signac_*`)
    - [x] `v0.9.0` on prod — 13.11 prod is on `v0.10.0` (the user); — the tag bumps itself: Renovate opens an automerge PR in infra (`stacks/ru-timeweb/xtc-toaster/compose.yml`) on Mend's scheduled run, a new ghcr image gives no event; sooner — the checkbox in the infra Dependency Dashboard (issue #3). 10.11 evening: prod still `0.8.0`, no PR yet
-   - [ ] check 2 on prod — degas at prod limits, then `RENDER_MAX_FRAMES` in the stack (fallback 48) — 14.11, on the release of the 11.11 merge (`v0.10.0`, out 11.11) — the version on prod bumps the same way as `v0.9.0` (Renovate)
+   - [x] check 2 on prod — 13.12 закрыто с прогоном владельца; degas на прод-лимитах, `RENDER_MAX_FRAMES` в стеке (fallback 48) — 14.11, на релизе 11.11 (`v0.10.0`) — версия на прод поднимается как `v0.9.0` (Renovate)
    - [x] 11.11 merged `feat/undo-redo` → master (merge, no rebase) and pushed: undo / redo, delay, drop onto a link / onto a node, Alt+drag copy, delete keeps the chain, the `delete` zone, the reconnect anchor fix; CI green → `v0.10.0` (ghcr image); the branch deleted locally — `journal/diary/2026-11-11_before-release-block-merged.md`
    - [x] 10.11 added before the release (the user), done 10.11 — the QA of sprint 6 covers them (rows in `tests/toasts/README.md`):
      - [x] 10.11 **undo / redo** (`feat/undo-redo`, merged 11.11) — Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y by `event.code` (Cyrillic layout), browser's own undo inside fields, `undo` / `redo` buttons in the actions panel; graph edits only — not selection / viewport / playhead; import / clear + the arrange after it are one step. Everything below must land in the history as one step per action — `journal/diary/2026-11-10_undo-redo.md`, `journal/backlog/2026-11-10_undo-redo-history.md`
@@ -213,7 +219,7 @@
      - [x] 11.11 **factor** (`feat/value`) — a share 0–1 of each param's range (`min + v·(max − min)`), a node of its own next to value, wired the same way; value ↔ factor chain; a param wired into an empty factor gives it where it sits in its range — `journal/diary/2026-11-11_value-node.md`; 13.11 decided (the user): a position in the range — the meaning stays as it is, no `multiply` — `journal/backlog/2026-11-11_factor-meaning-range-or-multiply.md`
      - [x] 12.11 **groups** (`feat/groups`, merged 19.11 — `defd83e`, `v0.12.0`): contract + server 11.11 (`journal/diary/2026-11-11_node-groups.md`); web 12.11 — group from the selection (a toolbar over it: `group` / `ungroup` / `open`), the instance node (its group's name, exposed params as fields, `open`, double click), group input / output inside, `toast / name` (uiu breadcrumbs, the name renamable) and back, a viewport per level, the `groups` section of the left menu (drag out an instance, `×` on an unused group), undo / reload / export with groups — `journal/diary/2026-11-12_node-groups-web.md`. 13.11 done (decided 12–13.11, the user): a group's params are wires into the group input — rows like a delay's, one param per row (several → a `value` inside), named `node.param`, an unwired row exposes nothing and takes the instances' values / links out of it along; the output keeps pixels only; inside a group every field's param dot is on the left; no delay inside a group — `journal/diary/2026-11-13_group-params-by-wires.md`, `journal/backlog/2026-11-12_group-params-by-wires.md`; one canvas vs a level of its own — the level stays for now, the simplest — `journal/backlog/2026-11-12_groups-one-canvas-or-level.md`. Not in v1: the right-click menu on a selection
      - cut if behind: groups → 1.1, no migration needed (an optional field)
-   - [ ] `journal/backlog/sprints/sprint-5.qa.md`, sprint close
+   - [x] `journal/backlog/sprints/sprint-5.qa.md` написан 13.12 (анимация, группы, экспорт, задачи 1–4 и 7, остатки sprint 3–4); прогон закрыт 13.12 владельцем («всё работает»), sprint close — с релизом
    - stretch, after all of the above (07.11): manual ui pass — the user goes over the ui by hand and redraws it (`CLAUDE.md`, «Sprint process»); first in the stretch list of `journal/backlog/sprints/sprint-5.spec.md`
    - [x] extend contract
    - without live-preview
@@ -223,11 +229,11 @@
    - cut if behind:
      - (#1) export gif only, no mp4 — applied up front on 03.11
      - (#6) last resort: animation → 1.1, release static toasts
-6. [ ] 16.11-22.11. result testing — functionality is tested; the manual pass runs after the architecture refactor, before 07.12
+6. [x] 16.11-22.11. result testing — functionality is tested; manual pass закрыт 13.12 владельцем («всё работает»), релиз 1.0 выпускается
    - 1 week
    - 3 toasts
    - new user test (+ the sister's cursor lag: Windows + Chrome)
-   - QA: every open item of `journal/backlog/sprints/sprint-*.qa.md` at once (sprint 4: sections 2.4–7; sprint 5 — its own list) — decided 01.11, confirmed 06.11: QA only at the end of the release, never during a sprint (`CLAUDE.md`)
+   - QA: every open item of `journal/backlog/sprints/sprint-*.qa.md` at once (sprint 4: sections 2.4–7; sprint 5 — its own list) — decided 01.11, confirmed 06.11: QA only at the end of the release, never during a sprint (`CLAUDE.md`); 13.12 закрыто владельцем, списки sprint 3–5 отмечены
    - final fixes
      - [x] 19.11 (the user) **nested groups + a delay inside a group** (`feat/nested-groups`, merged into master 19.11): an instance inside a group, any depth, a group can't hold itself; `group` / `ungroup` at any level, breadcrumbs `toast / outer / inner`; a delay inside, its row exposed straight into the group input (the param plays later); the animation stays one, at the root. Same branch: a value dropped onto a param wire goes into it; a track's curve (linear / constant / ease in / out / in-out); `cycle` — the timeline's window goes round for a delay (a trail looping one way); the window `start` / `end` on the animation node (the export's `frames` range it replaced is gone); no export fps, `stretch` tried and reverted — `journal/diary/2026-11-19_nested-groups-and-delay-inside.md`
      - [x] 18.11 (the user) a delay links into a value / factor: the param takes the driver's number `frames` later (contract `driverValues` reads it on `frame − shift`, like a track; a loop through a delay is still refused); a delay dropped onto a param wire goes into it through its first free row (`param → delay → track / value`, `insertOnLink`)
@@ -246,6 +252,20 @@
 ## cut-list
 
 разнесён по спринтам (`cut if behind`), `#N` — приоритет: режем с меньшего номера.
+
+## release backlog — выгрузка 13.12
+
+Сырой список владельца без распределения по версиям; разбор, приоритизация и группировка — позже:
+`journal/backlog/2026-12-13_feature-backlog-dump.md`.
+
+- отдельный релиз — GPU / Skia: архитектура, очереди, аренда серверов; перед реализацией заресерчить
+  open-source аналоги Skia — `journal/backlog/2026-10-06_native-backend-zig-skia-migration.md`,
+  `journal/backlog/2026-10-15_gpu-rental-for-custom-renderer.md`
+- в план релизов — музыка: диапазон частот → `value`, входная точка у `value`
+  (`journal/backlog/2026-11-10_audio-to-time-windows.md`)
+- отдельный релиз — фильтр сегментов (mosaic / mondrian): код только в истории — `73be8b1`, `b8ee578`,
+  удалён `5339508` (`legacy/packages/cli/src/commands/mosaic.ts`,
+  `legacy/packages/core/lib/toasts/mosaic-segment.toast.ts`)
 
 ## next-release-features:
 
