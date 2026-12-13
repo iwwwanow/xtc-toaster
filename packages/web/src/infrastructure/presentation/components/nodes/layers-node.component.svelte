@@ -56,7 +56,8 @@
   <button
     class="nodrag btn_ai-generated btn-sm_ai-generated btn-dashed_ai-generated"
     type="button"
-    disabled={session.locked}
+    title={session.addLayerTitle}
+    disabled={session.locked || !session.canAddLayer}
     onclick={() => setLayers(addLayer.execute(data.layers))}>{t("layers.add")}</button
   >
   <!-- the top row is the top layer -->
