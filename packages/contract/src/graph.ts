@@ -375,9 +375,10 @@ export type DelayRowId = DelayRow["id"];
 export type GraphEdgeId = GraphEdge["id"];
 export type GroupId = GroupDefinition["id"];
 
-// also the toast file format (presets, export / import). The link rules are validateGraph, called apart —
-// TODO: into a superRefine here, docs/backlog/2026-11-01_validate-graph-into-zod.md
-export const ToastGraphSchema = z.object({
+// also the toast file format (presets, export / import). The shape only — the link rules are validateGraph, run by
+// ToastGraphSchema's superRefine (toast-graph.ts). Raw on purpose: the editor parses its own in-progress graph, which
+// may still be mid-edit; a toast file or a ws message goes through parseToastGraph
+export const RawToastGraphSchema = z.object({
   version: z.literal(TOAST_GRAPH_VERSION),
   nodes: z.array(GraphNodeSchema),
   edges: z.array(GraphEdgeSchema),
@@ -385,8 +386,5 @@ export const ToastGraphSchema = z.object({
   // node groups' definitions; optional — a toast without groups is unchanged (TOAST_GRAPH_VERSION stays 1)
   groups: z.array(GroupDefinitionSchema).optional(),
 });
-export type ToastGraph = z.infer<typeof ToastGraphSchema>;
+export type ToastGraph = z.infer<typeof RawToastGraphSchema>;
 
-// throws ZodError
-export const parseToastGraph = (data: unknown): ToastGraph =>
-  ToastGraphSchema.parse(data);

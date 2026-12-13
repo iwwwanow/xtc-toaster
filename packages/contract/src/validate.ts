@@ -24,9 +24,8 @@ export type GraphIssue = { key: ErrorKey; params?: ErrorParams; nodeId?: NodeId;
 // animation tracks, no cycles / self-links, nothing into the input or out of the output, exactly
 // one input and output, at most one animation node, its keys and param links (animationIssue,
 // paramLinkIssue). The whole graph, dead branches too — web and server judge a graph the same way.
-// The first issue found or null.
-// TODO: call it from ToastGraphSchema.superRefine — one entry point, fromToastFile's own checks go; stays a
-// plain function for web canConnect, nodeId must reach the issue — docs/backlog/2026-11-01_validate-graph-into-zod.md
+// The first issue found or null. ToastGraphSchema runs it as a superRefine; it stays a plain function for web's
+// canConnect, which judges a link without a schema parse (toast-graph.ts)
 // a param link: from a numeric param of the source's type or out of a delay row, into a track, a delay row or a value's
 // or a factor's one unnamed input (through a delay the param takes their number `frames` later — an animated one moves)
 const paramLinkIssue = (

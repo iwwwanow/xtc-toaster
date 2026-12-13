@@ -1,5 +1,5 @@
 import type { Server, ServerWebSocket, WebSocketHandler } from "bun";
-import { ClientMessageSchema, RequestIdSchema } from "@xtc-toaster/contract";
+import { ClientMessageSchema, graphIssueFromZod, RequestIdSchema } from "@xtc-toaster/contract";
 import type { RenderErrorMessage, ServerMessage, ToastGraph } from "@xtc-toaster/contract";
 import { GraphError } from "server/domain";
 import type { ExportAnimationUseCase } from "server/application";
@@ -65,6 +65,17 @@ const handleMessage = async (text: string, send: Send, options: WsOptions): Prom
     const { issues } = parsed.error;
     const versionMismatch = issues.some(({ path }) => path[0] === "graph" && path[1] === "version");
     if (versionMismatch) return error({ requestId, key: "error.version_mismatch" });
+
+    // a link rule of validateGraph (a cycle, two links into one input): the schema's superRefine names the key and the
+    // node — the same render-error the render use case would give, only before the graph ever reaches a worker
+    const issue = graphIssueFromZod(parsed.error);
+    if (issue)
+      return error({
+        requestId,
+        ...(issue.nodeId && { nodeId: issue.nodeId }),
+        key: issue.key,
+        ...(issue.params && { params: issue.params }),
+      });
 
     const [{ path }] = issues as [(typeof issues)[number]];
     const nodeId = readNodeId(raw, path);

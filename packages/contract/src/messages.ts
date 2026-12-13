@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { ErrorKeySchema, ErrorParamsSchema } from "./error";
-import { NodeIdSchema, ToastGraphSchema } from "./graph";
+import { NodeIdSchema } from "./graph";
+import { ToastGraphSchema } from "./toast-graph";
 
 export const RequestIdSchema = z.int().min(0);
 

@@ -1,4 +1,4 @@
-import { parseToastGraph, TOAST_GRAPH_VERSION } from "@xtc-toaster/contract";
+import { RawToastGraphSchema, TOAST_GRAPH_VERSION } from "@xtc-toaster/contract";
 import type {
   AnimationExport,
   GraphEdge,
@@ -27,14 +27,16 @@ export class FlowMapper {
     };
   }
 
-  // strips what only the editor keeps (position, the ui fields) — server does not depend on xyflow
+  // strips what only the editor keeps (position, the ui fields) — server does not depend on xyflow.
+  // The format only: the editor's graph may be mid-edit (a second animation node, a row just added) — the link rules
+  // run when the graph leaves the editor (a toast file import, the ws schema on the server)
   static toGraph(
     nodes: FlowNode[],
     edges: FlowEdge[],
     settings?: AnimationExport,
     groups?: readonly FlowGroup[],
   ): ToastGraph {
-    return parseToastGraph({
+    return RawToastGraphSchema.parse({
       version: TOAST_GRAPH_VERSION,
       nodes: nodes.map(FlowMapper.toNode),
       edges: edges.map(FlowMapper.toEdge),
