@@ -12,12 +12,15 @@ topics: [qa, animation, groups, release-1.0]
 
 ## 0. Подготовка
 
-- [ ] `cp .env.example .env`, в `.env` — `RENDER_MAX_LAYERS=8` (иначе degas падает в `over 4 layers`),
-      `RENDER_MAX_FRAMES=48`, `RENDER_TIMEOUT_MS=60000`; `docker compose up -d`, открыть
-      http://localhost:5173 — poppies загружается сам (`DEBUG_IMAGE`)
+- [ ] `cp .env.example .env`, в `.env` — `RENDER_MAX_LAYERS=8` (иначе degas падает в `over 4 layers`);
+      `NODE_AUTH_TOKEN=$(gh auth token) docker compose up -d` (токен нужен install-сервису для
+      `@iwwwanow/eslint-config`), открыть http://localhost:$WEB_PORT — poppies загружается сам
+      (`DEBUG_IMAGE`)
 - [ ] `?menu` открывает список тостов, каждый открывается; `?toast=toast-1_degas` — анимированный degas
-- [ ] сервер отвечает: `curl -s localhost:3000/healthz` → 200, `curl -s localhost:3000/api/config` →
-      `{"renderMaxLayers":8}`
+- [ ] сервер отвечает: `docker compose exec -T server bun -e 'const r = await fetch("http://127.0.0.1:3000/healthz"); console.log(r.status)'`
+      → 200; `curl -s localhost:$WEB_PORT/api/config` → `{"renderMaxLayers":8}`
+- [ ] лимит слоёв для раздела 7: `RENDER_MAX_LAYERS=4 docker compose up -d server` (recreate, не
+      restart), после раздела вернуть 8 тем же способом
 
 ## 1. Нода animation и таймлайн — [animation](http://localhost:5173/?toast=animation), [toast-1_degas](http://localhost:5173/?toast=toast-1_degas)
 
@@ -132,14 +135,15 @@ topics: [qa, animation, groups, release-1.0]
       и баннер в правой панели; текст — ключ `over {max} layers in one render`
 - [ ] остановить сервер во время рендера → баннер `server unavailable`; поднять → баннер уходит, картинка
       перерисовывается
-- [ ] `RENDER_TIMEOUT_MS=1000` в `.env` + `docker compose restart server`, запустить `render gif` degas →
-      ошибка `the server did not answer in time` в actions, воркер перезапущен, следующий обычный рендер
-      проходит; вернуть 60000
+- [ ] `RENDER_TIMEOUT_MS=1000 docker compose up -d server` (recreate, не restart) + запустить `render gif`
+      degas → ошибка `the server did not answer in time` в actions, воркер перезапущен, следующий обычный
+      рендер проходит; вернуть `RENDER_TIMEOUT_MS= docker compose up -d server`
 
 ## 7. Надёжность сервера и лимит слоёв в вебе
 
-- [ ] `curl -s -o /dev/null -w '%{http_code}' localhost:3000/healthz` → 200; при `docker compose pause
-      server` (или большом рендере) healthcheck контейнера уходит в unhealthy, после — обратно
+- [ ] `docker compose exec -T server bun -e 'const r = await fetch("http://127.0.0.1:3000/healthz"); console.log(r.status)'`
+      → 200; `docker compose pause server` → команда не отвечает (соединение висит), `docker compose
+      unpause server` → снова 200, `/api/config` через прокси отвечает
 - [ ] загрузка файла > 10 MiB → «too large: max ≈ 10 MB»; картинка > 2 Мп → «too large: max ≈ 2 MP»;
       webp → «png or jpeg only»
 - [ ] квота uploads: загрузить много файлов (или поставить `UPLOADS_MAX_TOTAL_MB=1`) → старые вытесняются,
