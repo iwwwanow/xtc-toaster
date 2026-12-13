@@ -15,20 +15,24 @@
       анимации на четыре компонента); дневники — `docs/diary/2026-12-07_*.md`
 - [x] ревизия web 08.12 — `docs/plans/2026-12-08_web-architecture-cleanup.md`: фазы 1–6 закрыты;
       ручной прогон вынесен в программу 12.12
-- [ ] 12.12 — пять задач до 1.0, каждая своей веткой; планы в `docs/plans/`:
-      1. `refactor/server-composition` — `2026-12-12_server-composition-render-port-2.md`: composition /
-         entrypoints, домен + `RenderOps`, cleanup-воркер
-      2. `refactor/server-reliability` — `2026-12-12_server-reliability.md`: логгер, обработчики,
+- [ ] 12.12 — пять задач до 1.0, каждая своей веткой; планы в `docs/plans/`, порядок запуска —
+      `docs/backlog/2026-12-12_release-1.0-parallel-sequence.md`:
+      1. [x] `refactor/server-composition` — `2026-12-12_server-composition-render-port-2.md`: composition /
+         entrypoints, домен + `RenderOps`, cleanup-воркер — влито в `master` 13.12 (`bb2f349`); дневник —
+         `docs/diary/2026-12-12_server-composition-and-cleanup-worker.md`
+      2. [ ] `refactor/server-reliability` — `2026-12-12_server-reliability.md`: логгер, обработчики,
          heartbeat, дедлайн рендера, `upload.too_large`, `imageId`, `GET /api/config` и лимит слоёв в web
-      3. `refactor/contract-lib-compliance` — `2026-12-12_contract-lib-compliance.md`: `tst-03`,
+      3. [ ] `refactor/contract-lib-compliance` — `2026-12-12_contract-lib-compliance.md`: `tst-03`,
          `helpers.ts`, кодек, `validateGraph` в zod, спеки
-      4. `refactor/web-components` — `2026-12-12_web-components.md`: семь компонентов на хуки, `bnd-08`,
-         `config.test.ts`, баннер ошибки рендера
-      5. `chore/release-1.0` — `2026-12-12_release-1.0.md`: QA, прод, 3 тоста, `BREAKING CHANGE`;
+      4. [x] `refactor/web-components` — `2026-12-12_web-components.md`: семь компонентов на хуки, `bnd-08`,
+         `config.test.ts`, баннер ошибки рендера — влито в `master` 13.12 (`690cdcf`); дневник —
+         `docs/diary/2026-12-13_web-components-hooks.md`
+      5. [ ] `chore/release-1.0` — `2026-12-12_release-1.0.md`: QA, прод, 3 тоста, `BREAKING CHANGE`;
          **без ручного теста и явного согласия владельца не выпускать** (semantic-release сработает на
          push в `master`, поэтому релизный коммит готовится в ветке)
-      - другой репозиторий: `iwwwanow_architecture/docs/plans/2026-12-12_eslint-config-subpaths-and-playbook.md`
-        (`applicationPackages` подпути, правки плейбука)
+      - [x] другой репозиторий: `iwwwanow_architecture/docs/plans/2026-12-12_eslint-config-subpaths-and-playbook.md`
+        (`applicationPackages` подпути, правки плейбука) — 1.11.0 выпущен 12.12; пин 1.11.0 поднят в
+        `packages/web` / `packages/server` 13.12 (`bun run lint` зелёный); отметки в аудите — фаза 1 задачи 5
 - рабочие места: задачи 1–4 и architecture — каждая в своём worktree (`opencode.worktree_create` или
   `git worktree`), основной чекаут остаётся на `master` для мержа; в worktree свой `bun install`,
   `.env` и `PORT`/`WEB_PORT`. Задача 5 (релиз) — в основном чекауте после мержа 1–4.

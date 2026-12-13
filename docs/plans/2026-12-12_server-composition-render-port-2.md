@@ -4,6 +4,11 @@
 сохраняются, здесь исправлены устаревшие факты и добавлен цикл очистки в воркере. Ветка —
 `refactor/server-composition`, база — `master` (текущий HEAD).
 
+**Статус (13.12):** сделано и влито в `master` (`bb2f349`, merge `--no-ff` ветки `refactor/server-composition`,
+4 коммита `fa591de`, `3aa005f`, `038bc66`, `20a2fe3`). Гейты (typecheck / lint / test), golden-хеши degas и
+`docker build --target test` зелёные; `/healthz` 200 и ws-рендер png/gif проверены вручную, ревью без
+замечаний. Дневник — `docs/diary/2026-12-12_server-composition-and-cleanup-worker.md`.
+
 ## Цель и приёмка
 
 Закрыть отступления `packages/server` от профиля `service` — `arch-bnd-03`, `arch-bnd-05`,

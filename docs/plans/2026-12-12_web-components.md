@@ -3,6 +3,11 @@
 Ветка — `refactor/web-components`, база — `master` (текущий HEAD). Независима от серверных задач, кроме
 `RENDER_MAX_LAYERS` (задача 2); не трогать `layers-node.component.svelte`, чтобы не пересечься.
 
+**Статус (13.12):** сделано и влито в `master` (`690cdcf`, merge `--no-ff` ветки `refactor/web-components`,
+7 коммитов `78b21f7`…`f6d2533`). Фазы 1–6 закрыты, гейты и `vite build` зелёные, headless-прогон по фазам
+и независимое ревью без замечаний; ручной прогон UI владельцем не проводился. Дневник —
+`docs/diary/2026-12-13_web-components-hooks.md`.
+
 ## Цель и приёмка
 
 Закрыть `arch-nam-07` в семи компонентах, `arch-bnd-08` для отладочного входа, `arch-nam-01` для
