@@ -19,7 +19,7 @@ Bun workspace, `packages/*`:
 - `contract` — shared zod schemas: toast graph, ws messages, upload
 - `server` — `Bun.serve`: `POST /api/images`, `/ws` (renders a toast graph in a worker thread), `GET /api/config`, `/healthz`; a second worker sweeps expired uploads and leftover frames; in prod also serves the web build
 - `web` — Svelte + Vite SPA on `@xyflow/svelte`
-- `toasts` — toasts: graph toasts (`toast2signac`) and the `toast-1` CLI bake
+- `toasts` — toasts: graph toasts (`toast2signac`, `toast3matisse`) and the `toast-1` CLI bake
 
 ## Run
 

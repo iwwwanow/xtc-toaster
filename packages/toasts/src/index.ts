@@ -2,3 +2,4 @@
 // its graph is toast-1_degas/graph.ts
 export { toast1degas } from "./toasts/toast-1_degas/graph";
 export { toast2signac } from "./toasts/toast-2_signac";
+export { toast3matisse } from "./toasts/toast-3_matisse";
