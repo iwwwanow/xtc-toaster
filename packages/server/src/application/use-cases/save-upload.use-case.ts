@@ -23,7 +23,7 @@ export class SaveUploadUseCase {
     const { width, height } = info;
     // the cap counts what the pixels cost, whatever the file weighs
     if (width * height > UPLOAD_MAX_MEGAPIXELS * 1_000_000)
-      return { ok: false, error: { key: "upload.too_large", params: { megapixels: UPLOAD_MAX_MEGAPIXELS * 0.5 } } };
+      return { ok: false, error: { key: "upload.too_many_megapixels", params: { megapixels: UPLOAD_MAX_MEGAPIXELS } } };
     await this.deps.uploads.save(imageId, bytes);
     return { ok: true, width, height };
   }

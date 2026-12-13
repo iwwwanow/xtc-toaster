@@ -44,7 +44,7 @@ describe("save-upload", () => {
 
     expect(result).toEqual({
       ok: false,
-      error: { key: "upload.too_large", params: { megapixels: 1 } },
+      error: { key: "upload.too_many_megapixels", params: { megapixels: 2 } },
     });
     expect(saved.size).toBe(0);
   });

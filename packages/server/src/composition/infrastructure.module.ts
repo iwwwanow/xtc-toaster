@@ -58,7 +58,11 @@ const startCleanupProcess = (log: Logger): CleanupProcess => {
 export function buildInfrastructure(config: Config): InfrastructureModule {
   // one logger of the process, created before anything that can log (arch-rel-02)
   const logger = new ConsoleLoggerAdapter("server");
-  const uploads = new FsUploadsRepository({ dir: config.uploadsDir, maxTotalBytes: config.uploadsMaxTotalBytes });
+  const uploads = new FsUploadsRepository({
+    dir: config.uploadsDir,
+    maxTotalBytes: config.uploadsMaxTotalBytes,
+    log: logger.child("uploads"),
+  });
   const animations = new FsAnimationsRepository(config.uploadsDir);
   const clock = new SystemClockAdapter();
 
