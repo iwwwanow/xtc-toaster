@@ -5,7 +5,9 @@
 `/home/iwwwanow/Projects/iwwwanow_xtc-toaster-server-reliability`. Зависимости от других ветвей нет;
 `composition`/`entrypoints` уже в базе, проводка делается на месте.
 
-**Статус (13.12):** в работе, отдельная сессия агента.
+**Статус (13.12):** закрыта, влита в `master` 13.12 (`3076784`, порядок `2 → 3`). Серверная часть
+фазы 4 сделана; её веб-половина (`GET /api/config`, store лимитов, `+` в `layers`) — задача 7. Дневник —
+`docs/diary/2026-12-13_server-reliability-logger-and-deadline.md`.
 
 ## Цель и приёмка
 

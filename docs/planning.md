@@ -20,29 +20,36 @@
       1. [x] `refactor/server-composition` — `2026-12-12_server-composition-render-port-2.md`: composition /
          entrypoints, домен + `RenderOps`, cleanup-воркер — влито в `master` 13.12 (`bb2f349`); дневник —
          `docs/diary/2026-12-12_server-composition-and-cleanup-worker.md`
-      2. [ ] `refactor/server-reliability` — `2026-12-12_server-reliability.md`: логгер, обработчики,
-         heartbeat, дедлайн рендера, `upload.too_large`, `imageId`, `GET /api/config` и лимит слоёв в web —
-         worktree `iwwwanow_xtc-toaster-server-reliability`, в работе с 13.12
-      3. [ ] `refactor/contract-lib-compliance` — `2026-12-12_contract-lib-compliance.md`: `tst-03`,
-         `helpers.ts`, кодек, `validateGraph` в zod, спеки — worktree `iwwwanow_xtc-toaster-contract-lib`,
-         в работе с 13.12; мерж после задачи 2
+      2. [x] `refactor/server-reliability` — `2026-12-12_server-reliability.md`: логгер, обработчики,
+         heartbeat, дедлайн рендера, `upload.too_large`, `imageId`, `GET /api/config` — влито в `master`
+         13.12 (`3076784`); веб-половина фазы 4 (адаптер конфига, store лимитов, `+` в `layers`) — задача 7;
+         дневник — `docs/diary/2026-12-13_server-reliability-logger-and-deadline.md`
+      3. [x] `refactor/contract-lib-compliance` — `2026-12-12_contract-lib-compliance.md`: `tst-03`,
+         `helpers.ts`, кодек, `validateGraph` в zod, спеки — влито в `master` 13.12 (`8dd7464`, после 2);
+         дневник — `docs/diary/2026-12-13_contract-lib-compliance.md`
       4. [x] `refactor/web-components` — `2026-12-12_web-components.md`: семь компонентов на хуки, `bnd-08`,
          `config.test.ts`, баннер ошибки рендера — влито в `master` 13.12 (`690cdcf`); дневник —
          `docs/diary/2026-12-13_web-components-hooks.md`
       5. [ ] `chore/release-1.0` — `2026-12-12_release-1.0.md`: QA, прод, 3 тоста, `BREAKING CHANGE`;
          **без ручного теста и явного согласия владельца не выпускать** (semantic-release сработает на
          push в `master`, поэтому релизный коммит готовится в ветке)
-      - [x] другой репозиторий: `iwwwanow_architecture/docs/plans/2026-12-12_eslint-config-subpaths-and-playbook.md`
-        (`applicationPackages` подпути, правки плейбука) — 1.11.0 выпущен 12.12; пин 1.11.0 поднят в
-        `packages/web` / `packages/server` 13.12 (`bun run lint` зелёный); отметки в аудите — фаза 1 задачи 5
+      6. [x] другой репозиторий: `iwwwanow_architecture/docs/plans/2026-12-12_eslint-config-subpaths-and-playbook.md`
+         (`applicationPackages` подпути, правки плейбука) — 1.11.0 выпущен 12.12; пин 1.11.0 поднят в
+         `packages/web` / `packages/server` 13.12 (`bun run lint` зелёный); отметки в аудите — фаза 1 задачи 5
+      7. [ ] `feat/web-render-limits` — веб-половина фазы 4 задачи 2: адаптер `GET /api/config`,
+         store лимитов, disabled `+` в `layers`; вливается до QA релиза; промпт —
+         `docs/backlog/2026-12-12_release-1.0-parallel-sequence.md`
+      8. [ ] `chore/eslint-closed-packages` — `iwwwanow_architecture`: способ объявить пакет закрытым
+         целиком для `application`, релиз конфига и пин в фазе 1 задачи 5; промпт — та же заметка
 - рабочие места: задачи 1–4 и architecture — каждая в своём worktree (`opencode.worktree_create` или
   `git worktree`), основной чекаут остаётся на `master` для мержа; в worktree свой `bun install`,
   `.env` и `PORT`/`WEB_PORT`. Задача 5 (релиз) — в основном чекауте после мержа 1–4.
 - [ ] `@iwwwanow/eslint-config`: boundaries не ловит подпуть workspace-пакета из `application` —
   проверено 13.12: `@xtc-toaster/lib/infrastructure` в `src/application` проходит, если пакет не
   объявлен в `applicationPackages` с подпутём; `@xtc-toaster/toasts` ловится только
-  `import-x/no-extraneous-dependencies`. Нужен способ объявить пакет закрытым целиком; правка — в
-  `iwwwanow_architecture` (подробности — `docs/plans/2026-12-12_release-1.0.md`, фаза 1)
+  `import-x/no-extraneous-dependencies`. Нужен способ объявить пакет закрытым целиком; правка — задача 8
+  в `iwwwanow_architecture`, пин — фаза 1 задачи 5 (подробности — `docs/plans/2026-12-12_release-1.0.md`,
+  фаза 1)
 - [x] уведомление о неудачном рендере — решено 12.12: баннер в `actions-panel` (задача 4)
 - [ ] ручной прогон UI + QA — критерий выхода программы 12.12, не отдельный пункт
 
