@@ -1,10 +1,25 @@
 # Аудит архитектуры — xtc-toaster, web / service / lib, 12.12.2026
 
-> **Обновление после аудита.** Плейбук и пин `@iwwwanow/eslint-config` — **1.10.0**. В 1.10.0
-> `arch-nam-04` уже требует алиасы `server/*` в service (это правило, не отступление), `arch-rel-05`
-> переписан под «нет вечного ожидания», ребро `workers → repositories` уже есть в профиле и конфиге
-> (1.8.1). Строки и предложения ниже — снимок **v1.9.0** на `e8169be`, не текущий долг; работа
-> 12.12 — `journal/planning.md`, раздел «release 1.0».
+> **Обновление 13.12 — после волн A, B и D.** Плейбук — **v1.10.0**, пин
+> `@iwwwanow/eslint-config` — **1.12.0** в `packages/web` / `packages/server` (ветка
+> `chore/release-1.0`, `14079a2`; в `master` — 1.11.0). Снимок ниже — **v1.9.0** на `e8169be`, это
+> история, а не текущий долг. Что закрыто после снимка:
+>
+> - `arch-tst-03` — `colorNoise` / `Layer.colorNoise` требуют обязательный `random`, `Math.random`
+>   остался только в `LibRenderAdapter` (задача 3 волны B);
+> - `arch-nam-02` — `packages/lib/tests/harness.ts` (задача 3);
+> - `arch-nam-07` — семь компонентов на хуки, `slider` и `actions-panel` включительно (задача 4);
+> - `arch-bnd-08` — отладочный сценарий в `composition/debug.module.ts`, правило и профиль сошлись
+>   (задача 4);
+> - `arch-doc-01` — `README.md` без даты релиза, `planning.md` под факты (фаза 1 задачи 5);
+> - `arch-nam-04`, `arch-rel-05`, ребро `workers → repositories` — закрыты правилами 1.10.0 / 1.8.1;
+> - `applicationPackages` с подпутями workspace-пакетов — 1.11.0, полностью — `closedApplicationPackages`
+>   в 1.12.0; в сервере `@xtc-toaster/lib` объявлен закрытым для `application` (`14079a2`);
+> - `rel-08` / `/healthz` — heartbeat главного потока и `HEALTH_MAX_LAG_MS` (задача 2);
+> - предложения по плейбуку 1, 4 (`uc-02`, `errorText`) — приняты в 1.11.0; 2, 3, 6 — уже были закрыты.
+>
+> Осталось открытым: спеки `docs/specs/` (`doc-01`, решение владельца) и ручной прогон UI — он в
+> программе релиза, а не здесь.
 
 Плейбук: **v1.9.0** (`iwwwanow/architecture`, тег `v1.9.0`, 12.12). До аудита версия дублировалась по пакетам и
 разошлась: `packages/web/AGENTS.md` — v1.8.1, `packages/server/AGENTS.md` — v1.5.0. По решению владельца 12.12

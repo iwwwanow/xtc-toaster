@@ -6,7 +6,7 @@
 
 Node editor for layer-based pixel processing. Upload a picture, build a toast — a graph `input → … → output` of effect, mask and transform nodes — the server renders it, download the png, export / import the toast as a file.
 
-Status: `0.x`; 1.0 — after the architecture cleanup of 12.12 ([`journal/planning.md`](journal/planning.md)). Nodes — every single-layer operation lib has: hue noise, blur; hue / saturation / value mask; isolate channel; fill, tint, opacity; translate, rotate, scale, skew, perspective, homography, y-rotation. Plan and sprints — [`journal/planning.md`](journal/planning.md), [`journal/backlog/sprints/`](journal/backlog/sprints/).
+Status: `0.x` until the 1.0 release; the architecture cleanup of 12.12 is done and 1.0 goes out after QA ([`journal/planning.md`](journal/planning.md)). Nodes — every single-layer operation lib has: hue noise, blur; hue / saturation / value mask; isolate channel; fill, tint, opacity; translate, rotate, scale, skew, perspective, homography, y-rotation. Plan and sprints — [`journal/planning.md`](journal/planning.md), [`journal/backlog/sprints/`](journal/backlog/sprints/).
 
 ## Packages
 
@@ -14,7 +14,7 @@ Bun workspace, `packages/*`:
 
 - `lib` — pixel processing on raw RGBA arrays (zero-DOM), image I/O via `canvas`, video via ffmpeg
 - `contract` — shared zod schemas: toast graph, ws messages, upload
-- `server` — `Bun.serve`: `POST /api/images`, `/ws` (renders a toast graph in a worker thread), `/healthz`; in prod also serves the web build
+- `server` — `Bun.serve`: `POST /api/images`, `/ws` (renders a toast graph in a worker thread), `GET /api/config`, `/healthz`; a second worker sweeps expired uploads and leftover frames; in prod also serves the web build
 - `web` — Svelte + Vite SPA on `@xyflow/svelte`
 - `toasts` — toasts: graph toasts (`toast2signac`) and the `toast-1` CLI bake
 
@@ -46,7 +46,7 @@ docker build -t xtc-toaster .  # runtime
 docker run -p 3000:3000 xtc-toaster
 ```
 
-Server env: `PORT`, `HOST`, `UPLOADS_DIR`, `UPLOADS_TTL_HOURS` (24), `UPLOADS_MAX_TOTAL_MB` (512), `RENDER_MAX_LAYERS` (4), `RENDER_MAX_FRAMES` (48), `STATIC_DIR`.
+Server env: `PORT`, `HOST`, `UPLOADS_DIR`, `UPLOADS_TTL_HOURS` (24), `UPLOADS_MAX_TOTAL_MB` (512), `RENDER_MAX_LAYERS` (4), `RENDER_MAX_FRAMES` (48), `RENDER_TIMEOUT_MS` (60000), `HEALTH_MAX_LAG_MS` (5000), `STATIC_DIR`.
 
 Releases: push to `master` → CI → semantic-release (`feat` → minor, `fix` → patch) → `ghcr.io/iwwwanow/xtc-toaster:<version>`.
 

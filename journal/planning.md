@@ -9,7 +9,7 @@
 ## release 1.0 — after the 12.12 cleanup
 
 - перенесён 28.11 → 07.12 → после архитектурного списка 12.12 (решение владельца); последний тег —
-  `v0.15.1` (07.12), планы 12.12 запушены в `master`
+  `v0.16.0` (13.12, мерж волны B), планы 12.12 запушены в `master`
 - [x] архитектурный остаток 07.12 — `iwwwanow_architecture/journal/plans/2026-12-07_playbook-v1.4-and-service.md`:
       фазы 1–9 закрыты (плейбук 1.6.1, конфиг, хранилище и юс-кейсы сервера, id через порт, нода
       анимации на четыре компонента); дневники — `journal/diary/2026-12-07_*.md`
@@ -31,25 +31,30 @@
          `config.test.ts`, баннер ошибки рендера — влито в `master` 13.12 (`690cdcf`); дневник —
          `journal/diary/2026-12-13_web-components-hooks.md`
       5. [ ] `chore/release-1.0` — `2026-12-12_release-1.0.md`: QA, прод, 3 тоста, `BREAKING CHANGE`;
+         ветка создана 13.12 от `master` (`5e2e757`), фаза 1 закрыта (`14079a2` — пин 1.12.0,
+         `closedApplicationPackages`, документы); дальше фаза 2 — `sprint-5.qa.md`;
          **без ручного теста и явного согласия владельца не выпускать** (semantic-release сработает на
          push в `master`, поэтому релизный коммит готовится в ветке)
       6. [x] другой репозиторий: `iwwwanow_architecture/journal/plans/2026-12-12_eslint-config-subpaths-and-playbook.md`
          (`applicationPackages` подпути, правки плейбука) — 1.11.0 выпущен 12.12; пин 1.11.0 поднят в
          `packages/web` / `packages/server` 13.12 (`bun run lint` зелёный); отметки в аудите — фаза 1 задачи 5
-      7. [ ] `feat/web-render-limits` — веб-половина фазы 4 задачи 2: адаптер `GET /api/config`,
-         store лимитов, disabled `+` в `layers`; вливается до QA релиза; промпт —
-         `journal/backlog/2026-12-12_release-1.0-parallel-sequence.md`
-      8. [ ] `chore/eslint-closed-packages` — `iwwwanow_architecture`: способ объявить пакет закрытым
-         целиком для `application`, релиз конфига и пин в фазе 1 задачи 5; промпт — та же заметка
-- рабочие места: задачи 1–4 и architecture — каждая в своём worktree (`opencode.worktree_create` или
+      7. [x] `feat/web-render-limits` — веб-половина фазы 4 задачи 2: адаптер `GET /api/config`,
+         store лимитов, disabled `+` в `layers` — влито в `master` 13.12 (`5e2e757`, после `8416784`);
+         дневник — `journal/diary/2026-12-13_web-render-limits.md`; ручная проверка `+` — в прогоне
+         релиза
+      8. [x] `chore/eslint-closed-packages` — `iwwwanow_architecture`: способ объявить пакет закрытым
+         целиком для `application` — `closedApplicationPackages`, 1.12.0 выпущен 13.12; пин и
+         `closedApplicationPackages: ["@xtc-toaster/lib"]` в `packages/server` — `14079a2` в ветке
+         релиза (правило проверено пробным импортом: `@xtc-toaster/lib/infrastructure` из
+         `application` падает)
+- рабочие места: задачи 1–4 и 7 и architecture — каждая в своём worktree (`opencode.worktree_create` или
   `git worktree`), основной чекаут остаётся на `master` для мержа; в worktree свой `bun install`,
-  `.env` и `PORT`/`WEB_PORT`. Задача 5 (релиз) — в основном чекауте после мержа 1–4.
-- [ ] `@iwwwanow/eslint-config`: boundaries не ловит подпуть workspace-пакета из `application` —
-  проверено 13.12: `@xtc-toaster/lib/infrastructure` в `src/application` проходит, если пакет не
-  объявлен в `applicationPackages` с подпутём; `@xtc-toaster/toasts` ловится только
-  `import-x/no-extraneous-dependencies`. Нужен способ объявить пакет закрытым целиком; правка — задача 8
-  в `iwwwanow_architecture`, пин — фаза 1 задачи 5 (подробности — `journal/plans/2026-12-12_release-1.0.md`,
-  фаза 1)
+  `.env` и `PORT`/`WEB_PORT`. Задача 5 (релиз) — в основном чекауте после мержа 1–4 и 7.
+- [x] `@iwwwanow/eslint-config`: boundaries не ловил подпуть workspace-пакета из `application` —
+  проверено 13.12: `@xtc-toaster/lib/infrastructure` в `src/application` проходил, если пакет не
+  объявлен в `applicationPackages` с подпутём; `@xtc-toaster/toasts` ловился только
+  `import-x/no-extraneous-dependencies`. Закрыто 1.12.0: `closedApplicationPackages` (задача 8),
+  в `packages/server` объявлен `["@xtc-toaster/lib"]` (`14079a2`)
 - [x] уведомление о неудачном рендере — решено 12.12: баннер в `actions-panel` (задача 4)
 - [ ] ручной прогон UI + QA — критерий выхода программы 12.12, не отдельный пункт
 

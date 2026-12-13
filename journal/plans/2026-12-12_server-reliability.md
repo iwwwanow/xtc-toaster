@@ -125,6 +125,11 @@
 
 ### 4. `RENDER_MAX_LAYERS` клиенту
 
+**Закрыто 13.12 в два приёма:** серверная половина — задача `refactor/server-reliability` (схема и
+`GET /api/config`), веб-половина — задача `feat/web-render-limits` (`5e2e757`, дневник
+`journal/diary/2026-12-13_web-render-limits.md`). Открыто: счётчик внутри групп не умножает инстансы,
+поэтому сервер может отказать при доступном `+`; ручная проверка disabled `+` — в прогоне релиза 1.0.
+
 - `packages/contract/src/config.ts` (или `messages.ts`) — `ServerConfigSchema = { renderMaxLayers:
   z.number().int().positive() }` + тип; `index.ts` — экспорт; тест.
 - Сервер: `GET /api/config` в `createBunServer` (до static fallback), значение из config; тест
