@@ -11,6 +11,12 @@ export const RENDER_MAX_FRAMES_DEFAULT = 48;
 const FRAMES_TTL_MS = 15 * 60_000;
 const CLEANUP_INTERVAL_MS = 3_600_000;
 
+// the heartbeat of the main thread: a tick a second, `/healthz` goes 503 once the gaps pass the limit
+const HEALTH_INTERVAL_MS = 1_000;
+const HEALTH_MAX_LAG_DEFAULT = 5_000;
+// a render of a 2 MP picture takes seconds; a minute of silence is a stuck worker, not a slow one
+const RENDER_TIMEOUT_DEFAULT = 60_000;
+
 export type Config = {
   port: number;
   hostname: string;
@@ -28,6 +34,12 @@ export type Config = {
   renderMaxLayers: number;
   // frames of one gif export; each costs a full render — the cap bounds how long one export holds the worker
   renderMaxFrames: number;
+  // silence from the render worker this long is a stuck render: the worker is killed and the request fails
+  renderTimeoutMs: number;
+  // how stale the main thread's heartbeat may get before /healthz answers 503
+  healthMaxLagMs: number;
+  // how often the heartbeat ticks
+  healthIntervalMs: number;
 };
 
 type Env = Record<string, string | undefined>;
@@ -50,4 +62,7 @@ export const loadConfig = (env: Env): Config => ({
   cleanupIntervalMs: CLEANUP_INTERVAL_MS,
   renderMaxLayers: positive(env, "RENDER_MAX_LAYERS", RENDER_MAX_LAYERS_DEFAULT),
   renderMaxFrames: positive(env, "RENDER_MAX_FRAMES", RENDER_MAX_FRAMES_DEFAULT),
+  renderTimeoutMs: positive(env, "RENDER_TIMEOUT_MS", RENDER_TIMEOUT_DEFAULT),
+  healthMaxLagMs: positive(env, "HEALTH_MAX_LAG_MS", HEALTH_MAX_LAG_DEFAULT),
+  healthIntervalMs: HEALTH_INTERVAL_MS,
 });

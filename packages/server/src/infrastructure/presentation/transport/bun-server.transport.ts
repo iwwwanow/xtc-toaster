@@ -1,5 +1,6 @@
 import type { ExportAnimationUseCase, FindAnimationUseCase, SaveUploadUseCase } from "server/application";
 import { createAnimationHandler, createStaticHandler, createUploadHandler } from "../handlers";
+import type { HealthMonitor } from "../handlers";
 import { notFound } from "../utils";
 import { createWsHandler, upgradeWs } from "./ws.transport";
 import type { RenderFrame } from "./ws.transport";
@@ -9,6 +10,8 @@ import type { RenderFrame } from "./ws.transport";
 export type BunServerOptions = {
   port: number;
   hostname?: string;
+  /** GET /healthz: the liveness of the main thread */
+  health: HealthMonitor;
   /** POST /api/images: the picture's bytes in, its size out */
   saveUpload: SaveUploadUseCase;
   /** ws: one frame of the graph, off the main thread */
@@ -24,6 +27,7 @@ export type BunServerOptions = {
 export const createBunServer = async ({
   port,
   hostname,
+  health,
   saveUpload,
   render,
   exportAnimation,
@@ -34,7 +38,7 @@ export const createBunServer = async ({
     port,
     hostname,
     routes: {
-      "/healthz": new Response("ok"),
+      "/healthz": health.handle,
       "/api/images": {
         POST: createUploadHandler(saveUpload),
       },
