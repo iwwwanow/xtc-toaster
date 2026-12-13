@@ -21,7 +21,7 @@ import {
 } from "../infrastructure";
 import { colorNoise } from "../domain/services";
 import type { ImageRawDataArray } from "../domain/types";
-import { FIXTURE_PATH, alphaChannel, resetOutputDir, seededRandom } from "./helpers";
+import { FIXTURE_PATH, alphaChannel, resetOutputDir, seededRandom } from "./harness";
 
 const hasFfmpeg =
   spawnSync("ffmpeg", ["-version"]).status === 0 && spawnSync("ffprobe", ["-version"]).status === 0;

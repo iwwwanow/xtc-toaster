@@ -7,7 +7,7 @@ import { Color, Composition } from "../domain";
 import { Channel } from "../domain/types";
 import type { ImageRawDataArray, LayerDimensions, Quad } from "../domain/types";
 import type { Layer } from "../domain/entities";
-import { alphaChannel, changedRatio, loadFixture, resetOutputDir, savePng, seededRandom, writeContactSheet } from "./helpers";
+import { alphaChannel, changedRatio, loadFixture, resetOutputDir, savePng, seededRandom, writeContactSheet } from "./harness";
 
 let source: ImageRawDataArray;
 let dims: LayerDimensions;

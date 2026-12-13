@@ -12,7 +12,7 @@
 import { beforeAll, describe, expect, test } from "bun:test";
 import { Color, Composition } from "../domain";
 import type { ImageRawDataArray, LayerDimensions, Quad } from "../domain/types";
-import { loadFixture, resetOutputDir, savePng, sha256 } from "./helpers";
+import { loadFixture, resetOutputDir, savePng, sha256 } from "./harness";
 
 let source: ImageRawDataArray;
 let dims: LayerDimensions;
